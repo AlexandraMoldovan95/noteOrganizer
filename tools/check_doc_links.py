@@ -112,11 +112,21 @@ def main(argv):
     cache = {}
     problems = []
     checked = 0
+    site_pages = os.path.normcase(os.path.join(ROOT, "site", "src", "pages")) + os.sep
     for path in files:
         text = read(path)
         here = os.path.dirname(path)
+        # The site's own short pages are written as if they sat in docs/
+        # (site/build.py renders them so), with {{tokens}} the build fills and
+        # links to the site's own .html pages: read them from docs/, and leave
+        # those two to the build, whose check fails a page with a dead link.
+        own_page = os.path.normcase(path).startswith(site_pages)
+        if own_page:
+            here = os.path.join(ROOT, "docs")
         for target in LINK.findall(text):
             if target.startswith(("http://", "https://", "mailto:", "#!")):
+                continue
+            if own_page and (target.startswith("{{") or target.split("#")[0].endswith(".html")):
                 continue
             checked += 1
             file_part, _, anchor = target.partition("#")
