@@ -2,8 +2,17 @@
 
 A small website for Note Organizer, for Windows and for Android: a page that
 presents both apps, a page for the Android app, a web demo of each that anyone
-can try in a browser (computer or phone), and the project's key documents as
-pages of their own. It is a static site, ready for Netlify.
+can try in a browser (computer or phone), short pages on how the apps are
+built and tested, and *In my words* as a page of its own. It is a static
+site, ready for Netlify.
+
+**Short pages, the full documents on GitHub** (the owner's call,
+2026-11-28). *How it's built* and *How I test* are the site's own, in
+`src/pages/`, a few minutes' reading each, where the repository's
+`docs/AI_WORKFLOW.md`, `docs/TEST_PLAN_EXCERPT.md` and `docs/BUG_REPORTS.md`
+take twenty; each page names them at its foot, on GitHub. Their figures (the
+test cases, the checks, the mutants) are read by the build from the same
+sources as the overview's. *In my words* stayed as it is.
 
 **The demos are re-creations.** The real apps are a Windows program in Python
 and Tkinter and a native Android app in Kotlin, which a browser cannot run.
@@ -27,8 +36,8 @@ The test suite does not run for a change that only touches `site/`.
 | Path | What it is |
 |---|---|
 | `public/` | **The finished site — this is what goes to Netlify.** Never edit it by hand: the build replaces it. Not in git: the build makes it again whenever it is needed. |
-| `src/` | The source: the overview page, the page template, the site's privacy notice, the styles, the desktop demo (`demo/`), the Android demo (`android-demo/`), the Netlify headers. |
-| `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README and screenshots. |
+| `src/` | The source: the overview page, the page template, the short pages (`pages/`, Markdown), the site's privacy notice, the styles, the desktop demo (`demo/`), the Android demo (`android-demo/`), the Netlify headers. |
+| `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README (its opening and "What it is not"), its screenshots and `src/pages/android.md`. |
 | `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview, the demo's staying the filled one. |
 | `tools/check_demo.mjs` | Walks the built site in a real browser (Edge), both demos included, on a computer and on a phone, and photographs it. |
 | `tools/check_demo.py` | The walk's door: it starts `check_demo.mjs`, which will not start any other way, with the computer's turn, a memory ceiling and a time limit, and ends every Edge process with it. |

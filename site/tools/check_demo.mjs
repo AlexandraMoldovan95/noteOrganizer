@@ -328,7 +328,7 @@ try {
   for (const w of [1366, 1024, 901]) {
     await viewport(w, 900, false, "light", "reduce");
     for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html",
-                     "bug-reports.html", "site-privacy.html", "nowhere"]) {
+                     "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       const c = await js(corner);
       check(`${p} at ${w}px: Portfolio first in the bar, the bar beside the theme button, one row`,
@@ -372,8 +372,7 @@ try {
   })()`;
   for (const [w, h, mobile, label] of [[1366, 900, false, "desktop"], [390, 844, true, "phone"]]) {
     await viewport(w, h, mobile, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html",
-                     "bug-reports.html"]) {
+    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html"]) {
       await go("/" + p);
       const atTop = await js(toTop);
       check(`${p}, ${label}: Back to top waits hidden at the top, named and its arrow drawn`,
@@ -438,11 +437,16 @@ try {
       .filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length`);
   check("printed, a document page hides nothing", hiddenInPrint === 0, hiddenInPrint + " block(s) hidden in print");
   await viewport(1366, 900, false, "light");
-  await go("/how-its-built.html");
-  await click(".doc h2#contents + ul li:nth-child(4) a");
+  // A jump within a page: no page has a Contents list since 2026-11-28 (the
+  // owner's call), so How I test's link down to its bug report stands in.
+  await go("/testing.html");
+  await click('.doc a[href^="#br-2"]');
   await sleep(60);
-  check("a Contents link lands on text already shown, not fading in",
+  check("a link within a page lands on text already shown, not fading in",
         await js(HIDDEN_ON_SCREEN) === 0, await js(HIDDEN_ON_SCREEN) + " block(s) on screen still hidden");
+  await go("/in-my-words.html");
+  check("In my words shows no Contents list, like the other pages",
+        await js("!document.querySelector('.doc h2#contents') && !!document.querySelector('.doc h2')"));
   await go("/testing.html");
   await js("window.scrollTo(0, document.documentElement.scrollHeight)");
   const atEnd = await until(HIDDEN_ON_SCREEN, (n) => n === 0);
@@ -576,14 +580,9 @@ try {
     }).filter(Boolean)`);
   check("the overview: each section's words reach as far as its row of pictures",
         rows.length >= 3 && rows.every((r) => Math.abs(r.p - r.row) <= 2), JSON.stringify(rows));
-  const split = await js(`(() => { const w = document.querySelector('.split'); const cs = getComputedStyle(w);
-      const right = w.getBoundingClientRect().right - parseFloat(cs.paddingRight);
-      const left = w.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
-      return { figure: Math.round(right - w.querySelector('figure').getBoundingClientRect().right),
-               words: Math.round(w.querySelector('.section-head').getBoundingClientRect().left - left) }; })()`);
-  check("...and the themes section fills its row, the words beside the picture",
-        Math.abs(split.figure) <= 2 && Math.abs(split.words) <= 2, JSON.stringify(split));
-  for (const p of ["in-my-words.html", "how-its-built.html", "testing.html", "android.html", "bug-reports.html"]) {
+  // (The themes section, words beside a picture, went with the shortening
+  // of 2026-11-28; so did its check.)
+  for (const p of ["in-my-words.html", "how-its-built.html", "testing.html", "android.html"]) {
     await go("/" + p);
     const narrow = await js(`(() => { const w = document.querySelector('.doc .wrap'); const cs = getComputedStyle(w);
         const full = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -1025,19 +1024,19 @@ try {
   await viewport(1366, 900, false, "light", "reduce");
   await go("/android.html");
   await shot("site-android-desktop-light", true);
-  // Seven screens, each dark and light and captioned in both: four
-  // upright in one row, then three on its side, a row each -- four and then
-  // two upright looked unplaced (the owner, 2026-10-24).
-  check("the Android page shows seven screens, each in both themes and captioned in both",
-    await js("document.querySelectorAll('.phone-gallery .phone-shot').length") === 7
+  // Four screens upright, one row, each dark and light, with a short caption
+  // and the screenshots' README's longer words as its description (the
+  // owner's shortening, 2026-11-28; seven, three on its side, until then).
+  check("the Android page shows four screens, each in both themes, captioned and described",
+    await js("document.querySelectorAll('.phone-gallery .phone-shot').length") === 4
     && await js("[...document.querySelectorAll('.phone-gallery .phone-shot')].every(f => f.querySelector('img.for-dark') && f.querySelector('img.for-light'))")
-    && await js("[...document.querySelectorAll('.phone-gallery figcaption span')].every(s => s.textContent.trim().length > 20)"));
+    && await js("[...document.querySelectorAll('.phone-gallery figcaption')].every(c => c.textContent.trim().length > 0)")
+    && await js("[...document.querySelectorAll('.phone-gallery img')].every(i => i.alt.trim().length > 20)"));
   const galleryRows = await js(`(() => { const tops = [...document.querySelectorAll('.phone-gallery .phone-shot')]
       .map((f) => Math.round(f.getBoundingClientRect().top));
     const rows = []; tops.forEach((t) => { if (!rows.length || rows[rows.length - 1][0] !== t) rows.push([t, 0]); rows[rows.length - 1][1]++; });
     return rows.map((r) => r[1]); })()`);
-  check("...four upright on one row, then each one on its side on a row of its own",
-    JSON.stringify(galleryRows) === "[4,1,1,1]", JSON.stringify(galleryRows));
+  check("...four upright on one row", JSON.stringify(galleryRows) === "[4]", JSON.stringify(galleryRows));
 } catch (err) {
   problems.push("the walk stopped: " + err.message);
 } finally {

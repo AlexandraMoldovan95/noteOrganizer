@@ -24,6 +24,7 @@ edit public/ by hand, because the next build replaces it.
 
 import argparse
 import ast
+import datetime
 import hashlib
 import html
 import json
@@ -51,16 +52,21 @@ CONFIG = os.path.join(HERE, "site.json")
 PAGES = {
     "docs/IN_MY_WORDS.md": ("in-my-words.html", "In my words",
                             "How I see the work, in my own words."),
-    "docs/AI_WORKFLOW.md": ("how-its-built.html", "How it's built",
-                            "How Note Organizer is built with an AI agent, "
-                            "and how the agent's work is checked."),
-    "docs/TEST_PLAN_EXCERPT.md": ("testing.html", "How it's tested",
-                                  "The standard test case template, filled out "
-                                  "four times with simple, easy-to-picture cases."),
-    # Linked from In my words, not from the menu or the home page's cards.
-    "docs/BUG_REPORTS.md": ("bug-reports.html", "Bug reports",
-                            "The twenty bugs my manual testing found, three "
-                            "written out in a standard bug-report format."),
+}
+# The site's own short pages, in src/pages/ (the owner's call, 2026-11-28):
+# a few minutes' reading each, where the repository's documents take twenty
+# and live in full on GitHub, which each page links at its foot. Written as
+# if they sat in docs/, so a link to a document reads as it does there.
+# {{token}}s take the overview's figures, from the same sources.
+SITE_PAGES = {
+    "how-its-built.md": ("how-its-built.html", "How it's built",
+                         "How I work with an AI coding agent: who decides what, one change "
+                         "from start to finish, and where the agent was wrong.",
+                         ["docs/AI_WORKFLOW.md"]),
+    "how-i-test.md": ("testing.html", "How I test",
+                      "My test plan in numbers, two of its test cases, and bug reports "
+                      "in a standard format.",
+                      ["docs/TEST_PLAN_EXCERPT.md", "docs/BUG_REPORTS.md"]),
 }
 # docs/PRIVACY.md is not one of them: the privacy policy belongs to the apps
 # and is published on Google Sites. This site presents the project to the
@@ -101,7 +107,7 @@ def private_text(text):
 # opened from the computer gets a file listing instead.
 NAV = [("index.html", "Overview"), ("android.html", "Android"),
        ("how-its-built.html", "How it's built"),
-       ("in-my-words.html", "In my words"), ("testing.html", "How it's tested")]
+       ("in-my-words.html", "In my words"), ("testing.html", "How I test")]
 
 # The Android app's repository, beside this one unless site.json or
 # --android-repo says otherwise. The site presents both apps from one
@@ -109,17 +115,18 @@ NAV = [("index.html", "Overview"), ("android.html", "Android"),
 # the way it reads this one: its screenshots, its README's description,
 # its version -- read, never written.
 ANDROID_DEFAULT = os.path.join("..", "androidVersion")
-# The Android README's sections the Android page shows, by their headings.
-ANDROID_SECTIONS = ["What it does", "What it is not"]
-# The Android page's pictures, each with its -dark partner: four upright,
-# one row of them, then three on its side, each a row of its own (the
-# owner's choice, 2026-10-24; four and then two upright looked unplaced).
-# The calendar and Settings are shown on its side instead, the calendar
-# with a note open beside it, Settings with Categories open. The note is
-# shown being written in, its format bar on the keyboard, in place of the
-# same note at rest (2026-11-21, the review panel's ask; the row stays four).
-ANDROID_GALLERY = ["01-note-list", "12-writing", "03-a-table", "04-search",
-                   "08-wide", "09-wide-calendar", "10-wide-settings"]
+# The Android README's sections the Android page shows, by their headings;
+# what the app does is the site's own short list (src/pages/android.md),
+# not the README's, since 2026-11-28 (the owner's call: shorter pages).
+ANDROID_SECTIONS = ["What it is not"]
+# The Android page's pictures, each with its -dark partner and a short
+# caption, one row of four upright (2026-11-28; the three on its side went
+# with the shortening). The longer words in the screenshots' README are
+# each picture's description for a screen reader.
+ANDROID_GALLERY = [("01-note-list", "The note list"),
+                   ("12-writing", "Writing, the format bar on the keyboard"),
+                   ("03-a-table", "A table in a note"),
+                   ("07-calendar", "The calendar")]
 
 
 def fail(message):
@@ -212,6 +219,18 @@ def project_numbers(repo):
     numbers["hand_passed"] = sum(
         1 for row in cases
         if row[status] == "Pass" and not str(row[tested_by] or "").startswith("Claude"))
+    numbers["script_passed"] = sum(1 for row in cases if row[status] == "Pass") - numbers["hand_passed"]
+    # The overview's proof says "all passed" only while every case has; a
+    # reviewer read "996 test cases, 701 passed by me" as 701 of 996 run.
+    if all(row[status] == "Pass" for row in cases):
+        numbers["plan_summary"] = "%d test cases, all passed: %d by me by hand, %d by scripts" % (
+            numbers["test_cases"], numbers["hand_passed"], numbers["script_passed"])
+    else:
+        numbers["plan_summary"] = "%d test cases: %d passed by me by hand, %d by scripts" % (
+            numbers["test_cases"], numbers["hand_passed"], numbers["script_passed"])
+    # The day the plan was counted: a pull request of earlier days, linked
+    # from the site, quotes the plan as it stood then.
+    numbers["plan_date"] = "%d %s" % (datetime.date.today().day, datetime.date.today().strftime("%B %Y"))
     # "or still to do" only while a case is: at 996 of 996 it was untrue.
     numbers["plan_rest"] = ("the rest by the scripts"
                             if all(row[status] == "Pass" for row in cases)
@@ -756,7 +775,10 @@ def build_doc_pages(repo, config, shell, version, sizes):
     written = {}
     structure_problems = []
     for path, (page, title, description) in PAGES.items():
-        text = read(os.path.join(repo, path))
+        # No Contents list on the site, like its short pages (the owner,
+        # 2026-11-28); the document keeps its own on GitHub.
+        text = re.sub(r"^## Contents\s*\n.*?(?=^## )", "", read(os.path.join(repo, path)),
+                      count=1, flags=re.M | re.S)
         body = Renderer(make_linker(path, repo_url), sizes).render(text)
         structure_problems += check_doc_structure(page, body)
         written[page] = doc_page(shell, config, page, title, description, body,
@@ -766,6 +788,41 @@ def build_doc_pages(repo, config, shell, version, sizes):
              "(see the comments by h2#contents and h3 + ul in src/site.css) -- these "
              "no longer hold:\n  " + "\n  ".join(structure_problems))
     return written
+
+
+def build_site_pages(config, shell, version, sizes, values):
+    """The site's own short pages (SITE_PAGES), their {{token}}s filled from
+    [values], each with a note under it naming the full documents on GitHub."""
+    repo_url = config.get("repo_url", "")
+    written = {}
+    structure_problems = []
+    # A link to one of the site's own pages stays one; the rest read as in docs/.
+    own = {href for href, _ in NAV} | {page for page, _, _, _ in SITE_PAGES.values()}
+    for name, (page, title, description, full) in SITE_PAGES.items():
+        text = fill(read(os.path.join(SRC, "pages", name)), values, "pages/" + name)
+        as_doc = make_linker("docs/" + name, repo_url)
+
+        def link(href, image=False, as_doc=as_doc):
+            if not image and href.split("#")[0] in own:
+                return href
+            return as_doc(href, image)
+        body = Renderer(link, sizes).render(text)
+        structure_problems += check_doc_structure(page, body)
+        if repo_url:
+            docs = ", ".join('<a href="%s/blob/main/%s">%s</a>' % (html.escape(repo_url.rstrip("/")), p,
+                                                                html.escape(os.path.basename(p)))
+                             for p in full)
+        else:
+            docs = ", ".join("<code>%s</code>" % html.escape(p) for p in full)
+        note = ('<p class="source-note">This page is the short version, written for this site. The '
+                "full documents are in the project's repository: %s.</p>" % docs)
+        written[page] = doc_page(shell, config, page, title, description, body, note, version)
+    if structure_problems:
+        fail("site.css styles some things by their position in the page, not a class -- these "
+             "no longer hold:\n  " + "\n  ".join(structure_problems))
+    return written
+
+
 def build_images(repo):
     try:
         from PIL import Image
@@ -895,32 +952,30 @@ def android_page(shell, config, facts, sizes, version):
     # Each screen in the theme the page is in: NN-name in a light theme
     # beside NN-name-dark, a caption for each (06-dark, the set's one dark
     # picture, has no light one to pair with, and is not shown).
-    missing = [n for n in ANDROID_GALLERY if "android-" + n not in sizes]
+    missing = [n for n, _ in ANDROID_GALLERY if "android-" + n not in sizes]
     if missing:
         fail("the Android page's pictures are not in the Android repository's "
              "docs/screenshots: %s (ANDROID_GALLERY in build.py)" % ", ".join(missing))
     figures = []
-    for name in ANDROID_GALLERY:
+    for name, short in ANDROID_GALLERY:
         key = "android-" + name
         w, h = sizes[key]
         wide = " wide" if w > h else ""
 
         def shown(k, css):
-            caption = Renderer(link).inline(facts["captions"].get(k[len("android-"):], ""))
-            alt = re.sub(r"<[^>]+>", "", caption)
-            return ('<img%s src="img/%s.webp" width="%d" height="%d" alt="%s" loading="lazy">'
-                    % (css, k, sizes[k][0], sizes[k][1], html.escape(alt)), caption)
+            # The README's long caption describes the picture to a screen reader.
+            described = Renderer(link).inline(facts["captions"].get(k[len("android-"):], short))
+            alt = re.sub(r"<[^>]+>", "", described)
+            return '<img%s src="img/%s.webp" width="%d" height="%d" alt="%s" loading="lazy">' % (
+                css, k, sizes[k][0], sizes[k][1], html.escape(alt))
         if key + "-dark" in sizes:
-            light, light_caption = shown(key, ' class="for-light"')
-            dark, dark_caption = shown(key + "-dark", ' class="for-dark"')
-            pictures = light + dark
-            caption = ('<span class="for-light">%s</span><span class="for-dark">%s</span>'
-                       % (light_caption, dark_caption))
+            pictures = shown(key, ' class="for-light"') + shown(key + "-dark", ' class="for-dark"')
         else:
-            pictures, caption = shown(key, "")
+            pictures = shown(key, "")
         figures.append('<figure class="phone-shot%s"><a class="zoom" href="img/%s.webp">%s</a>'
-                       '<figcaption>%s</figcaption></figure>' % (wide, key, pictures, caption))
+                       '<figcaption>%s</figcaption></figure>' % (wide, key, pictures, html.escape(short)))
     parts.append('<div class="phone-gallery">%s</div>' % "".join(figures))
+    parts.append(Renderer(link).render(read(os.path.join(SRC, "pages", "android.md"))))
     for heading in ANDROID_SECTIONS:
         parts.append(Renderer(link).render(readme_section(readme, heading)))
     repo = config.get("android_repo_url", "")
@@ -932,15 +987,15 @@ def android_page(shell, config, facts, sizes, version):
              if repo else "in a repository of its own on GitHub, published when the time comes")
     parts.append(
         '<h2 id="where-it-stands">Where it stands</h2>'
-        "<p>Version %s, on its way to Google Play and not published there yet. It is checked by "
-        "%s unit tests and by a walk of about %s checks on an emulator, each reading the file the app "
-        "wrote; a note, a share code and a backup it makes are read back by the desktop app's own "
-        "code. Its code lives %s.</p>"
+        "<p>Version %s, on its way to Google Play. It is checked by %s unit tests, run on the "
+        "computer, and by a script that drives the built app on an emulator: about %s checks, each "
+        "reading back the file the app wrote. A note, a share code and a backup made on the phone "
+        "are read back by the desktop app's own code. Its code lives %s.</p>"
         % (facts["version"], facts["unit_tests"], facts["walk_checks"], where))
     parts.append('<p class="page-actions"><a class="btn btn-primary" href="android-demo/index.html">'
                  "Try the Android demo</a></p>")
-    note = ('<p class="source-note">This page is built from the Android app\'s README and its '
-            "screenshots, read from its repository when the site was last built. %s</p>"
+    note = ('<p class="source-note">Made from the Android app\'s README and screenshots, with a '
+            "paragraph written for this site. %s</p>"
             % ("Links to its documents lead to them in that repository." if repo else
                "Links to its documents are shown as plain text until that repository is published."))
     return doc_page(shell, config, "android.html", "Android",
@@ -1076,10 +1131,13 @@ def main():
     except PermissionError:
         fail(OPEN_ELSEWHERE % "public.building")
 
-    # Static files from src/, as they are, except the templates.
+    # Static files from src/, as they are, except the templates and the
+    # short pages' sources (src/pages/), which become pages below.
     for root, _, files in os.walk(SRC):
         for name in files:
             if name in ("index.html", "page.html", "site-privacy.html", "404.html") and root == SRC:
+                continue
+            if os.path.normcase(root).startswith(os.path.normcase(os.path.join(SRC, "pages"))):
                 continue
             source = os.path.join(root, name)
             target = os.path.join(OUT, os.path.relpath(source, SRC))
@@ -1117,6 +1175,9 @@ def main():
 
     shell = read(os.path.join(SRC, "page.html"))
     doc_pages = build_doc_pages(repo, config, shell, version, images)
+    page_values = dict(numbers, version=version, android_version=droid["version"],
+                       repo_url=config.get("repo_url", "").rstrip("/"))
+    doc_pages.update(build_site_pages(config, shell, version, images, page_values))
     for page, text in doc_pages.items():
         write(os.path.join(OUT, page), text)
     write(os.path.join(OUT, "android.html"), android_page(shell, config, droid, images, version))
@@ -1139,6 +1200,10 @@ def main():
         "og": og_tags(config, "", html.unescape(index_title), html.unescape(index_description)),
         "nav": nav_html("index.html", config),
         "store_button": store_button(config),
+        # The code itself, one click from the first screen (a reviewer's ask,
+        # 2026-11-28), beside the two pages to read next.
+        "code_link": ('<a href="%s">The code on GitHub</a>' % html.escape(config["repo_url"])
+                      if config.get("repo_url") else ""),
         "android_version": droid["version"],
         "theme_count": len(themes["THEMES"]),
         "theme_names": ", ".join(themes["THEME_LABELS"][key] for key in

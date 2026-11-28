@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Organizer: offline notes for Windows and Android</title>
-<meta name="description" content="An offline notes app for Windows 11, with Android on its way: tables, checklists, repeating notes. Try both in your browser.">
+<meta name="description" content="An offline notes app for Windows 11, in the Microsoft Store, with Android on its way: built and tested by Alexandra Moldovan with an AI coding agent. Try it in your browser.">
 {{og}}
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -26,24 +26,30 @@
 
 <main id="main">
 
+<!-- The first screen says what the app is, who built and tested it, and
+     the proof, then where to look next (the owner's call, 2026-11-28, after
+     four reviewers' reading: it had been the app's description alone). -->
 <section class="hero">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Note Organizer · Windows 11, and Android · offline</p>
+      <p class="eyebrow">Note Organizer · Windows 11 and Android · offline</p>
       <h1>Notes that stay on your own device</h1>
-      <p class="lede">A notes app that keeps everything on your own computer: rich notes with
-        tables and checklists, notes that repeat, and a calendar that shows them. No account,
-        no cloud, no network calls. It is in the Microsoft Store, for every version of
-        Windows 11. An Android version is on its way to Google Play: no account
-        and no server of its own either, though the phone's own backup to a Google account takes
-        a copy of its notes while that is on.</p>
-      <p class="byline">Built by me, Alexandra Moldovan, with Claude Code, an AI coding agent. I
-        decide what the app does, test it by hand and approve every change; the agent writes
-        most of the code.</p>
+      <p class="lede">An offline notes app for Windows 11, in the Microsoft Store: rich notes with
+        tables and checklists, notes that repeat, and a calendar. No account, no cloud. An Android
+        version is on its way to Google Play.</p>
+      <p class="byline">Built and tested by me, Alexandra Moldovan, with Claude Code, an AI coding
+        agent. I decide what the app does, test it by hand and approve every change; the agent
+        writes most of the code.</p>
+      <ul class="proof" aria-label="In short">
+        <li>In the Microsoft Store</li>
+        <li>{{plan_summary}}</li>
+        <li>Bug reports in a standard format</li>
+      </ul>
       <div class="actions">
         <a class="btn btn-primary" href="demo/index.html">Try it in your browser</a>
         {{store_button}}
       </div>
+      <p class="hero-links"><a href="testing.html">How I test</a><a href="how-its-built.html">How it's built</a>{{code_link}}</p>
     </div>
     <figure class="window">
       <a class="zoom" href="img/main-window.webp">
@@ -61,8 +67,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2 id="features">What it does</h2>
-      <p>The everyday parts of a notebook, done carefully. The labels are the headings of the
-        welcome note the app opens with.</p>
+      <p>The everyday parts of a notebook.</p>
     </div>
     <div class="cards">
       <article class="card cat-general">
@@ -73,23 +78,9 @@
                alt="A table inside a note: a header row, and lunch and dinner for four days.">
         </a>
         <div class="card-body">
-          <h3>Rich notes and tables</h3>
-          <p>Bold, italic, colours, highlights, sizes and lists, and tables you edit in place,
-            the way a spreadsheet taught your hands to expect.</p>
-          <span class="label">Write</span>
-        </div>
-      </article>
-      <article class="card cat-personal">
-        <a class="zoom" href="img/site-checklist-dark.webp">
-          <img class="for-dark" src="img/site-checklist-dark.webp" width="{{w_site_checklist_dark}}" height="{{h_site_checklist_dark}}" loading="lazy"
-               alt="A checklist of four items, two ticked and struck through, with arrows to reorder them.">
-          <img class="for-light" src="img/site-checklist-light.webp" width="{{w_site_checklist_light}}" height="{{h_site_checklist_light}}" loading="lazy"
-               alt="A checklist of four items, two ticked and struck through, with arrows to reorder them.">
-        </a>
-        <div class="card-body">
-          <h3>A checklist under every note</h3>
-          <p>With a count of what is done. The arrows that reorder items sit beside the boxes,
-            away from the bin, so a slip of the mouse moves an item instead of deleting it.</p>
+          <h3>Rich notes, tables and checklists</h3>
+          <p>Bold, colours and lists; tables you edit in place, like a small spreadsheet; a
+            checklist under any note.</p>
           <span class="label">Write</span>
         </div>
       </article>
@@ -101,38 +92,9 @@
                alt="The calendar's September, Monday to Thursday: a weekly stand-up on each Monday, a dentist and a board review.">
         </a>
         <div class="card-body">
-          <h3>A calendar that shows your notes</h3>
-          <p>Give a note a date and it appears on its day. Mark a day with a colour or an emoji,
-            and open any day to see what is on it.</p>
+          <h3>Notes that repeat, on a calendar</h3>
+          <p>Daily, weekly, monthly or yearly. Give a note a date and it appears on its day.</p>
           <span class="label">Plan</span>
-        </div>
-      </article>
-      <article class="card cat-work">
-        <a class="zoom" href="img/site-repeat-dark.webp">
-          <img class="for-dark" src="img/site-repeat-dark.webp" width="{{w_site_repeat_dark}}" height="{{h_site_repeat_dark}}" loading="lazy"
-               alt="A note's Repeat settings: weekly, every week on Monday, ending never.">
-          <img class="for-light" src="img/site-repeat-light.webp" width="{{w_site_repeat_light}}" height="{{h_site_repeat_light}}" loading="lazy"
-               alt="A note's Repeat settings: weekly, every week on Monday, ending never.">
-        </a>
-        <div class="card-body">
-          <h3>Notes that repeat</h3>
-          <p>Daily, weekly, monthly or yearly, on the weekdays you choose, ending never, on a date
-            or after a number of times. Any single day can still be edited on its own.</p>
-          <span class="label">Plan</span>
-        </div>
-      </article>
-      <article class="card cat-ideas">
-        <a class="zoom" href="img/site-search-dark.webp">
-          <img class="for-dark" src="img/site-search-dark.webp" width="{{w_site_search_dark}}" height="{{h_site_search_dark}}" loading="lazy"
-               alt="The note list narrowed by a search for the word team, sorted by calendar date.">
-          <img class="for-light" src="img/site-search-light.webp" width="{{w_site_search_light}}" height="{{h_site_search_light}}" loading="lazy"
-               alt="The note list narrowed by a search for the word team, sorted by calendar date.">
-        </a>
-        <div class="card-body">
-          <h3>Search, sort and group</h3>
-          <p>One search box looks through every note at once. Sort, show a single category, group
-            by category, or arrange the list by hand.</p>
-          <span class="label">Organise</span>
         </div>
       </article>
       <article class="card cat-urgent">
@@ -144,8 +106,8 @@
         </a>
         <div class="card-body">
           <h3>Nothing lost to a slip</h3>
-          <p>Deleted notes wait in Recently deleted. Backups move the whole notebook to another
-            computer, and a share code copies a note as text into another copy of the app.</p>
+          <p>Deleted notes wait in a Trash. A backup moves the whole notebook to another
+            computer.</p>
           <span class="label">Keep safe</span>
         </div>
       </article>
@@ -153,38 +115,13 @@
   </div>
 </section>
 
-<section aria-labelledby="themes">
-  <div class="wrap split">
-    <div class="section-head">
-      <h2 id="themes">{{theme_count}} themes, light and dark, all readable</h2>
-      <p>{{theme_names}}. Every coloured word and button meets the WCAG AA contrast level in all
-        of them, and the project's automated checks fail on any pair that does not. Meaning is
-        carried by shape as well as colour: Save is the one filled button, the open tab stands
-        taller.</p>
-    </div>
-    <!-- The eight themes as the app offers them, not the hero's window a
-         second time, which is what this section showed before. -->
-    <figure class="shot">
-      <a class="zoom" href="img/site-themes-dark.webp">
-        <img class="for-dark" src="img/site-themes-dark.webp" width="{{w_site_themes_dark}}" height="{{h_site_themes_dark}}" loading="lazy"
-             alt="Settings, Appearance: four dark themes and four light ones, Midnight Purple chosen.">
-        <img class="for-light" src="img/site-themes-light.webp" width="{{w_site_themes_light}}" height="{{h_site_themes_light}}" loading="lazy"
-             alt="Settings, Appearance: four dark themes and four light ones, Soft Lavender chosen.">
-      </a>
-      <figcaption>Settings &rarr; Appearance: one click changes the whole app.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="android">
+<section aria-labelledby="android">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="android">On your Android device too</h2>
-      <p>A native Android app for phones and tablets, written in Kotlin, keeps notes in exactly
-        the desktop's format. A note or the whole notebook moves between the two by share code or
-        backup, when you send it: nothing syncs by itself, and a note that comes back replaces
-        yours only if you say so. Version {{android_version}}, on its way to Google Play; its code
-        lives in a repository of its own.</p>
+      <h2 id="android">On your Android phone too</h2>
+      <p>A native Android app keeps notes in the same format, and a note or the whole notebook
+        moves between the two when you send it. Version {{android_version}}, on its way to Google
+        Play.</p>
     </div>
     <!-- Each screen in the theme the page is in: Soft Lavender on a light
          page, Midnight Purple on a dark one. -->
@@ -233,42 +170,77 @@
   </div>
 </section>
 
+<!-- How the app was thought about, and what it is made of, in two short
+     cards (the owner's ask, 2026-11-28: the shortened site had lost both). -->
+<section class="band" aria-labelledby="design">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="design">How I designed it, and what it is made of</h2>
+      <p>In short; more on both in <a href="how-its-built.html">How it's built</a>.</p>
+    </div>
+    <div class="pair">
+      <article class="card cat-personal">
+        <div class="card-body">
+          <h3>The design</h3>
+          <p>I wanted a simple app that anyone can use without a manual, with a clean look on any
+            screen. A welcome note shows each part. Eight themes, light and dark, keep every word
+            readable, and a check stops any colour too faint. Buttons differ by shape as well as
+            colour, a question about something you cannot undo gives the safe answer to Enter and
+            Escape, and I test each change on a light and a dark theme side by side.</p>
+          <span class="label">For anyone</span>
+        </div>
+      </article>
+      <article class="card cat-ideas">
+        <div class="card-body">
+          <h3>Under the hood</h3>
+          <p>The Windows app is Python with Tkinter, and one library more, Pillow, for pictures; its
+            menus and popups are drawn by the app itself, so they fit every theme. Its rules, from
+            repeating notes to backups, live apart from its windows and are tested on their own.
+            Notes are plain JSON files in your user folder: no database, no server. The Android app
+            is Kotlin and Jetpack Compose, on the same files.</p>
+          <span class="label">The build</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section aria-labelledby="made">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="made">Built with an AI agent, checked by tools and by hand</h2>
-      <p>The agent writes most of the code. Nothing rests on its word: tests, mutation tests and
-        photographs of the running app check its work, and I walk the test plan on the
-        packaged app before a release.</p>
+      <h2 id="made">How it's made: an AI agent writes, tools and I check</h2>
+      <p>The agent writes most of the code, and its work is checked: by automated checks, by fixes
+        broken on purpose to prove their checks notice, by photographs of the running app, and by
+        me, testing the installed app by hand before each release.</p>
     </div>
     <ul class="figures" aria-label="The project in figures">
-      <li><b>~{{checks}}</b><span>automated checks, on Windows and Linux</span></li>
-      <li><b>{{qa_suites}} + {{unit_suites}}</b><span>GUI test suites and unit suites</span></li>
-      <li><b>{{mutants}}</b><span>mutants: fixes taken out again to prove a check fails without them</span></li>
-      <li><b>{{test_cases}}</b><span>manual test cases: {{hand_passed}} passed by hand, {{plan_rest}}</span></li>
+      <li><b>~{{checks}}</b> <span>automated checks in the desktop app's test suites, run on Windows and Linux</span></li>
+      <li><b>{{version}}</b> <span>the version in the Microsoft Store, for every Windows 11</span></li>
+      <li><b>{{mutants}}</b> <span>mutants (mutation testing): each a fix broken on purpose, to prove its check notices</span></li>
+      <li><b>2</b> <span>apps, Windows and Android, sharing one note format</span></li>
     </ul>
     <div class="cards spaced">
       <a class="card cat-general" href="how-its-built.html">
         <div class="card-body">
           <h3>How it's built</h3>
-          <p>Who decides what, one change from start to finish, and which rules are enforced by
-            tools rather than only asked of the agent.</p>
+          <p>How I work with the AI agent: who decides what, one change from start to finish, and
+            where the agent was wrong.</p>
           <span class="label">The process</span>
         </div>
       </a>
       <a class="card cat-personal" href="in-my-words.html">
         <div class="card-body">
           <h3>In my words</h3>
-          <p>Why a notes app, what came from years of technical support, the rules I set, the
-            decisions I made, and what I learned.</p>
+          <p>My story: why a notes app, what years of technical support taught me, and the
+            decisions I made.</p>
           <span class="label">My take</span>
         </div>
       </a>
       <a class="card cat-work" href="testing.html">
         <div class="card-body">
-          <h3>How it's tested</h3>
-          <p>The standard test case template, filled out four times with simple,
-            easy-to-picture cases.</p>
+          <h3>How I test</h3>
+          <p>My test plan in numbers, two of its test cases, and bug reports in a standard
+            format.</p>
           <span class="label">The proof</span>
         </div>
       </a>
@@ -280,11 +252,8 @@
   <div class="wrap cta">
     <div>
       <h2 id="try">Try it, without installing anything</h2>
-      <p>Two demos re-create the apps' interfaces in HTML and JavaScript, so you can click through
-        the everyday parts in a browser, on a computer or a phone. The real apps are a Windows 11
-        program in Python and Tkinter and an Android app in Kotlin. What you type in a demo stays
-        in your browser, and a share code moves a note from one demo to the other, as between the
-        apps.</p>
+      <p>Two demos re-create the apps in your browser, on a computer or a phone. What you type stays
+        in your browser.</p>
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="demo/index.html">The desktop demo</a>
