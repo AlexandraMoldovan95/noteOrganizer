@@ -20,7 +20,8 @@
          "M3 3l1.1 1.1M11.9 11.9L13 13M3 13l1.1-1.1M11.9 4.1L13 3",
     moon: "M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z",
     menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
-    close: "M4 4l8 8M12 4l-8 8"
+    close: "M4 4l8 8M12 4l-8 8",
+    up: "M8 13V3M3.5 7.5L8 3l4.5 4.5"
   };
   function drawn(name) {
     var ns = "http://www.w3.org/2000/svg";
@@ -81,7 +82,46 @@
     }
     revealOnScroll();
     openPicturesLarge();
+    backToTop();
   });
+
+  // "Back to top" (the owner, 2026-11-28, as on her portfolio's other sites,
+  // the video editor's first): a round button in the bottom-right corner,
+  // 100 px up, where Netlify's badge does not cover it. Shown only on a page
+  // at least two screens tall, after half a screen of scrolling -- at the
+  // top, or on a short page, it would only be in the way -- and looked at
+  // again on scroll, resize and any change in the page's height. A click
+  // scrolls up (at once with reduced motion) and puts the keyboard's focus
+  // on the first link, at the top. Made here, so a page without its script
+  // has no button that does nothing.
+  function backToTop() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "to-top";
+    btn.setAttribute("aria-label", "Back to top");
+    btn.title = "Back to top";
+    btn.appendChild(drawn("up"));
+    document.body.appendChild(btn);
+    var queued = false;
+    function update() {
+      queued = false;
+      var tall = document.documentElement.scrollHeight >= window.innerHeight * 2;
+      btn.classList.toggle("is-shown", tall && window.scrollY >= window.innerHeight / 2);
+    }
+    function queue() {
+      if (!queued) { queued = true; window.requestAnimationFrame(update); }
+    }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    if ("ResizeObserver" in window) new ResizeObserver(queue).observe(document.body);
+    btn.addEventListener("click", function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      var first = document.querySelector(".brand");
+      if (first) first.focus({ preventScroll: true });
+    });
+    update();
+  }
 
   // Fade each block in as it scrolls into view: on a doc page (how it's
   // built, in my words, testing...) every top-level block, on the overview

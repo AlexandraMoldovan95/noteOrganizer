@@ -165,6 +165,34 @@ a:hover { text-decoration-thickness: 2px; }
 
 .menu-toggle { display: none; }
 
+/* "Back to top" (site.js): round, in the bottom-right corner, 100px up --
+   where Netlify's badge does not cover it, and where the portfolio's other
+   sites keep theirs. Hidden (and out of the keyboard's way) until the
+   script shows it. */
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 100px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+}
+.to-top.is-shown { opacity: 1; visibility: visible; }
+.to-top:hover { border-color: var(--accent); }
+.to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 50%; }
+.to-top svg { width: 20px; height: 20px; }
+
 /* The bar on one row needs about 840px with Portfolio in it (722 before),
    measured on Windows; below 900 its pages move into the menu, with room
    left for wider system fonts. The rest of the page changes at 760. */
@@ -576,6 +604,9 @@ a.card .label::after { content: " \2192"; }
 
 @media (prefers-reduced-motion: no-preference) {
   .btn, .card, .theme-toggle { transition: border-color .15s, filter .15s, color .15s; }
+  /* Back to top rises a little as it comes; with motion reduced it is simply there. */
+  .to-top { transform: translateY(6px); transition: opacity .2s ease, transform .2s ease, visibility .2s, border-color .15s; }
+  .to-top.is-shown { transform: none; }
   .doc h2#contents + ul a { transition: color .15s, border-color .15s; }
   .doc h2#contents + ul a::before { transition: transform .15s; }
   /* Each top-level block on a doc page (heading, paragraph, list, table,
@@ -645,10 +676,10 @@ a.card .label::after { content: " \2192"; }
 .lightbox p { margin: 10px 0 0; text-align: center; color: var(--subtext); font-size: 14px; }
 
 /* Printed (or saved as a PDF), a page is its text: every block shown, the
-   header, menu and theme switch left off. */
+   header, menu, theme switch and Back to top left off. */
 @media print {
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .site-header, .skip, .theme-toggle, .menu-toggle { display: none !important; }
+  .site-header, .skip, .theme-toggle, .menu-toggle, .to-top { display: none !important; }
   .band { background: none; }
   a { color: inherit; }
 }

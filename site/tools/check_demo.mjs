@@ -230,6 +230,9 @@ async function shot(name, full = false) {
         await new Promise((r) => setTimeout(r, 60));
       }
       scrollTo(0, 0);
+      // Two frames, so Back to top, shown while scrolling through, is
+      // hidden again at the top before the photograph is taken.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await Promise.all([...document.images].filter((i) => !i.complete).map((i) =>
         new Promise((r) => { i.addEventListener("load", r); i.addEventListener("error", r); setTimeout(r, 3000); })));
     })()`);
@@ -347,6 +350,54 @@ try {
     check(`${label}: Portfolio is first in the open menu`, open.shown && open.first, JSON.stringify(open));
     await shot(`site-index-menu-portfolio-${w}`);
     await click("#menu-toggle");
+  }
+
+  // ---------------- Back to top ----------------
+  // The owner's ask (2026-11-28), as on her portfolio's other sites: round,
+  // in the bottom-right corner, 16px in and 100px up, clear of Netlify's
+  // badge; shown on a page at least two screens tall once half a screen is
+  // scrolled; a click goes to the top and puts the focus on the first link.
+  // Not on a short page, and not in the demos.
+  const toTop = `(() => {
+    const b = document.querySelector(".to-top");
+    if (!b) return { found: false };
+    const r = b.getBoundingClientRect(), st = getComputedStyle(b), de = document.documentElement;
+    return { found: true, label: b.getAttribute("aria-label"), drawn: !!b.querySelector('svg[aria-hidden="true"]'),
+             shown: b.classList.contains("is-shown") && st.visibility === "visible" && parseFloat(st.opacity) > 0.9,
+             right: Math.round(de.clientWidth - r.right), bottom: Math.round(de.clientHeight - r.bottom),
+             size: [Math.round(r.width), Math.round(r.height)], y: Math.round(scrollY),
+             focus: document.activeElement && document.activeElement.className };
+  })()`;
+  for (const [w, h, mobile, label] of [[1366, 900, false, "desktop"], [390, 844, true, "phone"]]) {
+    await viewport(w, h, mobile, "light", "reduce");
+    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html",
+                     "bug-reports.html"]) {
+      await go("/" + p);
+      const atTop = await js(toTop);
+      check(`${p}, ${label}: Back to top waits hidden at the top, named and its arrow drawn`,
+            atTop.found && !atTop.shown && atTop.label === "Back to top" && atTop.drawn, JSON.stringify(atTop));
+      await js("scrollTo(0, innerHeight * 0.6)");
+      const down = await until(toTop, (t) => t.shown);
+      check(`${p}, ${label}: ...shown half a screen down, round, 16px in and 100px up`,
+            down.shown && down.right === 16 && down.bottom === 100 && down.size[0] === 44 && down.size[1] === 44,
+            JSON.stringify(down));
+      if (p === "how-its-built.html") await shot(`site-to-top-${label}`);
+      await click(".to-top");
+      const back = await until(toTop, (t) => t.y === 0 && !t.shown);
+      check(`${p}, ${label}: ...a click goes to the top, the focus on the first link, the button hidden again`,
+            back.y === 0 && !back.shown && /\bbrand\b/.test(back.focus || ""), JSON.stringify(back));
+    }
+  }
+  await viewport(1366, 900, false, "light", "reduce");
+  await go("/nowhere");
+  await js("scrollTo(0, document.documentElement.scrollHeight)");
+  await sleep(150);
+  const short = await js(toTop);
+  check("a short page (the 404) never shows Back to top, scrolled to its foot", short.found && !short.shown,
+        JSON.stringify(short));
+  for (const demo of ["demo/index.html", "android-demo/index.html"]) {
+    await go("/" + demo);
+    check(`${demo} has no Back to top`, await js("!document.querySelector('.to-top')"));
   }
 
   // ---------------- The fade, with motion on ----------------
