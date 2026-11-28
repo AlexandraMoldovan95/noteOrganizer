@@ -230,6 +230,9 @@ async function shot(name, full = false) {
         await new Promise((r) => setTimeout(r, 60));
       }
       scrollTo(0, 0);
+      // Two frames, so Back to top, shown while scrolling through, is
+      // hidden again at the top before the photograph is taken.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await Promise.all([...document.images].filter((i) => !i.complete).map((i) =>
         new Promise((r) => { i.addEventListener("load", r); i.addEventListener("error", r); setTimeout(r, 3000); })));
     })()`);
@@ -288,8 +291,9 @@ try {
 
   // ---------------- The way back to the portfolio ----------------
   // site.json's portfolio_url, on every page that wears the site's header:
-  // in the top right corner, last before the theme button, with the bar
-  // still one row; on a phone, first in the menu (the owner, 2026-11-25).
+  // first in the bar, before the site's own pages, and the bar beside the
+  // theme button, still one row (the owner, 2026-11-28; last in the bar
+  // until then); on a phone, first in the menu (the owner, 2026-11-25).
   const portfolioUrl = JSON.parse(fs.readFileSync(path.resolve(HERE, "..", "site.json"), "utf8")).portfolio_url;
   const corner = `(() => {
     const a = document.querySelector(".site-header .portfolio-link");
@@ -298,8 +302,9 @@ try {
     const r = a.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const links = [...document.querySelectorAll(".site-nav a")];
     const others = links.filter((e) => e !== a).map((e) => e.getBoundingClientRect());
+    const last = others.length ? Math.max(...others.map((o) => o.right)) : r.right;
     return { found: true, href: a.href, shown: r.width > 0 && r.height > 0,
-             corner: r.right <= tr.left && others.every((o) => o.right <= r.left),
+             corner: others.every((o) => o.left >= r.right) && last <= tr.left && tr.left - last <= 24,
              row: Math.abs((r.top + r.bottom) / 2 - (tr.top + tr.bottom) / 2) <= 4,
              header: Math.round(document.querySelector(".site-header").getBoundingClientRect().height),
              first: links.every((e) => e === a || e.getBoundingClientRect().top > r.top) };
@@ -323,10 +328,10 @@ try {
   for (const w of [1366, 1024, 901]) {
     await viewport(w, 900, false, "light", "reduce");
     for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html",
-                     "bug-reports.html", "site-privacy.html", "nowhere"]) {
+                     "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       const c = await js(corner);
-      check(`${p} at ${w}px: Portfolio in the top right corner, the bar one row`,
+      check(`${p} at ${w}px: Portfolio first in the bar, the bar beside the theme button, one row`,
             c.found && c.href === new URL(portfolioUrl).href && c.shown && c.corner && c.row && c.header <= 62,
             JSON.stringify(c));
       if (p === "index.html") await shot(`site-index-portfolio-corner-${w}`);
@@ -347,6 +352,53 @@ try {
     check(`${label}: Portfolio is first in the open menu`, open.shown && open.first, JSON.stringify(open));
     await shot(`site-index-menu-portfolio-${w}`);
     await click("#menu-toggle");
+  }
+
+  // ---------------- Back to top ----------------
+  // The owner's ask (2026-11-28), as on her portfolio's other sites: round,
+  // in the bottom-right corner, 16px in and 100px up, clear of Netlify's
+  // badge; shown on a page at least two screens tall once half a screen is
+  // scrolled; a click goes to the top and puts the focus on the first link.
+  // Not on a short page, and not in the demos.
+  const toTop = `(() => {
+    const b = document.querySelector(".to-top");
+    if (!b) return { found: false };
+    const r = b.getBoundingClientRect(), st = getComputedStyle(b), de = document.documentElement;
+    return { found: true, label: b.getAttribute("aria-label"), drawn: !!b.querySelector('svg[aria-hidden="true"]'),
+             shown: b.classList.contains("is-shown") && st.visibility === "visible" && parseFloat(st.opacity) > 0.9,
+             right: Math.round(de.clientWidth - r.right), bottom: Math.round(de.clientHeight - r.bottom),
+             size: [Math.round(r.width), Math.round(r.height)], y: Math.round(scrollY),
+             focus: document.activeElement && document.activeElement.className };
+  })()`;
+  for (const [w, h, mobile, label] of [[1366, 900, false, "desktop"], [390, 844, true, "phone"]]) {
+    await viewport(w, h, mobile, "light", "reduce");
+    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html"]) {
+      await go("/" + p);
+      const atTop = await js(toTop);
+      check(`${p}, ${label}: Back to top waits hidden at the top, named and its arrow drawn`,
+            atTop.found && !atTop.shown && atTop.label === "Back to top" && atTop.drawn, JSON.stringify(atTop));
+      await js("scrollTo(0, innerHeight * 0.6)");
+      const down = await until(toTop, (t) => t.shown);
+      check(`${p}, ${label}: ...shown half a screen down, round, 16px in and 100px up`,
+            down.shown && down.right === 16 && down.bottom === 100 && down.size[0] === 44 && down.size[1] === 44,
+            JSON.stringify(down));
+      if (p === "how-its-built.html") await shot(`site-to-top-${label}`);
+      await click(".to-top");
+      const back = await until(toTop, (t) => t.y === 0 && !t.shown);
+      check(`${p}, ${label}: ...a click goes to the top, the focus on the first link, the button hidden again`,
+            back.y === 0 && !back.shown && /\bbrand\b/.test(back.focus || ""), JSON.stringify(back));
+    }
+  }
+  await viewport(1366, 900, false, "light", "reduce");
+  await go("/nowhere");
+  await js("scrollTo(0, document.documentElement.scrollHeight)");
+  await sleep(150);
+  const short = await js(toTop);
+  check("a short page (the 404) never shows Back to top, scrolled to its foot", short.found && !short.shown,
+        JSON.stringify(short));
+  for (const demo of ["demo/index.html", "android-demo/index.html"]) {
+    await go("/" + demo);
+    check(`${demo} has no Back to top`, await js("!document.querySelector('.to-top')"));
   }
 
   // ---------------- The fade, with motion on ----------------
@@ -385,11 +437,16 @@ try {
       .filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length`);
   check("printed, a document page hides nothing", hiddenInPrint === 0, hiddenInPrint + " block(s) hidden in print");
   await viewport(1366, 900, false, "light");
-  await go("/how-its-built.html");
-  await click(".doc h2#contents + ul li:nth-child(4) a");
+  // A jump within a page: no page has a Contents list since 2026-11-28 (the
+  // owner's call), so How I test's link down to its bug report stands in.
+  await go("/testing.html");
+  await click('.doc a[href^="#br-2"]');
   await sleep(60);
-  check("a Contents link lands on text already shown, not fading in",
+  check("a link within a page lands on text already shown, not fading in",
         await js(HIDDEN_ON_SCREEN) === 0, await js(HIDDEN_ON_SCREEN) + " block(s) on screen still hidden");
+  await go("/in-my-words.html");
+  check("In my words shows no Contents list, like the other pages",
+        await js("!document.querySelector('.doc h2#contents') && !!document.querySelector('.doc h2')"));
   await go("/testing.html");
   await js("window.scrollTo(0, document.documentElement.scrollHeight)");
   const atEnd = await until(HIDDEN_ON_SCREEN, (n) => n === 0);
@@ -523,14 +580,9 @@ try {
     }).filter(Boolean)`);
   check("the overview: each section's words reach as far as its row of pictures",
         rows.length >= 3 && rows.every((r) => Math.abs(r.p - r.row) <= 2), JSON.stringify(rows));
-  const split = await js(`(() => { const w = document.querySelector('.split'); const cs = getComputedStyle(w);
-      const right = w.getBoundingClientRect().right - parseFloat(cs.paddingRight);
-      const left = w.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
-      return { figure: Math.round(right - w.querySelector('figure').getBoundingClientRect().right),
-               words: Math.round(w.querySelector('.section-head').getBoundingClientRect().left - left) }; })()`);
-  check("...and the themes section fills its row, the words beside the picture",
-        Math.abs(split.figure) <= 2 && Math.abs(split.words) <= 2, JSON.stringify(split));
-  for (const p of ["in-my-words.html", "how-its-built.html", "testing.html", "android.html", "bug-reports.html"]) {
+  // (The themes section, words beside a picture, went with the shortening
+  // of 2026-11-28; so did its check.)
+  for (const p of ["in-my-words.html", "how-its-built.html", "testing.html", "android.html"]) {
     await go("/" + p);
     const narrow = await js(`(() => { const w = document.querySelector('.doc .wrap'); const cs = getComputedStyle(w);
         const full = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -972,19 +1024,19 @@ try {
   await viewport(1366, 900, false, "light", "reduce");
   await go("/android.html");
   await shot("site-android-desktop-light", true);
-  // Seven screens, each dark and light and captioned in both: four
-  // upright in one row, then three on its side, a row each -- four and then
-  // two upright looked unplaced (the owner, 2026-10-24).
-  check("the Android page shows seven screens, each in both themes and captioned in both",
-    await js("document.querySelectorAll('.phone-gallery .phone-shot').length") === 7
+  // Four screens upright, one row, each dark and light, with a short caption
+  // and the screenshots' README's longer words as its description (the
+  // owner's shortening, 2026-11-28; seven, three on its side, until then).
+  check("the Android page shows four screens, each in both themes, captioned and described",
+    await js("document.querySelectorAll('.phone-gallery .phone-shot').length") === 4
     && await js("[...document.querySelectorAll('.phone-gallery .phone-shot')].every(f => f.querySelector('img.for-dark') && f.querySelector('img.for-light'))")
-    && await js("[...document.querySelectorAll('.phone-gallery figcaption span')].every(s => s.textContent.trim().length > 20)"));
+    && await js("[...document.querySelectorAll('.phone-gallery figcaption')].every(c => c.textContent.trim().length > 0)")
+    && await js("[...document.querySelectorAll('.phone-gallery img')].every(i => i.alt.trim().length > 20)"));
   const galleryRows = await js(`(() => { const tops = [...document.querySelectorAll('.phone-gallery .phone-shot')]
       .map((f) => Math.round(f.getBoundingClientRect().top));
     const rows = []; tops.forEach((t) => { if (!rows.length || rows[rows.length - 1][0] !== t) rows.push([t, 0]); rows[rows.length - 1][1]++; });
     return rows.map((r) => r[1]); })()`);
-  check("...four upright on one row, then each one on its side on a row of its own",
-    JSON.stringify(galleryRows) === "[4,1,1,1]", JSON.stringify(galleryRows));
+  check("...four upright on one row", JSON.stringify(galleryRows) === "[4]", JSON.stringify(galleryRows));
 } catch (err) {
   problems.push("the walk stopped: " + err.message);
 } finally {
