@@ -291,8 +291,9 @@ try {
 
   // ---------------- The way back to the portfolio ----------------
   // site.json's portfolio_url, on every page that wears the site's header:
-  // in the top right corner, last before the theme button, with the bar
-  // still one row; on a phone, first in the menu (the owner, 2026-11-25).
+  // first in the bar, before the site's own pages, and the bar beside the
+  // theme button, still one row (the owner, 2026-11-28; last in the bar
+  // until then); on a phone, first in the menu (the owner, 2026-11-25).
   const portfolioUrl = JSON.parse(fs.readFileSync(path.resolve(HERE, "..", "site.json"), "utf8")).portfolio_url;
   const corner = `(() => {
     const a = document.querySelector(".site-header .portfolio-link");
@@ -301,8 +302,9 @@ try {
     const r = a.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const links = [...document.querySelectorAll(".site-nav a")];
     const others = links.filter((e) => e !== a).map((e) => e.getBoundingClientRect());
+    const last = others.length ? Math.max(...others.map((o) => o.right)) : r.right;
     return { found: true, href: a.href, shown: r.width > 0 && r.height > 0,
-             corner: r.right <= tr.left && others.every((o) => o.right <= r.left),
+             corner: others.every((o) => o.left >= r.right) && last <= tr.left && tr.left - last <= 24,
              row: Math.abs((r.top + r.bottom) / 2 - (tr.top + tr.bottom) / 2) <= 4,
              header: Math.round(document.querySelector(".site-header").getBoundingClientRect().height),
              first: links.every((e) => e === a || e.getBoundingClientRect().top > r.top) };
@@ -329,7 +331,7 @@ try {
                      "bug-reports.html", "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       const c = await js(corner);
-      check(`${p} at ${w}px: Portfolio in the top right corner, the bar one row`,
+      check(`${p} at ${w}px: Portfolio first in the bar, the bar beside the theme button, one row`,
             c.found && c.href === new URL(portfolioUrl).href && c.shown && c.corner && c.row && c.header <= 62,
             JSON.stringify(c));
       if (p === "index.html") await shot(`site-index-portfolio-corner-${w}`);

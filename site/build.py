@@ -601,16 +601,18 @@ def issues_log_sections(text):
 
 def nav_html(current, config, prefix=""):
     items = []
-    for href, label in NAV:
-        here = ' aria-current="page"' if href == current else ""
-        items.append('<a href="%s%s"%s>%s</a>' % (prefix, href, here, label))
-    # The way back to the portfolio (site.json's portfolio_url): last in the
-    # bar, beside the theme button; the phone's menu puts it first (site.css).
-    # The arrow is drawn, not said: a screen reader reads "Portfolio".
+    # The way back to the portfolio (site.json's portfolio_url): first in the
+    # bar, before the site's own pages, the bar itself beside the theme
+    # button (the owner, 2026-11-28; it was last until then); first in the
+    # phone's menu too. The arrow is drawn, not said: a screen reader reads
+    # "Portfolio".
     portfolio = config.get("portfolio_url", "")
     if portfolio:
         items.append('<a class="portfolio-link" href="%s"><span aria-hidden="true">&larr;</span>'
                      ' Portfolio</a>' % html.escape(portfolio))
+    for href, label in NAV:
+        here = ' aria-current="page"' if href == current else ""
+        items.append('<a href="%s%s"%s>%s</a>' % (prefix, href, here, label))
     return "\n        ".join(items)
 
 
