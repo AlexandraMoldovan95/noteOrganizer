@@ -101,5 +101,5 @@ AI reviewers helped me find problems, but they aren't real users. Nobody who is 
 tried the app yet, and I only checked the colours with simulations. After the launch I want
 feedback from real people.
 
-My own account of the project is [My story](in-my-words.html). The full rules, and how the final
+My own account of the project is [My story](my-story.html). The full rules, and how the final
 audit went, are in [How Note Organizer is built with an AI agent](AI_WORKFLOW.md) on GitHub.

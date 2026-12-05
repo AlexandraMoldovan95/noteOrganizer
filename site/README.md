@@ -12,11 +12,12 @@ site, ready for Netlify.
 `docs/AI_WORKFLOW.md`, `docs/TEST_PLAN_EXCERPT.md` and `docs/BUG_REPORTS.md`
 take twenty; each page names them at its foot, on GitHub. Their figures (the
 test cases, the checks, the mutants) are read by the build from the same
-sources as the overview's. *My story* is `docs/IN_MY_WORDS.md` as it is,
-whole, so a reader has every detail of the person behind the work, under
-the name the site gives it (the owner's call, 2026-12-05): its heading, its
-tab and the bar say My story, and its address stays `in-my-words.html`, so a
-link from elsewhere still opens it.
+sources as the overview's. *My story* is `docs/MY_STORY.md` as it is, whole,
+so a reader has every detail of the person behind the work (the owner's
+call, 2026-12-05, after trying a short version). It was *In my words*, at
+`in-my-words.html`, until then; `src/_redirects` sends that old address to
+`my-story.html`, so a link made before still opens it, and the build stops
+if the rule is ever lost.
 
 **A presentation, not documentation** (the owner, 2026-12-05). The pages
 tell how the apps are made, with an AI coding agent, in plain words: few

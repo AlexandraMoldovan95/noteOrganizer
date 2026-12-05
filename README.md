@@ -12,7 +12,7 @@ dependency (Pillow, for images).
 version of Windows 11.
 **Try it without installing:** a [web demo](https://note-organizer-8f7772.netlify.app/demo/)
 re-creates the app in the browser, in HTML and JavaScript, not the app itself.
-**Written by Alexandra herself:** [In my words](docs/IN_MY_WORDS.md), and
+**Written by Alexandra herself:** [My story](docs/MY_STORY.md), and
 [Bug reports](docs/BUG_REPORTS.md), what her own manual testing found.
 
 ## In five minutes
@@ -119,7 +119,7 @@ walk) are [the house words](CLAUDE.md#house-words).
 > of them at HP, documenting processes for teams who had to follow them —
 > and I saw how much time is lost when notes are short or scattered. I
 > wanted a simple, dependable place for them, that works offline and keeps
-> your data on your computer. — Alexandra, [in my words](docs/IN_MY_WORDS.md)
+> your data on your computer. — Alexandra, in [My story](docs/MY_STORY.md)
 
 ## How it is tested
 
@@ -154,7 +154,7 @@ for when you need it:
 - **How the code works:** [architecture](docs/ARCHITECTURE.md) — how it is
   organised, and why — and the [code tour](docs/CODE_TOUR.md), a walk
   through the files.
-- **How it was made:** [in my words](docs/IN_MY_WORDS.md),
+- **How it was made:** [my story](docs/MY_STORY.md),
   [built with an AI agent](docs/AI_WORKFLOW.md), the
   [final audit's prompts](docs/audit/README.md), the
   [issues log](docs/ISSUES_LOG.md), the [changelog](CHANGELOG.md) and the

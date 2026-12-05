@@ -1,0 +1,3 @@
+# Netlify reads this file from the published folder. My story's page was
+# in-my-words.html until 2026-12-05; a link made before then still opens it.
+/in-my-words.html  /my-story.html  301

@@ -131,5 +131,5 @@ All of these are fixed now.
 
 I found these bugs and wrote down what I saw. The agent helped me put the reports into this
 format. How I tracked the invisible ticks from the screen to their cause is in
-[My story](in-my-words.html#how-i-test). The full plan excerpt and every report are on GitHub:
+[My story](my-story.html#how-i-test). The full plan excerpt and every report are on GitHub:
 [How it's tested](TEST_PLAN_EXCERPT.md) and [Bug reports](BUG_REPORTS.md).

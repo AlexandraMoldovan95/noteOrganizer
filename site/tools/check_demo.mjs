@@ -272,7 +272,7 @@ try {
                                              ["dark", 390, 844, true, "phone-dark"],
                                              ["light", 390, 844, true, "phone-light"]]) {
     await viewport(w, h, mobile, scheme, "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html", "nowhere"]) {
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html", "nowhere"]) {
       await go("/" + p);
       await noHorizontalScroll(`${p} ${tag}`);
       if (p === "index.html" || (mobile && p !== "nowhere")) await shot(`site-${p.replace(".html", "")}-${tag}`, true);
@@ -327,7 +327,7 @@ try {
   // 901: the narrowest bar that still holds every page (site.css, 900).
   for (const w of [1366, 1024, 901]) {
     await viewport(w, 900, false, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html",
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html",
                      "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       const c = await js(corner);
@@ -372,7 +372,7 @@ try {
   })()`;
   for (const [w, h, mobile, label] of [[1366, 900, false, "desktop"], [390, 844, true, "phone"]]) {
     await viewport(w, h, mobile, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html"]) {
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html"]) {
       await go("/" + p);
       const atTop = await js(toTop);
       check(`${p}, ${label}: Back to top waits hidden at the top, named and its arrow drawn`,
@@ -444,7 +444,7 @@ try {
   await sleep(60);
   check("a link within a page lands on text already shown, not fading in",
         await js(HIDDEN_ON_SCREEN) === 0, await js(HIDDEN_ON_SCREEN) + " block(s) on screen still hidden");
-  await go("/in-my-words.html");
+  await go("/my-story.html");
   check("My story shows no Contents list, like the other pages",
         await js("!document.querySelector('.doc h2#contents') && !!document.querySelector('.doc h2')"));
   // Named by the site, not by the document it is made from (the owner,
@@ -529,7 +529,7 @@ try {
     })()`;
   for (const scheme of ["dark", "light"]) {
     await viewport(1366, 900, false, scheme, "reduce");
-    for (const p of ["index.html", "android.html", "in-my-words.html"]) {
+    for (const p of ["index.html", "android.html", "my-story.html"]) {
       await go("/" + p);
       await js("document.documentElement.removeAttribute('data-theme')");
       const seen = await js(WRONG_THEME);
@@ -593,7 +593,7 @@ try {
         rows.length >= 3 && rows.every((r) => Math.abs(r.p - r.row) <= 2), JSON.stringify(rows));
   // (The themes section, words beside a picture, went with the shortening
   // of 2026-11-28; so did its check.)
-  for (const p of ["in-my-words.html", "how-its-built.html", "testing.html", "android.html"]) {
+  for (const p of ["my-story.html", "how-its-built.html", "testing.html", "android.html"]) {
     await go("/" + p);
     const narrow = await js(`(() => { const w = document.querySelector('.doc .wrap'); const cs = getComputedStyle(w);
         const full = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -601,7 +601,7 @@ try {
           .filter((e) => e.getBoundingClientRect().width < full - 2).length; })()`);
     check(`${p}: every paragraph runs the column's full width`, narrow === 0, narrow + " narrower");
   }
-  await go("/in-my-words.html");
+  await go("/my-story.html");
   const pair = await js(`(() => { const p = document.querySelector('.doc .pair'); const t = document.querySelector('.doc .wrap > p');
       return p && Math.round(p.getBoundingClientRect().width - t.getBoundingClientRect().width); })()`);
   check("My story: the words are as wide as the pictures set side by side", pair === 0, String(pair));
@@ -644,7 +644,7 @@ try {
   // The demo is reached from the overview's buttons: the menu and the
   // pages' footer no longer carry it (the owner's call, 2026-10-14), so a
   // page's menu leads back to the overview, and that opens it.
-  await go(fileUrl("in-my-words.html"));
+  await go(fileUrl("my-story.html"));
   await follow(".site-nav a[href='index.html']");
   check("from the folder, a page's menu leads back to the overview",
     await js("!!document.querySelector('.hero h1')"), await js("location.href"));

@@ -1,4 +1,4 @@
-# In my words
+# My story
 
 *Alexandra Moldovan, who builds Note Organizer. Most of this project's documentation is written by
 the AI agent I build it with. This page is mine.*

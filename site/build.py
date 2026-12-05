@@ -49,13 +49,14 @@ CONFIG = os.path.join(HERE, "site.json")
 # names here. Links to any of them are rewritten to the page; links to
 # anything else in the repository become plain text until the repository
 # is public (then "repo_url" in site.json turns them into GitHub links).
-# The page keeps its address, which other sites may link, under the name
-# the site gives it: My story (the owner, 2026-12-05), whole, so a reader
-# has every detail of the person behind the work.
+# My story stays whole on the site, so a reader has every detail of the
+# person behind the work (the owner, 2026-12-05, after trying a short
+# version). It was In my words, at in-my-words.html, until that day:
+# src/_redirects sends the old address here.
 PAGES = {
-    "docs/IN_MY_WORDS.md": ("in-my-words.html", "My story",
-                            "Why I built Note Organizer, what years in support taught me, and "
-                            "how I work with an AI coding agent."),
+    "docs/MY_STORY.md": ("my-story.html", "My story",
+                         "Why I built Note Organizer, what years in support taught me, and how "
+                         "I work with an AI coding agent."),
 }
 # The site's own short pages, in src/pages/ (the owner's call, 2026-11-28):
 # a few minutes' reading each, where the repository's documents take twenty
@@ -111,7 +112,7 @@ def private_text(text):
 # opened from the computer gets a file listing instead.
 # My story right after the Overview: how the work came to be done this way
 # (the owner, 2026-12-05).
-NAV = [("index.html", "Overview"), ("in-my-words.html", "My story"),
+NAV = [("index.html", "Overview"), ("my-story.html", "My story"),
        ("android.html", "Android"), ("how-its-built.html", "How it's built"),
        ("testing.html", "How I test")]
 
@@ -802,11 +803,6 @@ def build_doc_pages(repo, config, shell, version, sizes):
         # 2026-11-28); the document keeps its own on GitHub.
         text = re.sub(r"^## Contents\s*\n.*?(?=^## )", "", read(os.path.join(repo, path)),
                       count=1, flags=re.M | re.S)
-        # The page is headed with the site's name for it, as its tab and the
-        # bar name it, not the document's own title.
-        text, headed = re.subn(r"\A# [^\n]*", lambda _m: "# " + title, text, count=1)
-        if not headed:
-            fail("%s no longer opens with a '# ' title for the site to replace" % path)
         body = Renderer(make_linker(path, repo_url), sizes).render(text)
         structure_problems += check_doc_structure(page, body)
         written[page] = doc_page(shell, config, page, title, description, body,
@@ -1182,6 +1178,16 @@ def main():
             shutil.copy2(source, target)
     for page in ("demo/index.html", "android-demo/index.html"):
         tag_copied_page(config, page)
+    # A page that moved leaves its old address behind for links made before:
+    # My story was in-my-words.html until 2026-12-05.
+    moved = {"/in-my-words.html": "/my-story.html"}
+    redirects = os.path.join(OUT, "_redirects")
+    rules = [line.split() for line in (read(redirects) if os.path.exists(redirects) else "").splitlines()
+             if line.strip() and not line.lstrip().startswith("#")]
+    for old, new in moved.items():
+        if [old, new, "301"] not in rules:
+            fail("src/_redirects no longer sends %s to %s: links made before the move "
+                 "would find nothing" % (old, new))
 
     images = build_images(repo)
     images.update(build_android_images(android))
