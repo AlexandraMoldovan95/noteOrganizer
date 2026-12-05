@@ -26,10 +26,12 @@
 
 <main id="main">
 
-<!-- The first screen says what the app is, who built it and how, and the
-     proof, then where to look next (the owner's call, 2026-11-28). The AI
-     agent is part of the story told here, not a disclosure at the foot of
-     it (the owner, 2026-12-05). -->
+<!-- The first screen says what the app is, who built it and how, then the
+     two buttons. The AI agent is part of the story told here, not a
+     disclosure at the foot of it (the owner, 2026-12-05). The chips of facts
+     and the links under the buttons went the same day, at her ask: the
+     facts were said beside them, the links in the bar; the test plan's
+     figure moved to the How I test card, the code to Under the hood. -->
 <section class="hero">
   <div class="wrap">
     <div>
@@ -41,17 +43,10 @@
       <p class="byline">I built it with Claude Code, an AI coding agent. The agent writes most of
         the code. I decide what the app does, set the rules the agent follows, and test every
         release myself before it goes out.</p>
-      <ul class="proof" aria-label="In short">
-        <li>In the Microsoft Store</li>
-        <li>{{plan_summary}}</li>
-        <li>Bug reports in a standard format</li>
-        <li>Built with Claude Code</li>
-      </ul>
       <div class="actions">
         <a class="btn btn-primary" href="demo/index.html">Try it in your browser</a>
         {{store_button}}
       </div>
-      <p class="hero-links"><a href="my-story.html">My story</a><a href="how-its-built.html">How it's built</a><a href="testing.html">How I test</a>{{code_link}}</p>
     </div>
     <figure class="window">
       <a class="zoom" href="img/main-window.webp">
@@ -110,8 +105,8 @@
       <a class="card cat-work" href="testing.html">
         <div class="card-body">
           <h3>How I test</h3>
-          <p>How I choose what to test, two of my test cases, and two bug reports written in
-            full.</p>
+          <p>How I choose what to test, and two bug reports written in full. My test plan holds
+            {{plan_summary}}.</p>
           <span class="label">The proof</span>
         </div>
       </a>
@@ -251,7 +246,8 @@
           <p>The Windows app is written in Python with Tkinter. It draws its own menus and popups,
             so they look right in every theme. Notes are plain files on your computer, with no
             database and no server. The Android app is written in Kotlin with Jetpack Compose, and
-            reads the same files.</p>
+            reads the same files. The code is public, in <a href="{{repo_url}}">its repository on
+            GitHub</a>.</p>
         </div>
       </article>
     </div>

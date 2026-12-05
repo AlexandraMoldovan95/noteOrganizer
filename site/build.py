@@ -706,6 +706,15 @@ def fill(template, values, name):
     return re.sub(r"\{\{(\w+)\}\}", sub, template)
 
 
+def repo_url_of(config):
+    """The desktop app's repository (site.json's repo_url), which the
+    overview's Under the hood links as the place of the code."""
+    url = config.get("repo_url", "").rstrip("/")
+    if not url.startswith("https://"):
+        fail("site.json has no repo_url (https://...) for the overview's link to the code")
+    return url
+
+
 def case_study_url(config):
     """The project's page in the portfolio (site.json's case_study_url):
     every footer links it as Case study, the way the portfolio's other
@@ -1245,10 +1254,9 @@ def main():
         "nav": nav_html("index.html", config),
         "store_button": store_button(config),
         "case_study_url": case_study_url(config),
-        # The code itself, one click from the first screen (a reviewer's ask,
-        # 2026-11-28), beside the two pages to read next.
-        "code_link": ('<a href="%s">The code on GitHub</a>' % html.escape(config["repo_url"])
-                      if config.get("repo_url") else ""),
+        # The code itself, linked from Under the hood (a reviewer's ask,
+        # 2026-11-28, under the first screen's buttons until 2026-12-05).
+        "repo_url": html.escape(repo_url_of(config)),
         "android_version": droid["version"],
         "theme_count": len(themes["THEMES"]),
         "theme_names": ", ".join(themes["THEME_LABELS"][key] for key in
