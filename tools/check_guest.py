@@ -1688,6 +1688,34 @@ def floor_holds():
         refused.returncode, ended.returncode, kid_alive)
 
 
+# -- the disk watcher's pause is its own --
+
+SWAPPED = r"""
+import sys, tempfile, threading, time
+sys.path.insert(0, sys.argv[1])
+import guest
+guest.DISK_POLL_S = 0.02
+threading.Thread(target=guest._watch_disk, args=(tempfile.gettempdir(), 1), daemon=True).start()
+counted, real = [], time.sleep
+time.sleep = counted.append
+try:
+    threading.Event().wait(0.5)
+finally:
+    time.sleep = real
+print("COUNTED", len(counted), flush=True)
+"""
+
+
+def watch_keeps_its_own_pause():
+    """A suite that swaps time.sleep for a counter counts only its own code's
+    waits: the disk watcher, a thread of every run, pauses on its own. On
+    time.sleep it was counted -- test_data_safety's "one try" check failed in
+    CI with 2 waits that were the watcher's -- and spun while the swap lasted."""
+    out = subprocess.run([sys.executable, "-c", SWAPPED, HERE], capture_output=True,
+                         text=True, timeout=60).stdout.split()
+    return out == ["COUNTED", "0"], " ".join(out) or "no answer"
+
+
 # -- 11: the Linux image sees only what git tracks --
 
 def door_shows_only_tracked():
@@ -2136,13 +2164,17 @@ def main():
     floor, said = floor_holds()
     print("%s a run keeps a floor under the disk (%s)"
           % ({True: "PASS", False: "FAIL", None: "SKIP"}[floor], said))
+    paused, counted = watch_keeps_its_own_pause()
+    print("%s the disk watcher pauses on its own, unseen by a suite that swaps time.sleep (%s)"
+          % ("PASS" if paused else "FAIL", counted))
     alone, how = suites_settle_themselves()
     print("%s a suite started outside a runner settles itself%s"
           % ("PASS" if alone else "FAIL", " (%s)" % how[0] if alone else ":"))
     for line in ([] if alone else how):
         print("       " + line)
     return 1 if (missing or doorless or not cases or doors or unseen or taken or not shown or not ok
-                 or not turn or not homes or ended is False or floor is False or not alone) else 0
+                 or not turn or not homes or ended is False or floor is False or not paused
+                 or not alone) else 0
 
 
 if __name__ == "__main__":
