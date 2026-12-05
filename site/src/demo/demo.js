@@ -2487,11 +2487,11 @@
       dialog({
         title: "Share code for “" + (n.title || "Untitled") + "”",
         text: "Anyone with this code can bring the note into their copy of Note Organizer with Import code. " +
-          "It is a copy of the text, compressed — not encrypted.",
+          "It is a compressed copy of the text, not an encrypted one.",
         body: el("div", null, area, msg),
         buttons: [{ label: "Close", value: null, cls: "btn-quiet" },
                   { label: "Copy", value: null, cls: "btn-accent", isDefault: true, handler: function () {
-                    function picked() { area.focus(); area.select(); msg.textContent = "Selected — press Ctrl+C to copy."; }
+                    function picked() { area.focus(); area.select(); msg.textContent = "Selected. Press Ctrl+C to copy."; }
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                       navigator.clipboard.writeText(code).then(function () { msg.textContent = "Copied."; }, picked);
                     } else picked();

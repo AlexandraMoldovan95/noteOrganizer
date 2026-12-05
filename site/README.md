@@ -3,7 +3,7 @@
 A small website for Note Organizer, for Windows and for Android: a page that
 presents both apps, a page for the Android app, a web demo of each that anyone
 can try in a browser (computer or phone), short pages on how the apps are
-built and tested, and *In my words* as a page of its own. It is a static
+built and tested, and *My story* as a page of its own. It is a static
 site, ready for Netlify.
 
 **Short pages, the full documents on GitHub** (the owner's call,
@@ -12,7 +12,17 @@ site, ready for Netlify.
 `docs/AI_WORKFLOW.md`, `docs/TEST_PLAN_EXCERPT.md` and `docs/BUG_REPORTS.md`
 take twenty; each page names them at its foot, on GitHub. Their figures (the
 test cases, the checks, the mutants) are read by the build from the same
-sources as the overview's. *In my words* stayed as it is.
+sources as the overview's. *My story* is `docs/IN_MY_WORDS.md` as it is,
+whole, so a reader has every detail of the person behind the work, under
+the name the site gives it (the owner's call, 2026-12-05): its heading, its
+tab and the bar say My story, and its address stays `in-my-words.html`, so a
+link from elsewhere still opens it.
+
+**A presentation, not documentation** (the owner, 2026-12-05). The pages
+tell how the apps are made, with an AI coding agent, in plain words: few
+tables, and figures only where they prove something (the Store, and the test
+plan's cases). The counts and the technical detail stay in the documents on
+GitHub.
 
 **The demos are re-creations.** The real apps are a Windows program in Python
 and Tkinter and a native Android app in Kotlin, which a browser cannot run.
@@ -38,7 +48,7 @@ The test suite does not run for a change that only touches `site/`.
 | `public/` | **The finished site — this is what goes to Netlify.** Never edit it by hand: the build replaces it. Not in git: the build makes it again whenever it is needed. |
 | `src/` | The source: the overview page, the page template, the short pages (`pages/`, Markdown), the site's privacy notice, the styles, the desktop demo (`demo/`), the Android demo (`android-demo/`), the Netlify headers. |
 | `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README (its opening and "What it is not"), its screenshots and `src/pages/android.md`. |
-| `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview, the demo's staying the filled one. |
+| `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; the project's page in the portfolio (`case_study_url`), which every footer links as Case study, written as the portfolio's other sites write theirs, with the site's privacy notice beside it; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview, the demo's staying the filled one. |
 | `tools/check_demo.mjs` | Walks the built site in a real browser (Edge), both demos included, on a computer and on a phone, and photographs it. |
 | `tools/check_demo.py` | The walk's door: it starts `check_demo.mjs`, which will not start any other way, with the computer's turn, a memory ceiling and a time limit, and ends every Edge process with it. |
 | `tools/verify_share_codes.py` | Holds both demos' share codes to the app's own code, both ways. |

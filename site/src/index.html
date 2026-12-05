@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Organizer: offline notes for Windows and Android</title>
-<meta name="description" content="An offline notes app for Windows 11, in the Microsoft Store, with Android on its way: built and tested by Alexandra Moldovan with an AI coding agent. Try it in your browser.">
+<meta name="description" content="An offline notes app for Windows 11, in the Microsoft Store, with Android on its way. Built by Alexandra Moldovan with Claude Code, an AI coding agent, and tested by her. Try it in your browser.">
 {{og}}
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -26,30 +26,32 @@
 
 <main id="main">
 
-<!-- The first screen says what the app is, who built and tested it, and
-     the proof, then where to look next (the owner's call, 2026-11-28, after
-     four reviewers' reading: it had been the app's description alone). -->
+<!-- The first screen says what the app is, who built it and how, and the
+     proof, then where to look next (the owner's call, 2026-11-28). The AI
+     agent is part of the story told here, not a disclosure at the foot of
+     it (the owner, 2026-12-05). -->
 <section class="hero">
   <div class="wrap">
     <div>
       <p class="eyebrow">Note Organizer · Windows 11 and Android · offline</p>
       <h1>Notes that stay on your own device</h1>
-      <p class="lede">An offline notes app for Windows 11, in the Microsoft Store: rich notes with
-        tables and checklists, notes that repeat, and a calendar. No account, no cloud. An Android
-        version is on its way to Google Play.</p>
-      <p class="byline">Built and tested by me, Alexandra Moldovan, with Claude Code, an AI coding
-        agent. I decide what the app does, test it by hand and approve every change; the agent
-        writes most of the code.</p>
+      <p class="lede">A notes app for Windows 11 that works without the internet. A note can hold a
+        table or a checklist, come back every week, or wait for its day on the calendar. It is in
+        the Microsoft Store, and the Android version is on its way to Google Play.</p>
+      <p class="byline">I built it with Claude Code, an AI coding agent. The agent writes most of
+        the code. I decide what the app does, set the rules the agent follows, and test every
+        release myself before it goes out.</p>
       <ul class="proof" aria-label="In short">
         <li>In the Microsoft Store</li>
         <li>{{plan_summary}}</li>
         <li>Bug reports in a standard format</li>
+        <li>Built with Claude Code</li>
       </ul>
       <div class="actions">
         <a class="btn btn-primary" href="demo/index.html">Try it in your browser</a>
         {{store_button}}
       </div>
-      <p class="hero-links"><a href="testing.html">How I test</a><a href="how-its-built.html">How it's built</a>{{code_link}}</p>
+      <p class="hero-links"><a href="in-my-words.html">My story</a><a href="how-its-built.html">How it's built</a><a href="testing.html">How I test</a>{{code_link}}</p>
     </div>
     <figure class="window">
       <a class="zoom" href="img/main-window.webp">
@@ -58,16 +60,70 @@
         <img class="for-light" src="img/main-window-light.webp" width="{{w_main_window_light}}" height="{{h_main_window_light}}" loading="lazy"
              alt="The Note Organizer window: the note list on the left, a note with a meal-plan table open on the right.">
       </a>
-      <figcaption>The real app, version {{version}}. Every picture on this site is a capture of it.</figcaption>
+      <figcaption>The real app, as it runs on Windows.</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="band" aria-labelledby="features">
+<!-- How the work is done, right under the first screen, as four steps
+     rather than figures, with one real mistake caught: the owner asked for
+     a presentation, with numbers only where they prove something
+     (2026-12-05). The figures band of counts went with it. -->
+<section class="band" aria-labelledby="made">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="made">How I work with an AI agent</h2>
+      <p>The agent writes fast and is sometimes wrong, so I steer it and check what it does. Every
+        change goes through the same four steps.</p>
+    </div>
+    <ol class="figures steps" aria-label="One change, in four steps">
+      <li><b>1</b> <strong>I decide</strong> <span>What the app should do, and what it should not.
+        The agent suggests options, and I choose.</span></li>
+      <li><b>2</b> <strong>The agent builds</strong> <span>It writes the code in a separate copy,
+        by the rules I wrote down for it.</span></li>
+      <li><b>3</b> <strong>It proves the fix</strong> <span>Each fix comes with a check. Then the
+        fix is removed on purpose, and the check has to fail. {{mutants_text}} of these mutation
+        tests are kept, to run again.</span></li>
+      <li><b>4</b> <strong>I test it myself</strong> <span>On the installed app, the way you
+        would use it. Nothing goes out until I say yes.</span></li>
+    </ol>
+    <p class="example">One thing I caught: the agent once ran its tests in the wrong folder, and
+      one of them rewrote my real notebook. The notes came back only from the app's own backup.
+      Since then, tests run only in a throwaway copy and refuse to start next to real notes.
+      <a href="how-its-built.html#what-i-caught">More of what I caught</a></p>
+    <div class="cards spaced">
+      <a class="card cat-personal" href="in-my-words.html">
+        <div class="card-body">
+          <h3>My story</h3>
+          <p>Why a notes app, what years in support taught me, and the decisions I made.</p>
+          <span class="label">My take</span>
+        </div>
+      </a>
+      <a class="card cat-general" href="how-its-built.html">
+        <div class="card-body">
+          <h3>How it's built</h3>
+          <p>The rules I set for the agent, one change from start to finish, and the mistakes I
+            caught.</p>
+          <span class="label">The process</span>
+        </div>
+      </a>
+      <a class="card cat-work" href="testing.html">
+        <div class="card-body">
+          <h3>How I test</h3>
+          <p>How I choose what to test, two of my test cases, and two bug reports written in
+            full.</p>
+          <span class="label">The proof</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="features">
   <div class="wrap">
     <div class="section-head">
       <h2 id="features">What it does</h2>
-      <p>The everyday parts of a notebook.</p>
+      <p>The basics of a notebook, and a few things more.</p>
     </div>
     <div class="cards">
       <article class="card cat-general">
@@ -79,7 +135,7 @@
         </a>
         <div class="card-body">
           <h3>Rich notes, tables and checklists</h3>
-          <p>Bold, colours and lists; tables you edit in place, like a small spreadsheet; a
+          <p>Bold text, colours and lists. Tables you edit like a small spreadsheet, and a
             checklist under any note.</p>
           <span class="label">Write</span>
         </div>
@@ -93,7 +149,8 @@
         </a>
         <div class="card-body">
           <h3>Notes that repeat, on a calendar</h3>
-          <p>Daily, weekly, monthly or yearly. Give a note a date and it appears on its day.</p>
+          <p>A note can come back every day, week, month or year. Give it a date and it shows up on
+            that day.</p>
           <span class="label">Plan</span>
         </div>
       </article>
@@ -105,9 +162,9 @@
                alt="Recently deleted: three deleted notes, each with the days it has left, Restore and Delete.">
         </a>
         <div class="card-body">
-          <h3>Nothing lost to a slip</h3>
-          <p>Deleted notes wait in a Trash. A backup moves the whole notebook to another
-            computer.</p>
+          <h3>Deleted notes can come back</h3>
+          <p>A deleted note waits in the Trash until you bring it back. A backup moves the whole
+            notebook to another computer.</p>
           <span class="label">Keep safe</span>
         </div>
       </article>
@@ -115,13 +172,12 @@
   </div>
 </section>
 
-<section aria-labelledby="android">
+<section class="band" aria-labelledby="android">
   <div class="wrap">
     <div class="section-head">
       <h2 id="android">On your Android phone too</h2>
-      <p>A native Android app keeps notes in the same format, and a note or the whole notebook
-        moves between the two when you send it. Version {{android_version}}, on its way to Google
-        Play.</p>
+      <p>The Android app keeps notes in the same format as the desktop one, so you can send a
+        note, or the whole notebook, from one to the other. It is on its way to Google Play.</p>
     </div>
     <!-- Each screen in the theme the page is in: Soft Lavender on a light
          page, Midnight Purple on a dark one. -->
@@ -171,79 +227,33 @@
 </section>
 
 <!-- How the app was thought about, and what it is made of, in two short
-     cards (the owner's ask, 2026-11-28: the shortened site had lost both). -->
-<section class="band" aria-labelledby="design">
+     cards (the owner's ask, 2026-11-28). -->
+<section aria-labelledby="design">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="design">How I designed it, and what it is made of</h2>
-      <p>In short; more on both in <a href="how-its-built.html">How it's built</a>.</p>
+      <h2 id="design">Design and technology</h2>
+      <p>In short. There is more on both in <a href="how-its-built.html">How it's built</a>.</p>
     </div>
     <div class="pair">
       <article class="card cat-personal">
         <div class="card-body">
           <h3>The design</h3>
-          <p>I wanted a simple app that anyone can use without a manual, with a clean look on any
-            screen. A welcome note shows each part. Eight themes, light and dark, keep every word
-            readable, and a check stops any colour too faint. Buttons differ by shape as well as
-            colour, a question about something you cannot undo gives the safe answer to Enter and
-            Escape, and I test each change on a light and a dark theme side by side.</p>
-          <span class="label">For anyone</span>
+          <p>I wanted an app anyone could pick up without a manual, so the first start opens a
+            welcome note that walks through each part. Before anything you cannot undo, both Enter
+            and Escape choose the safe answer. A script checks the colours of all eight themes, so
+            every word stays readable, and I look at each change on a light and a dark theme side
+            by side.</p>
         </div>
       </article>
       <article class="card cat-ideas">
         <div class="card-body">
           <h3>Under the hood</h3>
-          <p>The Windows app is Python with Tkinter, and one library more, Pillow, for pictures; its
-            menus and popups are drawn by the app itself, so they fit every theme. Its rules, from
-            repeating notes to backups, live apart from its windows and are tested on their own.
-            Notes are plain JSON files in your user folder: no database, no server. The Android app
-            is Kotlin and Jetpack Compose, on the same files.</p>
-          <span class="label">The build</span>
+          <p>The Windows app is written in Python with Tkinter. It draws its own menus and popups,
+            so they look right in every theme. Notes are plain files on your computer, with no
+            database and no server. The Android app is written in Kotlin with Jetpack Compose, and
+            reads the same files.</p>
         </div>
       </article>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="made">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="made">How it's made: an AI agent writes, tools and I check</h2>
-      <p>The agent writes most of the code, and its work is checked: by automated checks, by fixes
-        broken on purpose to prove their checks notice, by photographs of the running app, and by
-        me, testing the installed app by hand before each release.</p>
-    </div>
-    <ul class="figures" aria-label="The project in figures">
-      <li><b>~{{checks}}</b> <span>automated checks in the desktop app's test suites, run on Windows and Linux</span></li>
-      <li><b>{{version}}</b> <span>the version in the Microsoft Store, for every Windows 11</span></li>
-      <li><b>{{mutants}}</b> <span>mutants (mutation testing): each a fix broken on purpose, to prove its check notices</span></li>
-      <li><b>2</b> <span>apps, Windows and Android, sharing one note format</span></li>
-    </ul>
-    <div class="cards spaced">
-      <a class="card cat-general" href="how-its-built.html">
-        <div class="card-body">
-          <h3>How it's built</h3>
-          <p>How I work with the AI agent: who decides what, one change from start to finish, and
-            where the agent was wrong.</p>
-          <span class="label">The process</span>
-        </div>
-      </a>
-      <a class="card cat-personal" href="in-my-words.html">
-        <div class="card-body">
-          <h3>In my words</h3>
-          <p>My story: why a notes app, what years of technical support taught me, and the
-            decisions I made.</p>
-          <span class="label">My take</span>
-        </div>
-      </a>
-      <a class="card cat-work" href="testing.html">
-        <div class="card-body">
-          <h3>How I test</h3>
-          <p>My test plan in numbers, two of its test cases, and bug reports in a standard
-            format.</p>
-          <span class="label">The proof</span>
-        </div>
-      </a>
     </div>
   </div>
 </section>
@@ -252,8 +262,8 @@
   <div class="wrap cta">
     <div>
       <h2 id="try">Try it, without installing anything</h2>
-      <p>Two demos re-create the apps in your browser, on a computer or a phone. What you type stays
-        in your browser.</p>
+      <p>Two demos let you try both apps in your browser, on a computer or a phone. What you type
+        stays in your browser.</p>
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="demo/index.html">The desktop demo</a>
@@ -266,8 +276,8 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>Note Organizer {{version}}</p>
-    <p>&copy; 2026 Alexandra Moldovan &middot; MIT License &middot; <a href="site-privacy.html">Privacy</a></p>
+    <p>Note Organizer &middot; MIT license</p>
+    <p>Built by Alexandra Moldovan with Claude Code &middot; <a href="{{case_study_url}}">Case study</a> &middot; <a href="site-privacy.html">Privacy</a></p>
   </div>
 </footer>
 </body>

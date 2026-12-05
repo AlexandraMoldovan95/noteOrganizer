@@ -1,128 +1,105 @@
 # How it's built
 
-I built Note Organizer with Claude Code, Anthropic's AI coding agent. I decide what the app does,
-test it by hand and approve every change; the agent writes most of the code. This page is the
-short version: what the app is made of, who does what, how one change travels, how the agent's
-work is checked, where the agent was wrong, and how I thought about the design.
-
-## What the app is made of
-
-The Windows app is written in Python 3.13 with Tkinter, the interface toolkit that comes with
-Python, and one other library, Pillow, to show pictures. Its menus, popups and questions are drawn
-by the app itself rather than by the system, so they look the same in all eight themes.
-
-The code is in two layers. A core holds the rules (what a note is, how a note repeats, tables,
-share codes, backups) and never touches the interface; the interface is built on top of it. The
-core is tested on its own, without a window. In the repository the core is 18 modules and the
-interface 7 parts, around one entry file that is still large: the window's shared part, split as
-far as measuring its calls supported. The notes are plain JSON files in a folder of the user's
-profile: no database, no account, no server. Export and import run in the background, so the
-window stays usable while they work.
-
-The tests are Python scripts too: unit suites for the rules, and suites that drive the real
-window, about {{checks}} checks in all, run on Windows and on Linux for every change. The code is
-public: [the repository on GitHub]({{repo_url}}).
-
-The Android app re-creates the desktop's rules in Kotlin, and checks that read the desktop's own
-code make sure the two apps agree on what a note is.
-
-| | Windows app | Android app | This site |
-|---|---|---|---|
-| Language | Python 3.13 | Kotlin | HTML, CSS and JavaScript |
-| Interface | Tkinter, every menu drawn by the app | Jetpack Compose | Written by hand, no framework |
-| Notes kept as | Plain JSON files, no database | The same files, in the same format | In the visitor's browser (the demos) |
-| Published as | An MSIX package, in the Microsoft Store | An app bundle, for Google Play | Static pages |
+I build software with Claude Code, an AI coding agent. It writes most of the code. I decide what
+gets built, I write the rules it has to follow, and I check its work until I trust it. This page
+shows how that works on Note Organizer.
 
 ## Who does what
 
-| | Me | The agent | Tools |
-|---|---|---|---|
-| What the app does | I decide, and turn ideas down, such as a cloud sync or importing Markdown files as notes | Proposes options, with their trade-offs | - |
-| The code | I approve every change before it is published | Writes it, under written rules ([CLAUDE.md](../CLAUDE.md)) | Automated checks on every change, on Windows and Linux |
-| Is it right? | I test the installed app against my [test plan](testing.html), and judge what no script can see | Proves each fix with a check that fails without it, and photographs the real app | About {{checks}} automated checks |
-| GitHub | I open and merge every pull request | Writes their texts, for me to review | - |
+I decide what the app does. The agent suggests options and tells me how much work each one would
+take, and I choose. Sometimes my answer is no. I turned down a cloud sync, and I turned down
+importing Markdown files as notes.
+
+The agent writes the code, and drafts the pull requests (the change it asks me to accept) and the
+bug issues. I read them, open them on GitHub and merge them myself. Nothing reaches the app
+without my approval.
+
+I test the installed app against my [test plan](testing.html). A script can tell me that a button
+works. Whether a screen is clear, or whether the safe button is the one you notice first, is for
+me to judge.
+
+## The rules I gave the agent
+
+The agent works from a rules file, [CLAUDE.md](../CLAUDE.md), that grew with the project. Most of
+its rules are there because something went wrong once. A few of them:
+
+- For anything bigger than a small fix, explain the plan first and wait for my yes.
+- Fix the cause of a problem, not each case of it. A check that fails, then passes when it runs
+  again, is not fixed.
+- Never run tests where they could touch real notes.
+- Every fix comes with a check, and the check has to fail when the fix is taken out.
+- Say what you did not check.
+- Ask before anything goes to GitHub, so I can test the app first.
+
+The rule about real notes is there because a test once rewrote mine; that story is below. And I
+don't rely on the agent remembering the important rules. The tool itself refuses the commands
+that could delete my notes, and automatic checks reject a change that breaks a rule, like a
+colour too faint to read.
 
 ## One change, start to finish
 
-1. **A plan first.** The agent explains what it will change and what that could break. I
-   approve it or send it back.
-2. **A branch of its own.** Nothing reaches the app until I merge it.
-3. **The fix, with its check.** The fix comes with a check, and then the fix is broken on purpose,
-   to watch the check fail. A check that still passes without its fix proves nothing. This is
-   mutation testing: each mutant is a small edit to the code that undoes a fix, kept in a catalogue
-   and run by the project's own tool. There are {{mutants}} of them, ready to run again.
-4. **The real app.** Scripts use the app the way a person would, pressing keys, closing it and
-   opening it again, and photograph its window. The agent looks at every photograph; the screens
-   that need a person's eye are marked in the test plan for me.
-5. **Every check, on two systems.** All the automated checks run on Windows and on Linux.
-6. **My turn.** I read what changed and what was tested, approve it, merge it, then build the
-   app and test it by hand.
+1. **A plan.** The agent explains what it will change and what that could break. I approve it or
+   send it back.
+2. **A separate copy of the code** (a branch), so nothing touches the app until I merge it.
+3. **The fix and its check.** Then the fix is removed on purpose, to watch the check fail. A check
+   that passes either way proves nothing. This is called mutation testing, and the project keeps
+   {{mutants_text}} of these deliberate breaks, ready to run again.
+4. **Then the real app.** Scripts click through it the way a person would. They close it, open it
+   again and photograph its window. The agent looks at every photo, and anything that needs a
+   human eye goes into my test plan.
+5. Then it's my turn: I read what changed and how it was tested, merge it, build the app and test
+   it by hand.
 
-One real example: [pull request #331]({{repo_url}}/pull/331) fixed three bugs from my own field
-test. It says what was fixed and why, which mutants prove the new checks, which test cases I
-walked by hand, and it closes the issue that reported the bugs.
+You can see a real one in [pull request #331]({{repo_url}}/pull/331). It fixed three bugs I found
+while testing the app, and it says what was wrong, which checks prove the fixes and which test
+cases I walked by hand.
 
-## How the agent's work is checked
+## What I caught
 
-The rules that matter most do not depend on the agent remembering them:
+The agent is fast and very sure of itself, and sometimes wrong. Here are some of the mistakes I,
+or my checks, caught, and what changed afterwards.
 
-| Rule | How it is held |
-|---|---|
-| Tests never run where they could delete real notes | Enforced: the agent's permission settings refuse a destructive script in the project's folder, and the test runner works only in a throwaway copy |
-| Text stays readable in every theme | Enforced: a contrast check stops a change with a colour too faint to read |
-| Every change to the app's code names the deliberate break that guards it, or says why it has none | Enforced on every change |
-| Publishing and merging | Held by me: nothing is published without my yes |
-| Looking at the photographs, and saying what was not checked | Asked, and checked in my review |
-
-Two more habits hold it together. A problem an AI reviewer reports is checked in the code, or in
-the app, before anyone believes it. And every report ends with what it did not cover, so a gap is
-named rather than hidden.
-
-Before the stores, both apps went through one long audit: AI reviewers tried to break them from
-different points of view, each serious finding was checked before it counted, every fix came
-with its check, and I walked the test plan on the final builds.
-
-## Where the agent was wrong
-
-The agent writes most of the code, so its own mistakes are the ones to know. Five of them:
-
-| What happened | How it came to light | What changed |
-|---|---|---|
-| It ran tests from the wrong folder, and one rewrote my real notebook | The app opened on an empty notebook; it came back from its own backup, less that day's work | Every test runs only in a copy outside the project, and refuses to run beside real notes |
-| A test sized its data from a number a deliberate break had made huge: 43 GB, and Windows' desktop crashed | I saw the graphics error; Windows' memory log named the process | Every test run has a memory limit and waits its turn |
-| Four of ten checks for one fix still passed with the fix broken | The deliberate breaks | A check names exactly what it expects |
-| It described a Delete question it had never opened, from reading the code | Each claim checked in the real app | A finding counts only once it is seen in the app |
-| It marked test cases Pass from runs that covered only part of them | A later review, reading each case against its test | Each case says what the scripts cover, and what is left to my hand |
+- **It ran tests in the wrong folder.** One of them rewrote my real notebook, and the notes came
+  back only from the app's own backup, minus that day's work. Since then, tests run only in a
+  throwaway copy, and refuse to start next to real notes.
+- **Some checks checked nothing.** Several of the checks written for one fix still passed when the
+  fix was removed. Removing the fix on purpose showed it, and since then each check has to name
+  exactly what it expects.
+- Once, **it described a screen it had never opened**, working only from the code. Now a problem
+  counts only after someone has seen it in the app.
+- I noticed in my re-checks that **it had marked test cases as passed** when its scripts covered
+  only part of them. I set those cases back to Not Tested and tested them myself.
+- In the final audit, **it suggested reading the test plan in samples** and stopping there. I
+  asked for the whole plan, case by case, and that pass found problems the samples had missed.
 
 ## How I thought about the design
 
-I wanted a simple app that anyone can use without a manual, with a clean look on any screen. Some
-of the choices:
+- The first start opens a welcome note that shows each part of the app.
+- There are eight themes, four light and four dark, and a check stops any colour too faint to
+  read.
+- I don't rely on colour alone: Save is the only filled button, and the tab you are on stands
+  taller.
+- Before something you cannot take back, both Enter and Escape choose the safe answer, and a
+  deleted note waits in the Trash.
+- The arrows that reorder a checklist sit next to the boxes, away from the bin, so a slip of the
+  mouse moves an item instead of deleting it.
+- Settings used to have its sections on one side and their buttons in the middle, and my eyes
+  zig-zagged across the page. I made a mock-up in HTML of how it should look, and we built it: the
+  sections in a list on the left, one open on the right.
+- On the phone, the checklist, comments and calculator are added from a menu, so a note that does
+  not need them stays light.
 
-- **A welcome note** on the first start shows each part of the app.
-- **Eight themes, four light and four dark**, with every word readable in each: a check stops any
-  colour too faint to read.
-- **Meaning carried by shape as well as colour**: Save is the one filled button, the open tab
-  stands taller.
-- **The safe answer first**: a question about something you cannot take back gives the safe
-  answer to both Enter and Escape, and a deleted note waits in the Trash.
-- **Room for a slip**: the arrows that reorder a checklist sit beside the boxes, away from the
-  bin, so a slip of the mouse moves an item instead of deleting it.
-- **Settings, redesigned**: it once had its sections on one side and their buttons in the middle,
-  and my eyes zig-zagged across it. I described how it should look, made a mock-up in HTML, and we
-  built it: the sections grouped on the left, one open on the right.
-- **On the phone, only what a note needs**: the checklist, comments and calculator are added from
-  a menu, so a note without them stays light.
+## What it is made of
 
-I test every change on a light and a dark theme side by side, as much as I can: colours and
-functions can break separately.
+The Windows app is written in Python with Tkinter, and the Android app in Kotlin with Jetpack
+Compose. Both keep notes in the same plain files. The code is public:
+[the repository on GitHub]({{repo_url}}).
 
-## What this does not prove
+## What comes next
 
-AI reviewers are not users and not experts: they find what a role would look at. The check for
-colour-blind eyes was simulated on photographs, and no colour-blind person has used the app yet.
-That, and feedback from people using the app, is what comes next.
+AI reviewers helped me find problems, but they aren't real users. Nobody who is colour-blind has
+tried the app yet, and I only checked the colours with simulations. After the launch I want
+feedback from real people.
 
-My own account of the work is [In my words](IN_MY_WORDS.md). Every rule, the audit's numbers and
-what it all cost are in the full document on GitHub:
-[How Note Organizer is built with an AI agent](AI_WORKFLOW.md).
+My own account of the project is [My story](in-my-words.html). The full rules, and how the final
+audit went, are in [How Note Organizer is built with an AI agent](AI_WORKFLOW.md) on GitHub.

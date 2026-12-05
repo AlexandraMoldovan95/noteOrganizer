@@ -49,9 +49,13 @@ CONFIG = os.path.join(HERE, "site.json")
 # names here. Links to any of them are rewritten to the page; links to
 # anything else in the repository become plain text until the repository
 # is public (then "repo_url" in site.json turns them into GitHub links).
+# The page keeps its address, which other sites may link, under the name
+# the site gives it: My story (the owner, 2026-12-05), whole, so a reader
+# has every detail of the person behind the work.
 PAGES = {
-    "docs/IN_MY_WORDS.md": ("in-my-words.html", "In my words",
-                            "How I see the work, in my own words."),
+    "docs/IN_MY_WORDS.md": ("in-my-words.html", "My story",
+                            "Why I built Note Organizer, what years in support taught me, and "
+                            "how I work with an AI coding agent."),
 }
 # The site's own short pages, in src/pages/ (the owner's call, 2026-11-28):
 # a few minutes' reading each, where the repository's documents take twenty
@@ -60,12 +64,12 @@ PAGES = {
 # {{token}}s take the overview's figures, from the same sources.
 SITE_PAGES = {
     "how-its-built.md": ("how-its-built.html", "How it's built",
-                         "How I work with an AI coding agent: who decides what, one change "
-                         "from start to finish, and where the agent was wrong.",
+                         "How I work with an AI coding agent: the rules I set, one change "
+                         "from start to finish, and the mistakes I caught.",
                          ["docs/AI_WORKFLOW.md"]),
     "how-i-test.md": ("testing.html", "How I test",
-                      "My test plan in numbers, two of its test cases, and bug reports "
-                      "in a standard format.",
+                      "How I choose what to test, two of my test cases, and two bug reports "
+                      "written in full.",
                       ["docs/TEST_PLAN_EXCERPT.md", "docs/BUG_REPORTS.md"]),
 }
 # docs/PRIVACY.md is not one of them: the privacy policy belongs to the apps
@@ -105,9 +109,11 @@ def private_text(text):
 # Pages are linked by file, never by folder ("demo/index.html", not
 # "demo/"): a server opens a folder's index.html by itself, but a page
 # opened from the computer gets a file listing instead.
-NAV = [("index.html", "Overview"), ("android.html", "Android"),
-       ("how-its-built.html", "How it's built"),
-       ("in-my-words.html", "In my words"), ("testing.html", "How I test")]
+# My story right after the Overview: how the work came to be done this way
+# (the owner, 2026-12-05).
+NAV = [("index.html", "Overview"), ("in-my-words.html", "My story"),
+       ("android.html", "Android"), ("how-its-built.html", "How it's built"),
+       ("testing.html", "How I test")]
 
 # The Android app's repository, beside this one unless site.json or
 # --android-repo says otherwise. The site presents both apps from one
@@ -241,6 +247,8 @@ def project_numbers(repo):
         mutants = json.load(f)
     # The two entries marked self_test test the runner itself.
     numbers["mutants"] = sum(1 for m in mutants if not m.get("self_test"))
+    # As a sentence shows it (the owner wanted it back, 2026-12-05).
+    numbers["mutants_text"] = "{:,}".format(numbers["mutants"])
 
     workflow = read(os.path.join(repo, "docs", "AI_WORKFLOW.md"))
     match = re.search(r"About ([0-9][0-9,]*) checks", workflow)
@@ -335,9 +343,8 @@ class Renderer:
         text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
         text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
         text = re.sub(r"(?<![\w])_(?!\s)(.+?)(?<!\s)_(?![\w])", r"<em>\1</em>", text)
-        # Some documents write a dash as a spaced hyphen; on the page it is
-        # set as the dash it stands for (code is held aside above, untouched).
-        text = text.replace(" - ", " – ")
+        # A spaced hyphen stays a hyphen: the owner wants no long dashes on
+        # the site (2026-12-05), where it used to be set as one here.
         return re.sub("\x00(\\d+)\x00", lambda m: codes[int(m.group(1))], text)
 
     # -- blocks --------------------------------------------------------
@@ -698,6 +705,16 @@ def fill(template, values, name):
     return re.sub(r"\{\{(\w+)\}\}", sub, template)
 
 
+def case_study_url(config):
+    """The project's page in the portfolio (site.json's case_study_url):
+    every footer links it as Case study, the way the portfolio's other
+    sites do (the owner, 2026-12-05)."""
+    url = config.get("case_study_url", "")
+    if not url.startswith("https://"):
+        fail("site.json has no case_study_url (https://...) for the footer's Case study link")
+    return html.escape(url)
+
+
 def doc_page(shell, config, page, title, description, body_html, source_note, version):
     return fill(shell, {
         "title": html.escape(title),
@@ -707,6 +724,7 @@ def doc_page(shell, config, page, title, description, body_html, source_note, ve
         "content": body_html,
         "source_note": source_note,
         "version": version,
+        "case_study_url": case_study_url(config),
     }, page)
 
 
@@ -769,9 +787,14 @@ def build_doc_pages(repo, config, shell, version, sizes):
     if missing:
         fail("pages link to Issues Log anchors that do not exist: " + ", ".join(missing))
 
-    note = ('<p class="source-note">This page is the project document <code>%s</code>, '
-            "converted for the web when the site was last built. Links to documents "
-            "that are not published here are shown as plain text.</p>")
+    # Said as plainly as the short pages' notes (2026-12-05); the old words,
+    # "shown as plain text", stopped being true once repo_url was set.
+    def note(path):
+        if repo_url:
+            return ('<p class="source-note">The same text is on GitHub: <a href="%s/blob/main/%s">%s</a>.</p>'
+                    % (html.escape(repo_url.rstrip("/")), path, html.escape(os.path.basename(path))))
+        return '<p class="source-note">The same text is in the project\'s repository: <code>%s</code>.</p>' % (
+            html.escape(path))
     written = {}
     structure_problems = []
     for path, (page, title, description) in PAGES.items():
@@ -779,10 +802,15 @@ def build_doc_pages(repo, config, shell, version, sizes):
         # 2026-11-28); the document keeps its own on GitHub.
         text = re.sub(r"^## Contents\s*\n.*?(?=^## )", "", read(os.path.join(repo, path)),
                       count=1, flags=re.M | re.S)
+        # The page is headed with the site's name for it, as its tab and the
+        # bar name it, not the document's own title.
+        text, headed = re.subn(r"\A# [^\n]*", lambda _m: "# " + title, text, count=1)
+        if not headed:
+            fail("%s no longer opens with a '# ' title for the site to replace" % path)
         body = Renderer(make_linker(path, repo_url), sizes).render(text)
         structure_problems += check_doc_structure(page, body)
         written[page] = doc_page(shell, config, page, title, description, body,
-                                 note % html.escape(path), version)
+                                 note(path), version)
     if structure_problems:
         fail("site.css styles some things by their position in the page, not a class "
              "(see the comments by h2#contents and h3 + ul in src/site.css) -- these "
@@ -814,8 +842,8 @@ def build_site_pages(config, shell, version, sizes, values):
                              for p in full)
         else:
             docs = ", ".join("<code>%s</code>" % html.escape(p) for p in full)
-        note = ('<p class="source-note">This page is the short version, written for this site. The '
-                "full documents are in the project's repository: %s.</p>" % docs)
+        note = ('<p class="source-note">There is more detail in the full documents on GitHub: '
+                "%s.</p>" % docs)
         written[page] = doc_page(shell, config, page, title, description, body, note, version)
     if structure_problems:
         fail("site.css styles some things by their position in the page, not a class -- these "
@@ -985,18 +1013,18 @@ def android_page(shell, config, facts, sizes, version):
              '<a class="repo-link" href="%s" rel="noopener" target="_blank">%s</a>'
              % (html.escape(repo), html.escape(re.sub(r"^https?://(www\.)?github\.com/", "", repo)))
              if repo else "in a repository of its own on GitHub, published when the time comes")
+    # In words, not counts (the owner, 2026-12-05): the figures stay in the
+    # Android repository's own documents.
     parts.append(
         '<h2 id="where-it-stands">Where it stands</h2>'
-        "<p>Version %s, on its way to Google Play. It is checked by %s unit tests, run on the "
-        "computer, and by a script that drives the built app on an emulator: about %s checks, each "
-        "reading back the file the app wrote. A note, a share code and a backup made on the phone "
-        "are read back by the desktop app's own code. Its code lives %s.</p>"
-        % (facts["version"], facts["unit_tests"], facts["walk_checks"], where))
+        "<p>It is in testing on Google Play now, before it goes public. Checks also make sure "
+        "the desktop app can open everything the phone makes: notes, share codes and backups. "
+        "Its code lives %s.</p>"
+        % where)
     parts.append('<p class="page-actions"><a class="btn btn-primary" href="android-demo/index.html">'
                  "Try the Android demo</a></p>")
-    note = ('<p class="source-note">Made from the Android app\'s README and screenshots, with a '
-            "paragraph written for this site. %s</p>"
-            % ("Links to its documents lead to them in that repository." if repo else
+    note = ('<p class="source-note">Based on the Android app\'s README and screenshots. %s</p>'
+            % ("Its other documents are on GitHub too." if repo else
                "Links to its documents are shown as plain text until that repository is published."))
     return doc_page(shell, config, "android.html", "Android",
                     "Note Organizer for Android: the same notes as the desktop app, on a phone, "
@@ -1027,6 +1055,15 @@ def check_output():
         if re.search(r"<form\b", text, re.IGNORECASE):
             problems.append("%s: a form, which cannot send: _headers says form-action "
                             "'none', and feedback goes through the stores" % rel)
+        # No long dashes in what a visitor reads (the owner, 2026-12-05): the
+        # words carry the sense, or a plain hyphen does. The demos' scripts
+        # are not read here: their words copy the apps' own.
+        shown = html.unescape(re.sub(r"(?is)<(script|style)\b.*?</\1>|<!--.*?-->", " ", text))
+        for dash in sorted(set(re.findall("[–—]", shown))):
+            at = shown.index(dash)
+            problems.append("%s: a long dash (%s) in %r; say it in words, or with a hyphen"
+                            % (rel, "en" if dash == "–" else "em",
+                               re.sub(r"<[^>]+>|\s+", " ", shown[max(0, at - 50):at + 30]).strip()))
         # Every picture of an app is shown in the theme the page is in (the
         # owner, 2026-10-24): one in a single theme needs its partner taken.
         for tag in re.findall(r"<img\b[^>]*>", text):
@@ -1187,7 +1224,8 @@ def main():
     # address, so its links start at the site's root.
     for name, prefix in (("site-privacy.html", ""), ("404.html", "/")):
         write(os.path.join(OUT, name), fill(read(os.path.join(SRC, name)), {
-            "nav": nav_html("", config, prefix), "version": version, "root": prefix}, name))
+            "nav": nav_html("", config, prefix), "version": version, "root": prefix,
+            "case_study_url": case_study_url(config)}, name))
     tag_copied_page(config, "site-privacy.html")   # the 404 is never shared
 
     # The overview's sharing card says what its own title and description say.
@@ -1200,6 +1238,7 @@ def main():
         "og": og_tags(config, "", html.unescape(index_title), html.unescape(index_description)),
         "nav": nav_html("index.html", config),
         "store_button": store_button(config),
+        "case_study_url": case_study_url(config),
         # The code itself, one click from the first screen (a reviewer's ask,
         # 2026-11-28), beside the two pages to read next.
         "code_link": ('<a href="%s">The code on GitHub</a>' % html.escape(config["repo_url"])

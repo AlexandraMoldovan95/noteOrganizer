@@ -445,8 +445,17 @@ try {
   check("a link within a page lands on text already shown, not fading in",
         await js(HIDDEN_ON_SCREEN) === 0, await js(HIDDEN_ON_SCREEN) + " block(s) on screen still hidden");
   await go("/in-my-words.html");
-  check("In my words shows no Contents list, like the other pages",
+  check("My story shows no Contents list, like the other pages",
         await js("!document.querySelector('.doc h2#contents') && !!document.querySelector('.doc h2')"));
+  // Named by the site, not by the document it is made from (the owner,
+  // 2026-12-05): its heading, its tab and the bar all say My story.
+  const story = await js(`({ h1: document.querySelector('.doc h1').textContent.trim(), title: document.title,
+      bar: [...document.querySelectorAll('#site-nav a')].map((a) => a.textContent.trim()) })`);
+  check("My story is headed, titled and named in the bar as My story",
+        story.h1 === "My story" && story.title.startsWith("My story") && story.bar.includes("My story")
+          && !story.bar.includes("In my words"), JSON.stringify(story));
+  check("...and stands in the bar right after the Overview",
+        story.bar.indexOf("My story") === story.bar.indexOf("Overview") + 1, JSON.stringify(story.bar));
   await go("/testing.html");
   await js("window.scrollTo(0, document.documentElement.scrollHeight)");
   const atEnd = await until(HIDDEN_ON_SCREEN, (n) => n === 0);
@@ -483,7 +492,9 @@ try {
       .filter((c) => c.getBoundingClientRect().top > innerHeight * 0.92);
     return { n: cards.length, waiting: cards.filter((c) => c.matches('.reveal:not(.in-view)')).length }; })()`);
   check("...its cards below the screen wait to fade in", below.n >= 6 && below.waiting === below.n, JSON.stringify(below));
-  await js("document.getElementById('features').scrollIntoView()");
+  // The first row of cards, wherever it stands: since 2026-12-05 the four
+  // steps and their three cards come before What it does.
+  await js("document.querySelector('.cards').scrollIntoView()");
   // The delay the browser applies, not the property set for it: a
   // transition shorthand on .card once reset it to nothing, while the
   // property still said otherwise. Read in the moment the row has arrived
@@ -593,15 +604,24 @@ try {
   await go("/in-my-words.html");
   const pair = await js(`(() => { const p = document.querySelector('.doc .pair'); const t = document.querySelector('.doc .wrap > p');
       return p && Math.round(p.getBoundingClientRect().width - t.getBoundingClientRect().width); })()`);
-  check("In my words: the words are as wide as the pictures set side by side", pair === 0, String(pair));
+  check("My story: the words are as wide as the pictures set side by side", pair === 0, String(pair));
 
   // ---------------- The site's own privacy notice ----------------
   // The apps' privacy policy does not cover this site, so every footer
   // leads to the site's own notice, and it says what its host sees.
-  for (const p of ["index.html", "how-its-built.html"]) {
+  // Written as the portfolio's other sites write theirs, with Case study
+  // leading to the project's page there (site.json's case_study_url), the
+  // privacy notice kept beside it (the owner, 2026-12-05).
+  const caseStudy = JSON.parse(fs.readFileSync(path.resolve(HERE, "..", "site.json"), "utf8")).case_study_url;
+  for (const p of ["index.html", "how-its-built.html", "site-privacy.html", "nowhere"]) {
     await go("/" + p);
-    check(`${p}: the footer leads to the site's own privacy notice`,
-      await js("!!document.querySelector(\".site-footer a[href='site-privacy.html']\")"));
+    const foot = await js(`(() => { const f = document.querySelector('.site-footer');
+        return { text: f.textContent.replace(/\\s+/g, ' ').trim(),
+                 study: (f.querySelector('a[href^="https://"]') || {}).href || "",
+                 privacy: !!f.querySelector("a[href$='site-privacy.html']") }; })()`);
+    check(`${p}: the footer names the app and its licence, who built it with Claude Code, the case study and the privacy notice`,
+      foot.text === "Note Organizer · MIT license Built by Alexandra Moldovan with Claude Code · Case study · Privacy"
+        && /^https:\/\//.test(caseStudy || "") && foot.study === caseStudy && foot.privacy, JSON.stringify(foot));
   }
   await go("/site-privacy.html");
   const notice = await js("document.querySelector('main').textContent");
