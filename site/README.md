@@ -160,7 +160,10 @@ site whose address appears in either app's sources, in
 So the apps' privacy policy is not one of the site's pages, and does not
 cover it. The site has its own short notice, `src/site-privacy.html`:
 who runs it, what Netlify sees and why, the transfer to the United
-States, what the browser keeps, and how to object or complain. Every
+States, what the browser keeps, and how to object or complain; since
+2026-12-05 the rest of GDPR Article 13 too (that the IP address is needed,
+no decision by a machine, every right and its month, ANSPDCP), each held by
+the browser walk. Every
 page's footer links it, and so does the demo's About; the browser walk
 checks both, and that the notice says those things. The site has no form
 either — feedback is a review in the stores — and `_headers` says so

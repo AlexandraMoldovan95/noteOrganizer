@@ -729,7 +729,9 @@ def doc_page(shell, config, page, title, description, body_html, source_note, ve
     return fill(shell, {
         "title": html.escape(title),
         "description": html.escape(description),
-        "og": og_tags(config, page, title, description),
+        # Shared, a card says the site's name with the page's, as its tab
+        # does: "My story" alone named nothing (2026-12-05).
+        "og": og_tags(config, page, "%s · Note Organizer" % title, description),
         "nav": nav_html(page, config),
         "content": body_html,
         "source_note": source_note,
@@ -1060,6 +1062,16 @@ def check_output():
         if re.search(r"<form\b", text, re.IGNORECASE):
             problems.append("%s: a form, which cannot send: _headers says form-action "
                             "'none', and feedback goes through the stores" % rel)
+        # A shared link's card: its title names the site, and its description
+        # fits where a search engine cuts one, about 160 characters (2026-12-05).
+        og_title = re.search(r'<meta property="og:title" content="([^"]*)"', text)
+        if og_title and "Note Organizer" not in og_title.group(1):
+            problems.append("%s: the sharing card's title, %r, does not name Note Organizer"
+                            % (rel, html.unescape(og_title.group(1))))
+        described = re.search(r'<meta name="description" content="([^"]*)"', text)
+        if described and len(html.unescape(described.group(1))) > 160:
+            problems.append("%s: its description is %d characters; a search engine cuts it at "
+                            "about 160" % (rel, len(html.unescape(described.group(1)))))
         # No long dashes in what a visitor reads (the owner, 2026-12-05): the
         # words carry the sense, or a plain hyphen does. The demos' scripts
         # are not read here: their words copy the apps' own.
