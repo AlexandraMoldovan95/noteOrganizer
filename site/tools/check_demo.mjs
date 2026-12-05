@@ -272,7 +272,10 @@ try {
                                              ["dark", 390, 844, true, "phone-dark"],
                                              ["light", 390, 844, true, "phone-light"]]) {
     await viewport(w, h, mobile, scheme, "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html", "nowhere"]) {
+    // The privacy notice among them, to be seen on a phone and in the dark
+    // theme as well as read (2026-12-05).
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html",
+                     "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       await noHorizontalScroll(`${p} ${tag}`);
       if (p === "index.html" || (mobile && p !== "nowhere")) await shot(`site-${p.replace(".html", "")}-${tag}`, true);
@@ -629,6 +632,13 @@ try {
   const notice = await js("document.querySelector('main').textContent");
   check("the site's notice names its host, what it sees, and how to object",
     notice.includes("Netlify") && notice.includes("IP address") && notice.includes("object"));
+  // The rest of GDPR Article 13, said since 2026-12-05: who answers for the
+  // data, whether it is required, machine decisions, the rights and their
+  // month, the transfer's two grounds, and Romania's authority by name.
+  const article13 = ["a private individual in Romania", "is needed for that", "made by a machine",
+    "correction or deletion", "within a month", "standard contractual clauses", "ANSPDCP"];
+  const unsaid = article13.filter((words) => !notice.replace(/\s+/g, " ").includes(words));
+  check("...and the rest of what GDPR Article 13 asks it to say", unsaid.length === 0, JSON.stringify(unsaid));
   await noHorizontalScroll("site-privacy.html");
 
   // ---------------- Opened from the folder, with no server ----------------
