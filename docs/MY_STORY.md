@@ -1,7 +1,8 @@
 # My story
 
-*Alexandra Moldovan, who builds Note Organizer. Most of this project's documentation is written by
-the AI agent I build it with. This page is mine.*
+*By Alexandra Moldovan. I designed and tested Note Organizer and built it with Claude Code, an AI
+coding agent, which also wrote most of the project's documentation. This page is my own account of
+the work.*
 
 ## Contents
 
