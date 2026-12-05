@@ -16,7 +16,7 @@ This page gives some of those bugs, one line each, as examples. Three are writte
 as examples of the format we use for a bug report; the others are recorded in the test plan, in
 the cases that found them. The bugs, the steps and what I saw are mine; the agent helped me put them
 into this format. How I test, and one bug followed from the screen to its cause, are in
-[In my words](IN_MY_WORDS.md#how-i-test).
+[My story](MY_STORY.md#how-i-test).
 
 ## Contents
 
@@ -34,7 +34,7 @@ that fixed what it found.
 
 | What I found | Fixed in |
 |---|---|
-| On the dark themes, ticks in Share notes and Settings → Duplicates didn't show, though they were taken ([the story](IN_MY_WORDS.md#how-i-test)) | 0.84.357 |
+| On the dark themes, ticks in Share notes and Settings → Duplicates didn't show, though they were taken ([the story](MY_STORY.md#how-i-test)) | 0.84.357 |
 | Changing the theme said "Note updated", though no note had changed ([BR-1](#br-1-note-updated-appears-when-only-the-theme-changes)) | 0.84.357 |
 | A highlight given inside a table cell appeared only after the cell was opened again | 0.84.357 |
 | Previews in Duplicates and Recently deleted showed a table as rows of vertical lines | 0.84.357 |

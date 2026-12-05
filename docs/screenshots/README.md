@@ -140,14 +140,14 @@ picture in one theme only. So a picture a published document shows has a
 `NAME-light.png` partner beside it, `NAME.png` being the dark one, as
 `main-window` has: today `settings-overview` (the scene
 `settings-overview-light`) and `settings-before-redesign`, both shown in
-In my words.
+My story.
 
 ## A picture of an earlier version
 
 `settings-before-redesign.png` shows Settings as it was on 2026-08-20, the
 evening before its redesign: one long column, each section's title on the
 left and its buttons in the middle. It sits beside `settings-overview.png` in
-[In my words](../IN_MY_WORDS.md#decisions-i-made), and it is the one picture
+[My story](../MY_STORY.md#decisions-i-made), and it is the one picture
 here that does not show today's app.
 
 It was taken on 2026-10-14 by running the code of that day, taken from git,

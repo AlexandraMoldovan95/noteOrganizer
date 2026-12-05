@@ -436,6 +436,14 @@ A new surface joins this list the moment it ships.
   well, and the one below. And a mutant replaces the call it means to skip, never puts
   `True or` before it: once the code grew `ask(...) and delete(...)`,
   `True or ask(...) and delete(...)` skipped the delete too (SA04).
+- **A swap of `time.sleep` is seen by every thread of the process.** A
+  check that counts the code's waits by swapping `time.sleep` for a list's
+  `append` counts any other thread's too: test_data_safety's "one try"
+  check failed in CI with 2 waits that were the disk watcher's, a thread
+  of every run, which also spun while the swap lasted (2026-12-05). The
+  runs' own threads pause on their own (`tools/guest.py` waits on an
+  `Event`, held by `check_guest.py`); a thread a new check starts does the
+  same, or is stopped before the swap.
 - **A fixture never sizes itself from a value a mutant can change.** A
   mutant made a long list's chunk a billion rows, and checks that built
   "two chunks' worth" began building two billion: 43 GB, and the owner's

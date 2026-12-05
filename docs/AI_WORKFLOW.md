@@ -8,7 +8,7 @@ most of the agent's work; what rests on review instead is named in the table bel
 
 This page explains that process. The agent's rules are in [CLAUDE.md](../CLAUDE.md), what went
 wrong and what changed is in the [Issues Log](ISSUES_LOG.md), and my own account of the work is
-in [In my words](IN_MY_WORDS.md).
+in [My story](MY_STORY.md).
 
 ## Contents
 

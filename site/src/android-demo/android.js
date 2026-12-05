@@ -676,7 +676,7 @@
     } });
     body.appendChild(el("div", { class: "sheet-actions" }, make));
     sheet("Share", body, "On the phone, Share hands a note to any app: as a PDF of its page, a web page, " +
-      "its words, or a share code. Here it makes the share code — text that brings the note, its " +
+      "its words, or a share code. Here it makes the share code: text that brings the note, its " +
       "formatting, checklist and repeat into another copy of the app.");
   }
 

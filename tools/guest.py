@@ -155,6 +155,11 @@ def guard_disk(floor_mb=None):
 
 
 _watching = []   # the floor, once a run watches its drive
+#: Never set: waiting on it is the watcher's pause. Not time.sleep: a suite
+#: that swaps time.sleep for a counter counted this thread's waits as its
+#: code's, and the thread spun while the swap lasted (test_data_safety's
+#: "one try" check, failed by "2 waits" in CI, 2026-12-05).
+_pause = threading.Event()
 
 
 def _free_mb(folder):
@@ -166,7 +171,7 @@ def _free_mb(folder):
 
 def _watch_disk(folder, floor_mb):
     while True:
-        time.sleep(DISK_POLL_S)
+        _pause.wait(DISK_POLL_S)
         free = _free_mb(folder)
         if free is not None and free < floor_mb:
             print("disk    : STOPPED -- %s has %s MB free, under the floor of %s MB: this "

@@ -810,7 +810,7 @@ def settings_overview(theme=None):
 @scene('settings-overview-light')
 def settings_overview_light():
     """The same page on a light theme: the website shows every picture in
-    the theme the page is in, and In my words shows this one."""
+    the theme the page is in, and My story shows this one."""
     settings_overview('light')
 
 

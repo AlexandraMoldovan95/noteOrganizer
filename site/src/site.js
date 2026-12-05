@@ -124,7 +124,7 @@
   }
 
   // Fade each block in as it scrolls into view: on a doc page (how it's
-  // built, in my words, testing...) every top-level block, on the overview
+  // built, my story, testing...) every top-level block, on the overview
   // each section's heading and each card, picture and figure. Skipped
   // entirely when the visitor's system asks for reduced motion, or when
   // IntersectionObserver is not available -- either way, every block is
@@ -142,6 +142,7 @@
     "main > section:not(.hero) .section-head, main > section:not(.hero) .card, " +
     "main > section:not(.hero) .shot, main > section:not(.hero) .phone-shot, " +
     "main > section:not(.hero) .figures li, main > section:not(.hero) .actions, " +
+    "main > section:not(.hero) .example, " +
     ".cta > div:first-child";
   function revealOnScroll() {
     if (!window.IntersectionObserver) return;

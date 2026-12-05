@@ -272,7 +272,7 @@ try {
                                              ["dark", 390, 844, true, "phone-dark"],
                                              ["light", 390, 844, true, "phone-light"]]) {
     await viewport(w, h, mobile, scheme, "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html", "nowhere"]) {
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html", "nowhere"]) {
       await go("/" + p);
       await noHorizontalScroll(`${p} ${tag}`);
       if (p === "index.html" || (mobile && p !== "nowhere")) await shot(`site-${p.replace(".html", "")}-${tag}`, true);
@@ -327,7 +327,7 @@ try {
   // 901: the narrowest bar that still holds every page (site.css, 900).
   for (const w of [1366, 1024, 901]) {
     await viewport(w, 900, false, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html",
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html",
                      "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       const c = await js(corner);
@@ -372,7 +372,7 @@ try {
   })()`;
   for (const [w, h, mobile, label] of [[1366, 900, false, "desktop"], [390, 844, true, "phone"]]) {
     await viewport(w, h, mobile, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "in-my-words.html", "testing.html"]) {
+    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html"]) {
       await go("/" + p);
       const atTop = await js(toTop);
       check(`${p}, ${label}: Back to top waits hidden at the top, named and its arrow drawn`,
@@ -444,9 +444,18 @@ try {
   await sleep(60);
   check("a link within a page lands on text already shown, not fading in",
         await js(HIDDEN_ON_SCREEN) === 0, await js(HIDDEN_ON_SCREEN) + " block(s) on screen still hidden");
-  await go("/in-my-words.html");
-  check("In my words shows no Contents list, like the other pages",
+  await go("/my-story.html");
+  check("My story shows no Contents list, like the other pages",
         await js("!document.querySelector('.doc h2#contents') && !!document.querySelector('.doc h2')"));
+  // Named by the site, not by the document it is made from (the owner,
+  // 2026-12-05): its heading, its tab and the bar all say My story.
+  const story = await js(`({ h1: document.querySelector('.doc h1').textContent.trim(), title: document.title,
+      bar: [...document.querySelectorAll('#site-nav a')].map((a) => a.textContent.trim()) })`);
+  check("My story is headed, titled and named in the bar as My story",
+        story.h1 === "My story" && story.title.startsWith("My story") && story.bar.includes("My story")
+          && !story.bar.includes("In my words"), JSON.stringify(story));
+  check("...and stands in the bar right after the Overview",
+        story.bar.indexOf("My story") === story.bar.indexOf("Overview") + 1, JSON.stringify(story.bar));
   await go("/testing.html");
   await js("window.scrollTo(0, document.documentElement.scrollHeight)");
   const atEnd = await until(HIDDEN_ON_SCREEN, (n) => n === 0);
@@ -483,7 +492,9 @@ try {
       .filter((c) => c.getBoundingClientRect().top > innerHeight * 0.92);
     return { n: cards.length, waiting: cards.filter((c) => c.matches('.reveal:not(.in-view)')).length }; })()`);
   check("...its cards below the screen wait to fade in", below.n >= 6 && below.waiting === below.n, JSON.stringify(below));
-  await js("document.getElementById('features').scrollIntoView()");
+  // The first row of cards, wherever it stands: since 2026-12-05 the four
+  // steps and their three cards come before What it does.
+  await js("document.querySelector('.cards').scrollIntoView()");
   // The delay the browser applies, not the property set for it: a
   // transition shorthand on .card once reset it to nothing, while the
   // property still said otherwise. Read in the moment the row has arrived
@@ -518,7 +529,7 @@ try {
     })()`;
   for (const scheme of ["dark", "light"]) {
     await viewport(1366, 900, false, scheme, "reduce");
-    for (const p of ["index.html", "android.html", "in-my-words.html"]) {
+    for (const p of ["index.html", "android.html", "my-story.html"]) {
       await go("/" + p);
       await js("document.documentElement.removeAttribute('data-theme')");
       const seen = await js(WRONG_THEME);
@@ -582,7 +593,7 @@ try {
         rows.length >= 3 && rows.every((r) => Math.abs(r.p - r.row) <= 2), JSON.stringify(rows));
   // (The themes section, words beside a picture, went with the shortening
   // of 2026-11-28; so did its check.)
-  for (const p of ["in-my-words.html", "how-its-built.html", "testing.html", "android.html"]) {
+  for (const p of ["my-story.html", "how-its-built.html", "testing.html", "android.html"]) {
     await go("/" + p);
     const narrow = await js(`(() => { const w = document.querySelector('.doc .wrap'); const cs = getComputedStyle(w);
         const full = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -590,18 +601,29 @@ try {
           .filter((e) => e.getBoundingClientRect().width < full - 2).length; })()`);
     check(`${p}: every paragraph runs the column's full width`, narrow === 0, narrow + " narrower");
   }
-  await go("/in-my-words.html");
+  await go("/my-story.html");
   const pair = await js(`(() => { const p = document.querySelector('.doc .pair'); const t = document.querySelector('.doc .wrap > p');
       return p && Math.round(p.getBoundingClientRect().width - t.getBoundingClientRect().width); })()`);
-  check("In my words: the words are as wide as the pictures set side by side", pair === 0, String(pair));
+  check("My story: the words are as wide as the pictures set side by side", pair === 0, String(pair));
 
   // ---------------- The site's own privacy notice ----------------
   // The apps' privacy policy does not cover this site, so every footer
   // leads to the site's own notice, and it says what its host sees.
-  for (const p of ["index.html", "how-its-built.html"]) {
+  // Written as the portfolio's other sites write theirs, with Case study
+  // leading to the project's page there (site.json's case_study_url), and
+  // the privacy notice on the first line, after the licence (the owner,
+  // 2026-12-05, after the Flashcards site's footer).
+  const caseStudy = JSON.parse(fs.readFileSync(path.resolve(HERE, "..", "site.json"), "utf8")).case_study_url;
+  for (const p of ["index.html", "how-its-built.html", "site-privacy.html", "nowhere"]) {
     await go("/" + p);
-    check(`${p}: the footer leads to the site's own privacy notice`,
-      await js("!!document.querySelector(\".site-footer a[href='site-privacy.html']\")"));
+    const foot = await js(`(() => { const lines = [...document.querySelectorAll('.site-footer p')];
+        return { lines: lines.map((l) => l.textContent.replace(/\\s+/g, ' ').trim()),
+                 study: ((lines[1] || document).querySelector('a[href^="https://"]') || {}).href || "",
+                 privacy: !!(lines[0] || document).querySelector("a[href$='site-privacy.html']") }; })()`);
+    check(`${p}: the footer names the app, its licence and the privacy notice, then who built it with Claude Code and the case study`,
+      JSON.stringify(foot.lines) === JSON.stringify(["Note Organizer · MIT license · Privacy",
+                                                     "Built by Alexandra Moldovan with Claude Code · Case study"])
+        && /^https:\/\//.test(caseStudy || "") && foot.study === caseStudy && foot.privacy, JSON.stringify(foot));
   }
   await go("/site-privacy.html");
   const notice = await js("document.querySelector('main').textContent");
@@ -624,7 +646,7 @@ try {
   // The demo is reached from the overview's buttons: the menu and the
   // pages' footer no longer carry it (the owner's call, 2026-10-14), so a
   // page's menu leads back to the overview, and that opens it.
-  await go(fileUrl("in-my-words.html"));
+  await go(fileUrl("my-story.html"));
   await follow(".site-nav a[href='index.html']");
   check("from the folder, a page's menu leads back to the overview",
     await js("!!document.querySelector('.hero h1')"), await js("location.href"));
