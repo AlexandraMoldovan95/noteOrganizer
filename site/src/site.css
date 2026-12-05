@@ -266,20 +266,6 @@ a:hover { text-decoration-thickness: 2px; }
 .byline { margin: 0 0 26px; color: var(--subtext); font-size: 15px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* The hero's proof, three short facts as chips, and the two pages to read
-   next, as plain links under the buttons (2026-11-28). */
-.proof { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; }
-.proof li {
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-}
-.hero-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 16px 0 0; font-size: 15px; }
-.hero-links a { color: var(--accent-text); font-weight: 600; }
-
 .window {
   margin: 0;
   border-radius: 12px;
