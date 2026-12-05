@@ -610,17 +610,19 @@ try {
   // The apps' privacy policy does not cover this site, so every footer
   // leads to the site's own notice, and it says what its host sees.
   // Written as the portfolio's other sites write theirs, with Case study
-  // leading to the project's page there (site.json's case_study_url), the
-  // privacy notice kept beside it (the owner, 2026-12-05).
+  // leading to the project's page there (site.json's case_study_url), and
+  // the privacy notice on the first line, after the licence (the owner,
+  // 2026-12-05, after the Flashcards site's footer).
   const caseStudy = JSON.parse(fs.readFileSync(path.resolve(HERE, "..", "site.json"), "utf8")).case_study_url;
   for (const p of ["index.html", "how-its-built.html", "site-privacy.html", "nowhere"]) {
     await go("/" + p);
-    const foot = await js(`(() => { const f = document.querySelector('.site-footer');
-        return { text: f.textContent.replace(/\\s+/g, ' ').trim(),
-                 study: (f.querySelector('a[href^="https://"]') || {}).href || "",
-                 privacy: !!f.querySelector("a[href$='site-privacy.html']") }; })()`);
-    check(`${p}: the footer names the app and its licence, who built it with Claude Code, the case study and the privacy notice`,
-      foot.text === "Note Organizer · MIT license Built by Alexandra Moldovan with Claude Code · Case study · Privacy"
+    const foot = await js(`(() => { const lines = [...document.querySelectorAll('.site-footer p')];
+        return { lines: lines.map((l) => l.textContent.replace(/\\s+/g, ' ').trim()),
+                 study: ((lines[1] || document).querySelector('a[href^="https://"]') || {}).href || "",
+                 privacy: !!(lines[0] || document).querySelector("a[href$='site-privacy.html']") }; })()`);
+    check(`${p}: the footer names the app, its licence and the privacy notice, then who built it with Claude Code and the case study`,
+      JSON.stringify(foot.lines) === JSON.stringify(["Note Organizer · MIT license · Privacy",
+                                                     "Built by Alexandra Moldovan with Claude Code · Case study"])
         && /^https:\/\//.test(caseStudy || "") && foot.study === caseStudy && foot.privacy, JSON.stringify(foot));
   }
   await go("/site-privacy.html");
