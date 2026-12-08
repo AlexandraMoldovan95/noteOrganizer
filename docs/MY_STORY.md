@@ -35,9 +35,9 @@ sends anything anywhere suits both.
 
 ## What I brought from support
 
-Before this I worked in support for several years: customer support for games at Teleperformance,
-on an EA project, and at Playtika, and three years in technical support at HP. I also did a
-little crowdtesting on uTest.
+Before this I worked in support for several years: customer support for games at EA Games and
+at Playtika, and three years in technical support at HP. I also did a little crowdtesting on
+uTest.
 
 At HP I was in first-line support, between the business and the development teams. We received
 problems from the business, checked them, triaged them, and sent each one to the development team
