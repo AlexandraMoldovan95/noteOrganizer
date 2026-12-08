@@ -17,7 +17,10 @@ so a reader has every detail of the person behind the work (the owner's
 call, 2026-12-05, after trying a short version). It was *In my words*, at
 `in-my-words.html`, until then; `src/_redirects` sends that old address to
 `my-story.html`, so a link made before still opens it, and the build stops
-if the rule is ever lost.
+if the rule is ever lost. The same holds `bug-reports.html`, the bug
+reports' own page until 2026-11-28, sending it to *How I test*, where they
+are a section now: to the page, not to its `#bug-reports`, because
+Netlify's documentation does not say a redirect keeps an anchor.
 
 **A presentation, not documentation** (the owner, 2026-12-05). The pages
 tell how the apps are made, with an AI coding agent, in plain words: few
