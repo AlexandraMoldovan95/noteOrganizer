@@ -1,3 +1,8 @@
 # Netlify reads this file from the published folder. My story's page was
 # in-my-words.html until 2026-12-05; a link made before then still opens it.
 /in-my-words.html  /my-story.html  301
+# The bug reports had a page of their own, bug-reports.html, until
+# 2026-11-28; they are a section of How I test now. The rule ends at the
+# page, not at its #bug-reports: Netlify's documentation says nothing of an
+# anchor in a destination, and asks that special characters be encoded.
+/bug-reports.html  /testing.html  301

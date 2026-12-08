@@ -1200,8 +1200,9 @@ def main():
     for page in ("demo/index.html", "android-demo/index.html"):
         tag_copied_page(config, page)
     # A page that moved leaves its old address behind for links made before:
-    # My story was in-my-words.html until 2026-12-05.
-    moved = {"/in-my-words.html": "/my-story.html"}
+    # My story was in-my-words.html until 2026-12-05, and the bug reports
+    # were bug-reports.html until 2026-11-28, a section of How I test since.
+    moved = {"/in-my-words.html": "/my-story.html", "/bug-reports.html": "/testing.html"}
     redirects = os.path.join(OUT, "_redirects")
     rules = [line.split() for line in (read(redirects) if os.path.exists(redirects) else "").splitlines()
              if line.strip() and not line.lstrip().startswith("#")]
