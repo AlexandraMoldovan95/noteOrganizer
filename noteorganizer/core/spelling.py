@@ -13,9 +13,11 @@ import re
 from bisect import bisect_right
 
 # settings.json keys: Settings -> Appearance -> Spelling, on unless turned
-# off, and the words the person chose to ignore on this computer.
+# off, the words the person chose to ignore on this computer, and the notes,
+# by identity, whose spelling they turned off from the right-click menu.
 SPELLING_SETTING = "spelling"
 SPELLING_IGNORED_SETTING = "spelling_ignored"
+SPELLING_OFF_NOTES_SETTING = "spelling_off_notes"
 
 # A line longer than this, in UTF-16 units, is asked about in pieces: one
 # 28,000-word paste asked whole kept Windows busy for 1.5 s, and the editor
@@ -34,6 +36,8 @@ MIN_WORDS_IN_NOTE = 6
 # How many ignored words are kept: settings.json is read whole at every
 # start, and a list that only ever grows must stop somewhere.
 IGNORE_LIMIT = 5000
+# ...and notes with spelling off: past this the oldest go, so a click works.
+OFF_NOTES_LIMIT = 5000
 # The underlines a line, and a box, may hold, as the find bar holds its hits.
 # Each is two toggles of a tag, and Tk's cost to read a line grows with their
 # square: the save reads it at every pause.
@@ -140,6 +144,28 @@ def normalize_ignored(value):
         if len(out) >= IGNORE_LIMIT:
             break
     return out
+
+
+def normalize_off_notes(value):
+    """The notes with spelling off, as read from settings.json: identities
+    as text, each once, the latest OFF_NOTES_LIMIT of them. Anything else a
+    hand-edited file holds is dropped rather than trusted."""
+    if not isinstance(value, (list, tuple)):
+        return []
+    seen, out = set(), []
+    for item in reversed(value):
+        uid = item.strip() if isinstance(item, str) else ""
+        if uid and len(uid) <= 100 and uid not in seen:
+            seen.add(uid)
+            out.append(uid)
+    return out[:OFF_NOTES_LIMIT][::-1]
+
+
+def off_notes_with(off_notes, uid, off):
+    """*off_notes* with the note *uid* turned off (put last, the newest) or
+    back on (taken out)."""
+    kept = [u for u in normalize_off_notes(off_notes) if u != uid]
+    return normalize_off_notes(kept + [uid] if off else kept)
 
 
 def line_errors(per_language):

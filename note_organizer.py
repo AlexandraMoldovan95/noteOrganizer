@@ -19983,6 +19983,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             new_atts.append(dict(att, stored_as=fresh) if fresh else att)
         clone["attachments"] = new_atts
         self.notes.append(clone)
+        self._spell_copy_choice(note.get("uid"), clone.get("uid"))
         written = self.save_notes()
         self.refresh_note_list()
         self.render_calendar()

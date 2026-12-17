@@ -3,15 +3,17 @@ editor's side (when to look, where to underline, the right-click
 suggestions) of Windows' checker (core/winspell.py) and its rules
 (core/spelling.py). The underline is a tag of its own, outside the closed
 list save, copy, export and the undo journal read (is_format_tag): nothing
-about spelling is stored, nothing corrected unasked. It looks at a pause, a
-click, leaving the box, a paste and a note opening; each line's answer is
-kept by its text, a new note read in slices, and the word being typed waits
-until the caret leaves it.
+about spelling is stored in a note, nothing corrected unasked. It looks at a
+pause, a click, leaving the box, a paste and a note opening; each line's
+answer is kept by its text, a new note read in slices, and the word being
+typed waits until the caret leaves it. A note's spelling turned off is kept
+on this computer, in settings.json, by the note's identity.
 """
 
 import tkinter as tk
 
 from ..core import spelling, winspell
+from ..core.model import new_note_uid
 from ..core.storage import get_setting, save_setting
 from ..core.tables import is_table_row
 
@@ -44,6 +46,33 @@ class SpellingMixin:
         dictionary to ask."""
         return (get_setting(spelling.SPELLING_SETTING, True, expect=bool)
                 and bool(self._spellers()))
+
+    def _spell_on_here(self):
+        """_spell_on, in the note in the editor: not one whose spelling was
+        turned off from the right-click menu."""
+        if not self._spell_on():
+            return False
+        uid = self._spell_open_uid()
+        return not uid or uid not in self._spell_off_notes()
+
+    def _spell_open_uid(self, make=False):
+        """The identity of the note in the editor. A new one not yet saved
+        has none until *make*: then the one its first save keeps, as a
+        shared note's (_write_fields_to_note)."""
+        if self.selected_note_id is not None:
+            return (self.find_note(self.selected_note_id) or {}).get("uid") or ""
+        uid = getattr(self, "_arrived_uid", "") or ""
+        if not uid and make:
+            uid = self._arrived_uid = new_note_uid()
+        return uid
+
+    def _spell_off_notes(self):
+        """The notes, by identity, whose spelling was turned off here."""
+        off = getattr(self, "_spell_off_uids", None)
+        if off is None:
+            off = self._spell_off_uids = set(spelling.normalize_off_notes(
+                get_setting(spelling.SPELLING_OFF_NOTES_SETTING, [], expect=list)))
+        return off
 
     def _spell_ignored(self):
         """The words ignored on this computer, in lookup form."""
@@ -151,7 +180,7 @@ class SpellingMixin:
                 return
         except tk.TclError:
             return
-        if not self._spell_on():
+        if not self._spell_on_here():
             widget.tag_remove(self.SPELL_TAG, "1.0", "end")
             return
         lines = widget.get("1.0", "end-1c").split("\n")
@@ -235,14 +264,29 @@ class SpellingMixin:
     # ---- the right-click menu ----
 
     def _spell_menu(self, widget, menu, event):
-        """Put the word's suggestions, Ignore and Add to Windows dictionary
-        at the top of *widget*'s right-click menu when it opens on an
-        underlined word; take them away again when it opens anywhere else."""
+        """Put the word's suggestions, Ignore, Add to Windows dictionary and
+        the two Turn off spelling at the top of *widget*'s right-click menu
+        when it opens on an underlined word, or Turn on spelling anywhere in
+        a note whose spelling was turned off; take them away again when it
+        opens anywhere else."""
         count = getattr(menu, "_spell_items", 0)
         if count:
             menu.delete(0, count - 1)
         menu._spell_items = 0
         if widget not in getattr(self, "_spell_widgets", ()):
+            return
+        position = 0
+
+        def add(**options):
+            nonlocal position
+            menu.insert_command(position, **options)
+            position += 1
+
+        if self._spell_on() and not self._spell_on_here():
+            add(label="Turn on spelling for this note",
+                command=lambda: self._spell_this_note(False))
+            menu.insert_separator(position)
+            menu._spell_items = position + 1
             return
         try:
             index = widget.index(f"@{event.x},{event.y}")
@@ -255,12 +299,6 @@ class SpellingMixin:
         word = widget.get(start, end)
         spellers = self._spellers()
         suggestions = spellers[0].suggest(word) if spellers else []
-        position = 0
-
-        def add(**options):
-            nonlocal position
-            menu.insert_command(position, **options)
-            position += 1
 
         for suggestion in suggestions:
             add(label=suggestion,
@@ -272,6 +310,9 @@ class SpellingMixin:
         # Windows, and every other program that asks Windows' checker
         # stops underlining it too.
         add(label="Add to Windows dictionary", command=lambda: self._spell_add(word))
+        add(label="Turn off spelling for this note",
+            command=lambda: self._spell_this_note(True))
+        add(label="Turn off spelling for all notes", command=self._spell_all_off)
         menu.insert_separator(position)
         menu._spell_items = position + 1
 
@@ -315,18 +356,66 @@ class SpellingMixin:
             self._show_toast("Could not add “%s” to the Windows dictionary" % word,
                              kind="error")
 
+    # ---- spelling turned off in one note ----
+
+    def _spell_this_note(self, off):
+        """The menu's Turn off, or Turn on, spelling for this note: the note
+        in the editor, a new one not yet saved too. Off is said with an Undo,
+        which turns it back on in that note, whichever is open by then."""
+        uid = self._spell_open_uid(make=off)
+        if not uid or not self._spell_note_off(uid, off):
+            return
+        if off:
+            self._show_toast("Spelling is off for this note",
+                             action=lambda: self._spell_note_off(uid, False))
+        else:
+            self._show_toast("Spelling is on for this note")
+
+    def _spell_note_off(self, uid, off, said=True):
+        """Spelling turned off, or back on, in the note *uid*: kept, and
+        shown at once. False when the disk refused it, then said unless
+        *said* is False."""
+        kept = get_setting(spelling.SPELLING_OFF_NOTES_SETTING, [], expect=list)
+        if not save_setting(spelling.SPELLING_OFF_NOTES_SETTING,
+                            spelling.off_notes_with(kept, uid, off)):
+            if said:
+                self._show_toast("Not saved: spelling stays as it was", kind="info")
+            return False
+        self._spell_off_uids = None
+        self._spell_schedule_all()
+        return True
+
+    def _spell_copy_choice(self, from_uid, to_uid):
+        """A duplicate keeps its original's spelling turned off: the same
+        words, in the same language. Said by the duplicate's own banner."""
+        if from_uid and to_uid and from_uid in self._spell_off_notes():
+            self._spell_note_off(to_uid, True, said=False)
+
+    def _spell_all_off(self):
+        """The menu's Turn off spelling for all notes: Settings' own switch,
+        said with where to turn it back on, and an Undo."""
+        if self._set_spelling("Off"):
+            self._show_toast("Spelling is off for all notes — Settings → "
+                             "Appearance turns it back on",
+                             action=lambda: self._set_spelling("On"))
+
     # ---- Settings -> Appearance -> Spelling ----
 
     def _set_spelling(self, value):
-        """Spelling turned On or Off: kept, and shown at once."""
+        """Spelling turned On or Off: kept, and shown at once. False when the
+        disk refused it, which is said."""
         on = value == "On"
         if on == get_setting(spelling.SPELLING_SETTING, True, expect=bool):
-            return
+            return True
         # Refused, the dropdown read the choice while the underlines, read
         # from the file, stayed as they were: put back, and said.
         if not save_setting(spelling.SPELLING_SETTING, on):
             if getattr(self, "spelling_var", None) is not None:
                 self.spelling_var.set("Off" if on else "On")
             self._show_toast("Not saved: spelling stays as it was", kind="info")
-            return
+            return False
+        # Turned from the right-click menu too: Settings' dropdown follows.
+        if getattr(self, "spelling_var", None) is not None:
+            self.spelling_var.set("On" if on else "Off")
         self._spell_schedule_all()
+        return True

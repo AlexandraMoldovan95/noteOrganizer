@@ -704,6 +704,9 @@ staying quiet:
   (Windows lists nineteen kinds of English).
 - `worth_flagging()` turns down links, addresses, file names, words with
   digits, abbreviations in capitals, and the words ignored on this computer.
+- `normalize_off_notes()` and `off_notes_with()` keep the notes, by
+  identity, whose spelling was turned off from the right-click menu: each
+  once, the newest last, the oldest let go past `OFF_NOTES_LIMIT`.
 
 Positions are counted in UTF-16 units throughout, which is what Windows
 reports and what a Tk Text widget's columns count; `utf16_slice()` cuts

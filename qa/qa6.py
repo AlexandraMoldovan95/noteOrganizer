@@ -4926,10 +4926,13 @@ def _sp_menu_at(index):
 _sp_bold_at = _sp_b.search('boldd', '1.0')
 _sp_on_word = _sp_menu_at(_sp_bold_at)
 _sp_elsewhere = _sp_menu_at(_sp_b.search('letters', '1.0'))
-check(f'right-clicking an underlined word puts its suggestions, Ignore and Add to '
-      f'Windows dictionary first ({_sp_on_word[:4]}), and right-clicking anywhere '
-      f'else shows the menu as it always was ({_sp_elsewhere[:2]})',
-      _sp_on_word[:4] == ['bold', 'Ignore “boldd”', 'Add to Windows dictionary', '---']
+check(f'right-clicking an underlined word puts its suggestions, Ignore, Add to '
+      f'Windows dictionary and the two Turn off spelling first ({_sp_on_word[:6]}), '
+      f'and right-clicking anywhere else shows the menu as it always was '
+      f'({_sp_elsewhere[:2]})',
+      _sp_on_word[:6] == ['bold', 'Ignore “boldd”', 'Add to Windows dictionary',
+                          'Turn off spelling for this note',
+                          'Turn off spelling for all notes', '---']
       and _sp_elsewhere[:2] == ['Cut', 'Copy'])
 _sp_menu_at(_sp_bold_at)
 _sp_menu.invoke(0)
@@ -5011,6 +5014,124 @@ if _sp_var_was is None:
 check(f"...and Off the disk refuses leaves the dropdown on On, said ({_sp_shown!r}, {_sp_toasts})",
       _sp_shown == 'On' and NO.get_setting(_sp_rules.SPELLING_SETTING, True, expect=bool) is True
       and any('Not saved' in t for t in _sp_toasts))
+
+# Turn off spelling for one note, or for all, from an underlined word's
+# menu (the owner's idea list, 16 December 2026): a note's kept on this
+# computer by its identity, all notes' being Settings' own switch.
+
+
+def _sp_item(widget, index, label):
+    """Open *widget*'s right-click menu at *index* and press the item called
+    *label*; False when the menu, the place or the item is not there."""
+    menu = next((c for c in widget.winfo_children() if c.winfo_class() == 'Menu'), None)
+    if menu is None or not index:
+        return False
+    widget.see(index)
+    app.update()
+    box = widget.bbox(index)
+    if not box:
+        return False
+    app._spell_menu(widget, menu, types.SimpleNamespace(x=box[0] + 2, y=box[1] + box[3] // 2))
+    for k in range((menu.index('end') or 0) + 1):
+        if menu.type(k) != 'separator' and menu.entrycget(k, 'label') == label:
+            menu.invoke(k)
+            return True
+    return False
+
+
+def _sp_off_kept():
+    return NO.get_setting(_sp_rules.SPELLING_OFF_NOTES_SETTING, [], expect=list)
+
+
+_sp_uid = (app.find_note(81) or {}).get('uid')
+_sp_did = _sp_item(_sp_b, _sp_b.search('recieve', '1.0'), 'Turn off spelling for this note')
+_sp_settle()
+_sp_said = str(app.toast_lbl.cget('text'))
+check(f'Turn off spelling for this note takes every line from the note and its comments, '
+      f'keeps the note by its identity in settings, and says so with an Undo '
+      f'({_sp_did}; {_sp_lines(_sp_b)}; {_sp_lines(app.comments_text)}; '
+      f'{_sp_off_kept() == [_sp_uid]}; "{_sp_said}")',
+      _sp_did and _sp_lines(_sp_b) == [] and _sp_lines(app.comments_text) == []
+      and bool(_sp_uid) and _sp_off_kept() == [_sp_uid]
+      and 'Spelling is off for this note' in _sp_said and app._toast_action is not None)
+app.notes.append(NO.normalize_note({
+    'id': 82, 'title': 'Spelling elsewhere', 'category': 'General',
+    'body': 'I recieve the letters every Tuesday at noon.'}))
+app.save_notes(); app.refresh_note_list()
+app.open_note_in_tab(app.find_note(82))
+_sp_settle()
+_sp_other = _sp_lines(app.body_text)
+app.open_note_in_tab(app.find_note(81))
+_sp_settle()
+_sp_again = (_sp_lines(_sp_b), _sp_lines(app.comments_text))
+check(f'...in that note only: another is still underlined ({_sp_other}), and the note '
+      f'opened again still has none ({_sp_again})',
+      _sp_other == ['recieve'] and _sp_again == ([], []))
+_sp_did = _sp_item(app.comments_text, '1.0', 'Turn on spelling for this note')
+_sp_settle()
+check(f'...and a right-click anywhere in that note, its comments too, offers Turn on '
+      f'spelling for this note, which brings the lines back and forgets the note '
+      f'({_sp_did}; {_sp_lines(_sp_b)}; {_sp_lines(app.comments_text)}; {_sp_off_kept()})',
+      _sp_did and 'recieve' in _sp_lines(_sp_b)
+      and 'Remmember' in _sp_lines(app.comments_text) and _sp_off_kept() == [])
+app._spell_this_note(True)
+_sp_settle()
+_sp_gone = _sp_lines(_sp_b)
+app._run_toast_action()
+_sp_settle()
+check(f"...and the banner's Undo turns it back on ({_sp_gone}; {_sp_lines(_sp_b)}; "
+      f"{_sp_off_kept()})",
+      _sp_gone == [] and 'recieve' in _sp_lines(_sp_b) and _sp_off_kept() == [])
+
+# All notes: the switch Settings shows, its dropdown following, said with
+# the way back and an Undo.
+_sp_var_was = getattr(app, 'spelling_var', None)
+if _sp_var_was is None:
+    app.spelling_var = tk.StringVar(app, value='On')
+_sp_did = _sp_item(_sp_b, _sp_b.search('recieve', '1.0'), 'Turn off spelling for all notes')
+_sp_settle()
+_sp_all = (_sp_lines(_sp_b), NO.get_setting(_sp_rules.SPELLING_SETTING, True, expect=bool),
+           app.spelling_var.get())
+_sp_said = str(app.toast_lbl.cget('text'))
+app._run_toast_action()
+_sp_settle()
+_sp_undone = (NO.get_setting(_sp_rules.SPELLING_SETTING, True, expect=bool),
+              app.spelling_var.get(), 'recieve' in _sp_lines(_sp_b))
+if _sp_var_was is None:
+    del app.spelling_var
+check(f"Turn off spelling for all notes is Settings' switch: every line goes, the "
+      f"dropdown reads Off, the banner says where it turns back on, and its Undo "
+      f"turns it on ({_sp_did}; {_sp_all}; \"{_sp_said}\"; {_sp_undone})",
+      _sp_did and _sp_all == ([], False, 'Off')
+      and 'Settings → Appearance' in _sp_said and _sp_undone == (True, 'On', True))
+
+# A new note not yet saved: the identity its first save keeps, given now.
+app.new_note(); app.update()
+app.body_text.insert('1.0', 'I recieve the letters every Tuesday at noon.')
+app._spell_schedule_all()
+_sp_settle()
+_sp_new_on = _sp_lines(app.body_text)
+_sp_did = _sp_item(app.body_text, app.body_text.search('recieve', '1.0'),
+                   'Turn off spelling for this note')
+_sp_settle()
+_sp_new_off = _sp_lines(app.body_text)
+app.save_current_note(); app.update()
+_sp_made = app.find_note(app.selected_note_id) if app.selected_note_id is not None else None
+check(f'...on a new note not yet saved too: its saved note wears the identity kept '
+      f'({_sp_new_on}; {_sp_did}; {_sp_new_off}; '
+      f'{bool(_sp_made) and _sp_made.get("uid") in _sp_off_kept()})',
+      _sp_new_on == ['recieve'] and _sp_did and _sp_new_off == []
+      and _sp_made is not None and _sp_off_kept() == [_sp_made.get('uid')])
+_sp_copy = app.duplicate_note(_sp_made) if _sp_made else None
+app.update()
+check(f'...and a duplicate of a note with spelling off has it off too '
+      f'({bool(_sp_copy) and _sp_copy.get("uid") in _sp_off_kept()})',
+      _sp_copy is not None and _sp_copy.get('uid') in _sp_off_kept()
+      and _sp_copy.get('uid') != _sp_made.get('uid'))
+NO.save_setting(_sp_rules.SPELLING_OFF_NOTES_SETTING, None)
+app._spell_off_uids = None
+app.open_note_in_tab(app.find_note(81))
+_sp_settle()
 
 # A long note is read in slices, and a long line in pieces: the editor is
 # never held up for the whole of it at once.
