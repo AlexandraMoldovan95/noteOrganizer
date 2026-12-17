@@ -37,7 +37,7 @@ scramble (2026-11-12).
    pre-launch report runs the app on real devices of several Android versions.
 2. **An update goes out as a staged rollout**: a share of people first, raised after a few quiet
    days, while Android vitals (crashes, "isn't responding") are watched. The first release cannot:
-   Google Play stages updates only, so 1.0.0 reached every country at once on 2026-12-18
+   Google Play stages updates only, so 1.0.0 reached every country at once on 2026-12-17
    ([help](https://support.google.com/googleplay/android-developer/answer/6346149)), the build the
    closed test had used for two weeks.
 3. **When something is wrong, the rollout is halted first**, in the Play Console: nobody new

@@ -661,7 +661,7 @@ def store_button(config):
 
 def play_button(config):
     """The Android app's page on Google Play (site.json's play_url), beside
-    the Microsoft Store's, once the app was public there (2026-12-18). Named
+    the Microsoft Store's, once the app was public there (2026-12-17). Named
     "Google Play" alone, as the Store's button is named for its store."""
     url = config.get("play_url", "")
     if not url:
