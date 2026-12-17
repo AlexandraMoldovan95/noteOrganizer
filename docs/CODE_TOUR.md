@@ -184,7 +184,11 @@ way.
 **What it's for.** The note editor has a calculator panel. Whatever the
 user builds — by tapping buttons or by typing and pasting into the display
 — arrives here as plain text like `"(5+3)×2"`. This module turns that text
-into a number.
+into a number. It also says what each button does to that text
+(`calculator_key`): an operator over another replaces it, a minus after
+× ÷ ^ opens brackets the buttons close themselves, and = closes any left
+open. The rule lives here rather than in the panel so it can be tested
+without a window, and so the phone's pad can be held to the same answers.
 
 **Why it isn't one line of `eval()`.** Python has a built-in `eval()` that
 would run `"(5+3)*2"` immediately. It's deliberately not used, because

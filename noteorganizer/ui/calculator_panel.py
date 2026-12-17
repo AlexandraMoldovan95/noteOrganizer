@@ -12,10 +12,7 @@ whole formula on its own line (``_calc_insert_into_note``), and
 import tkinter as tk
 from tkinter import ttk
 
-from ..core.calculator import (
-    evaluate_calculator_expression,
-    format_calculator_result,
-)
+from ..core.calculator import calculator_key
 
 
 class CalculatorPanelMixin:
@@ -59,6 +56,9 @@ class CalculatorPanelMixin:
 
         self._calc_display_var = tk.StringVar(value="")
         self._calc_just_evaluated = False
+        # Where a bracket stands that the keys opened themselves, "5×(−2",
+        # to close when its number ends (core.calculator.calculator_key).
+        self._calc_auto_open = None
         self._calc_last_full_expr = ""
         self._calc_history = []
 
@@ -214,6 +214,8 @@ class CalculatorPanelMixin:
         no auto-clearing, and Insert stays unavailable until a fresh "="
         produces a real result from whatever's now in the field."""
         self._calc_just_evaluated = False
+        # Typed text is the person's own: no bracket in it closes itself.
+        self._calc_auto_open = None
         self._calc_refresh_insert_state()
 
     def _calc_starts_afresh(self, first):
@@ -227,6 +229,7 @@ class CalculatorPanelMixin:
             self._calc_display_var.set("")
             self._calc_display_was = ""
             self._calc_just_evaluated = False
+            self._calc_auto_open = None
             self._calc_refresh_insert_state()
 
     def _calc_on_key_press(self, event=None):
@@ -255,44 +258,19 @@ class CalculatorPanelMixin:
     def _calc_press(self, token):
         """Handle one calculator button press. Reads and writes the same
         editable display field a user could also type or paste into
-        directly — see evaluate_calculator_expression() for the actual
-        math."""
-        current = self._calc_display_var.get()
-        if token == "C":
-            current = ""
-            self._calc_just_evaluated = False
-        elif token == "⌫":
-            current = "" if self._calc_just_evaluated else current[:-1]
-            self._calc_just_evaluated = False
-        elif token == "=":
-            # A second = over its own result keeps the sum: it made the result
-            # its own formula, "36=36" in the history and on Insert.
-            if self._calc_just_evaluated:
-                pass
-            elif current and current != "Error":
-                result = evaluate_calculator_expression(current)
-                if result is not None:
-                    formatted = format_calculator_result(result)
-                    self._calc_last_full_expr = current
-                    self._calc_history.insert(0, f"{current}={formatted}")
-                    self._calc_render_history()
-                    current = formatted
-                    self._calc_just_evaluated = True
-                else:
-                    current = "Error"
-                    self._calc_just_evaluated = False
-        elif token in ("+", "−", "×", "÷", "^", "%"):
-            # Binary (+−×÷^) and postfix (%) operators all continue
-            # chaining off a just-computed result instead of clearing it.
-            if current == "Error":
-                current = ""
-            self._calc_just_evaluated = False
-            current += token
-        else:  # a digit, ".", "√", or a bracket — starts a fresh entry
-            if self._calc_just_evaluated or current == "Error":
-                current = ""
-                self._calc_just_evaluated = False
-            current += token
+        directly. What each key makes of the display is
+        core.calculator.calculator_key, the rule the phone's pad answers to;
+        evaluate_calculator_expression() does the math."""
+        current, self._calc_just_evaluated, self._calc_auto_open, done = calculator_key(
+            self._calc_display_var.get(), token, self._calc_just_evaluated,
+            getattr(self, "_calc_auto_open", None))
+        if done:
+            # The formula as it was worked out, brackets the keys left open
+            # closed: "5×(−2)=−10" in the history and on Insert.
+            formula, formatted = done
+            self._calc_last_full_expr = formula
+            self._calc_history.insert(0, f"{formula}={formatted}")
+            self._calc_render_history()
         self._calc_display_var.set(current)
         self._calc_display_was = current
         # Set through the StringVar, the Entry's cursor does not follow as
@@ -401,6 +379,7 @@ class CalculatorPanelMixin:
         if hasattr(self, "_calc_display_var"):
             self._calc_display_var.set("")
         self._calc_just_evaluated = False
+        self._calc_auto_open = None
         self._calc_last_full_expr = ""
         self._calc_history = []
         self._calc_render_history()

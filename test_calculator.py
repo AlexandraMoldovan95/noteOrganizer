@@ -146,6 +146,67 @@ check('200 nested brackets give no answer rather than an error',
 check('a thousand minus signs give no answer rather than an error',
       _deep('-' * 1000 + '1') is None)
 
+# ---- The keys: an operator over another, a sign after x / ^, brackets at = ----
+# Pressed over another, an operator was added after it: "2+--+-+" said Error.
+# The owner's three rules (2026-12-16), held here as the phone's pad is held
+# to them (core.calculator.calculator_key).
+close = NO.close_open_brackets
+
+
+def keys(sequence, display=''):
+    """The display after pressing *sequence* (a list of key labels)."""
+    just, auto = False, None
+    for key in sequence:
+        display, just, auto, _done = NO.calculator_key(display, key, just, auto)
+    return display
+
+
+def keys_sum(sequence):
+    """What "=" wrote into the history after *sequence*, or None."""
+    display, just, auto, done = '', False, None, None
+    for key in sequence:
+        display, just, auto, done = NO.calculator_key(display, key, just, auto)
+    return done
+
+
+check('an operator over another replaces it (2 + - 2 shows 2-2)',
+      keys(['2', '+', '−', '2']) == '2−2')
+check('every binary operator replaces the one before it',
+      keys(['2', '×', '+']) == '2+' and keys(['2', '÷', '×']) == '2×'
+      and keys(['2', '−', '^']) == '2^' and keys(['2', '+', '÷']) == '2÷')
+check('the old chain 2+--+-+ is one operator',
+      keys(['2', '+', '−', '−', '+', '−', '+']) == '2+')
+check('a minus after x opens the brackets itself (5 x - 2 shows 5x(-2)',
+      keys(['5', '×', '−', '2']) == '5×(−2')
+check('a minus after / and after ^ does the same',
+      keys(['1', '0', '÷', '−', '2']) == '10÷(−2' and keys(['2', '^', '−', '1']) == '2^(−1')
+check('the brackets close themselves when the number ends',
+      keys(['5', '×', '−', '2', '+', '3']) == '5×(−2)+3'
+      and keys(['5', '×', '−', '2', '×', '−', '3']) == '5×(−2)×(−3')
+check('a percent stays inside the brackets, which close at the next operator',
+      keys(['5', '×', '−', '2', '%']) == '5×(−2%'
+      and keys(['5', '×', '−', '2', '%', '+']) == '5×(−2%)+')
+check('another operator before the number takes the brackets away (5 x - + is 5+)',
+      keys(['5', '×', '−', '+']) == '5+')
+check('a bracket typed by the person never closes itself',
+      keys(['5', '×', '(', '−', '2', '+', '3']) == '5×(−2+3')
+check('= closes the brackets the keys left open, and the sum is right',
+      keys_sum(['5', '×', '−', '2', '=']) == ('5×(−2)', '-10'))
+check('= closes brackets the person left open too ((2+3 is 5)',
+      keys_sum(['(', '2', '+', '3', '=']) == ('(2+3)', '5'))
+check('a minus first, and a percent after a percent, are kept',
+      keys(['−', '2']) == '−2' and keys(['5', '%', '%']) == '5%%')
+check('a percent over an operator replaces it (5 + % is 5%)',
+      keys(['5', '+', '%']) == '5%')
+check('typed text keeps its signs: a minus after a typed * opens the brackets',
+      keys(['−'], display='5*') == '5*(−')
+check('backspace over the opened brackets leaves nothing to close',
+      keys(['5', '×', '−', '⌫', '⌫', '3', '+']) == '5×3+')
+check('close_open_brackets closes each kind innermost first, and leaves a stray one',
+      close('[2×(3+1') == '[2×(3+1)]' and close('2)+(3') == '2)+(3' and close('7') == '7')
+check('a sum still chains off its result, and a digit after it starts afresh',
+      keys(['6', '×', '6', '=', '+', '1']) == '36+1' and keys(['6', '=', '4']) == '4')
+
 print()
 print(f"FAILURES: {fails if fails else 'none'}")
 
