@@ -1,7 +1,7 @@
 # How it's tested
 
 An excerpt from the manual test plan, a spreadsheet,
-[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **998 cases** on 17 December
+[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,001 cases** on 18 December
 2026. I walk it
 by hand on the packaged `.exe` before a release - a case I pass is one I've seen pass, and a
 pass that is the scripts' says so.
@@ -19,19 +19,22 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 17 December 2026: 998 cases, 997 walked and passed, 1 not yet
-walked: case 1105, + Add file moved under the Attachments title, which
-waits for my eye. Of the passes, 701 are mine, by hand, among them every
+Counted on 18 December 2026: 1,001 cases, 999 walked and passed, 2 not yet
+walked, both waiting for my eye: case 1105, + Add file moved under the
+Attachments title, and case 1108, how the two Turn off spelling in an
+underlined word's menu read. Of the passes, 701 are mine, by hand, among them every
 other case that needs my eye, cases 1100 to 1102, added on 24 November for two fixes from
 my own field test and a new way to delete and clear rows and columns, and
 three walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept
 through an uninstall and a reinstall on 1.0.0 and through the Store's
 update to 1.0.1; and case 1103, 1.0.1 offered, installed and opened on
-Windows 11 23H2, the PC 1.0.0 had refused. 296 are the scripted suites':
+Windows 11 23H2, the PC 1.0.0 had refused. 298 are the scripted suites':
 295 run for the final audit on the source of 0.102.556 and marked
-*Claude (automated, final audit)*, and case 1104, the calculator's keys,
-on the fix's own code on 17 December, marked *Claude (automated)*: a pass
+*Claude (automated, final audit)*, and three marked *Claude (automated)*,
+each on its change's own code: case 1104, the calculator's keys, on 17
+December, and cases 1106 and 1107, spelling turned off for one note or
+for all, on 18 December: a pass
 for what the suites walk, not a walk by hand like mine, with what they
 leave to the hand named in Actual Result.
 
@@ -40,15 +43,15 @@ leave to the hand named in Actual Result.
 | Priority | Cases |
 |---|---:|
 | High | 265 |
-| Medium | 460 |
-| Low | 273 |
+| Medium | 462 |
+| Low | 274 |
 
 ### The six largest areas
 
 | Area | Cases |
 |---|---:|
 | Backup & Sharing | 108 |
-| Editor | 103 |
+| Editor | 106 |
 | Notes | 96 |
 | Recurrence | 88 |
 | Tables | 74 |
