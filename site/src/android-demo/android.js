@@ -862,7 +862,7 @@
       screen.appendChild(el("div", { class: "page-pad about" },
         el("p", null, el("b", { text: "Note Organizer for Android" }), PHONE.version ? " · version " + PHONE.version : ""),
         el("p", { text: "This page re-creates the app's screens in HTML and JavaScript. The real app is native " +
-          "Android, written in Kotlin, and on its way to Google Play. It has no account and no server of its " +
+          "Android, written in Kotlin, and on Google Play. It has no account and no server of its " +
           "own, and makes no connection; the phone's own backup to a Google account copies its notes while " +
           "that is on, and Settings → Backup turns that off." }),
         el("p", { text: "What you write here stays in this browser. Clearing this site's data removes it." }),
