@@ -5438,6 +5438,21 @@ app.refresh_note_list()
 app.notebook.select(app.TAB_NOTES)
 app.open_note_in_tab(app.notes[0])
 _kv_settle(10)
+# "+ Add file" under the files' title, at its left edge and above the files:
+# at the title's row's right end it sat half a wide window away from it.
+_aa_title = app.attach_label
+_aa_add = next((w for w in _aa_title.master.winfo_children()
+                if isinstance(w, tk.Button) and w.cget('text') == '+ Add file'), None)
+_aa_rows = app.attachments_frame.winfo_children()
+_aa_at = (_aa_title.winfo_rootx(), _aa_title.winfo_rooty() + _aa_title.winfo_height(),
+          _aa_add.winfo_rootx() if _aa_add else None,
+          _aa_add.winfo_rooty() if _aa_add else None,
+          _aa_add.winfo_rooty() + _aa_add.winfo_height() if _aa_add else None,
+          _aa_rows[0].winfo_rooty() if _aa_rows else None)
+check(f'"+ Add file" sits under the Attachments title, at its left edge, above the '
+      f'files (title x, bottom; button x, top, bottom; first file top: {_aa_at})',
+      None not in _aa_at and abs(_aa_at[2] - _aa_at[0]) <= 2
+      and _aa_at[3] >= _aa_at[1] and _aa_at[4] <= _aa_at[5])
 _kb_where = {'the notes page': _kb_unreachable(app)}
 # An attachment opens from the keyboard as a click opens it: its name was a
 # label bound to the mouse alone, and only the remove ✕ beside it was a Tab

@@ -6488,6 +6488,19 @@
     "expect": "killed"
   },
   {
+    "id": "AF01",
+    "about": "\"+ Add file\" back at the right end of the attachments' title row",
+    "edits": [{"file": "note_organizer.py",
+               "find": "        attach_label.pack(side=\"top\", anchor=\"w\")\n",
+               "replace": "        attach_label.pack(side=\"left\")\n"},
+              {"file": "note_organizer.py",
+               "find": "        add_attach_btn.pack(side=\"top\", anchor=\"w\", pady=(4, 0))\n",
+               "replace": "        add_attach_btn.pack(side=\"right\")\n"}],
+    "must_fail": ["\"+ Add file\" sits under the Attachments title, at its left edge"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
     "id": "NA01",
     "about": "a backup whose notebook is not a list goes on to the main thread",
     "edits": [{"file": "note_organizer.py",

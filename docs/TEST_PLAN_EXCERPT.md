@@ -1,7 +1,7 @@
 # How it's tested
 
 An excerpt from the manual test plan, a spreadsheet,
-[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **997 cases** on 17 December
+[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **998 cases** on 17 December
 2026. I walk it
 by hand on the packaged `.exe` before a release - a case I pass is one I've seen pass, and a
 pass that is the scripts' says so.
@@ -19,9 +19,10 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 17 December 2026: 997 cases, 997 walked and passed, 0 not yet
-walked. Of the passes, 701 are mine, by hand, among them every case that
-needs my eye, cases 1100 to 1102, added on 24 November for two fixes from
+Counted on 17 December 2026: 998 cases, 997 walked and passed, 1 not yet
+walked: case 1105, + Add file moved under the Attachments title, which
+waits for my eye. Of the passes, 701 are mine, by hand, among them every
+other case that needs my eye, cases 1100 to 1102, added on 24 November for two fixes from
 my own field test and a new way to delete and clear rows and columns, and
 three walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept
@@ -40,7 +41,7 @@ leave to the hand named in Actual Result.
 |---|---:|
 | High | 265 |
 | Medium | 460 |
-| Low | 272 |
+| Low | 273 |
 
 ### The six largest areas
 

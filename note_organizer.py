@@ -16003,14 +16003,16 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         _tw.bind("<Control-Shift-z>", lambda e, w=_tw: (w.edit_redo(), "break")[1]
                  if self._can_edit_redo(w) else "break")
 
-        # Attachments section
+        # Attachments section: the title, "+ Add file" under it, then the
+        # files. At the row's right end, the button sat half a wide window
+        # away from the title it belongs to.
         attach_header = tk.Frame(self.editor)
         self.track_theme(attach_header, bg="bg")
         attach_header.pack(fill="x", padx=30, pady=(5, 2))
 
         attach_label = tk.Label(attach_header, text="📎 Attachments", font=("Segoe UI", 9, "bold"), anchor="w")
         self.track_theme(attach_label, bg="bg", fg="subtext")
-        attach_label.pack(side="left")
+        attach_label.pack(side="top", anchor="w")
         # Its words change in day mode (_show_day_mode).
         self.attach_label = attach_label
 
@@ -16019,7 +16021,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             relief="flat", font=("Segoe UI", 8, "bold"), cursor="hand2"
         )
         self.track_theme(add_attach_btn, bg="accent", fg="on_accent")
-        add_attach_btn.pack(side="right")
+        add_attach_btn.pack(side="top", anchor="w", pady=(4, 0))
 
         self.current_attachments = []  # list of {"filename": original name, "stored_as": name on disk}
 
