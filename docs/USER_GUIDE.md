@@ -172,7 +172,8 @@ hiding anything.
 
 - The first three — the style toggles, the font dropdowns, and the two colour buttons — change the
   characters you select. The fourth changes whole lines (lists, indent, alignment); the last holds
-  the table button, the emoji button and the light/dark switch.
+  the table button, the emoji button, **📎** to attach files ([Attachments](#attachments)) and the
+  light/dark switch.
 - Hover any button and it tells you what it does.
 - **Style**: **Bold**, *Italic*, <u>Underline</u>, and ~~Strikethrough~~ — also on the right-click
   menu, and available as keyboard shortcuts (**Ctrl+B**, **Ctrl+I**, **Ctrl+U**, **Ctrl+D**).
@@ -430,9 +431,13 @@ bullet and numbering buttons deliberately do nothing to a table.
 
 ### Attachments
 
-Attach one or more files to a note from the editor. Attached files show as a small list with their
-name and a way to remove them; click a file to open it, or Tab to its name and press Space or
-Enter. Removing an attachment deletes it from that note only — it doesn't touch anything else.
+Attach one or more files to a note with **📎** on the formatting toolbar. The files show under the
+toolbar, right above the note's text, under **📎 Attachments**: each with its **✕** on the left,
+then its name. Click a file to open it, or Tab to its name and press Space or Enter. A note shows
+its first three files and **Show all** for the rest; a file you just attached is always shown. A
+note with no files shows nothing there, and its text starts right under the toolbar. Removing an
+attachment (its ✕, which asks first) deletes it from that note only — it doesn't touch anything
+else.
 Picking a file the note already holds — the same name and the same contents — asks
 **Already attached** before adding a second copy (No is the answer it leans to); an empty file is
 attached, and a banner says it is empty.

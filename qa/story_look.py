@@ -546,7 +546,8 @@ app.current_attachments = [
 app.refresh_attachments_list()
 app.update()
 app.update_idletasks()
-app.editor_canvas.yview_moveto(1.0)
+# The files sit above the text, at the editor's top.
+app.editor_canvas.yview_moveto(0.0)
 app.update()
 app.focus_force()
 app.update()

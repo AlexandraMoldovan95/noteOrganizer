@@ -14851,6 +14851,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._build_editor_banners()
         self._build_title_and_meta_rows()
         self._build_format_bar()
+        self._build_attachments_strip()
         self._build_body_text()
         self._build_editor_tools()
         self._build_editor_actions()
@@ -15737,6 +15738,18 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             "Lands in the open table cell if there is one, otherwise at "
             "the cursor in the note")
 
+        # Files are attached from the bar, as a table or an emoji is put in;
+        # they show under it, above the text (_build_attachments_strip).
+        self.attach_btn = tk.Button(
+            format_bar, text="\U0001f4ce", font=("Segoe UI Emoji", 10),
+            width=2, relief="flat", cursor="hand2",
+            command=self.add_attachment)
+        self.track_theme(self.attach_btn, bg="sidebar", fg="text")
+        self._add_fmt_item(self.attach_btn, padx=(0, 2), ipady=2)
+        self._attach_tooltip(
+            self.attach_btn, "Attach files",
+            "Pictures open in a preview here; other files in their own app")
+
         # The quick light/dark flip, right where the writing happens --
         # the full theme picker stays in Settings; this only swaps
         # between the last light and last dark choice.
@@ -15753,11 +15766,40 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             "Switches between your last light and last dark theme; the "
             "full theme picker stays in Settings")
 
+    def _build_attachments_strip(self):
+        """The note's files, between the format bar and the text: a title,
+        the files, and "Show all" past the first few. Packed only while the
+        note has files (refresh_attachments_list). Made before the text, so
+        Tab reaches the files before it, as they read."""
+        strip = tk.Frame(self.editor)
+        self.track_theme(strip, bg="bg")
+        self.attach_strip = strip
+
+        attach_label = tk.Label(strip, text="📎 Attachments", font=("Segoe UI", 9, "bold"), anchor="w")
+        self.track_theme(attach_label, bg="bg", fg="subtext")
+        attach_label.pack(fill="x", pady=(0, 2))
+        # Its words change in day mode (_show_day_mode).
+        self.attach_label = attach_label
+
+        self.current_attachments = []  # list of {"filename": original name, "stored_as": name on disk}
+        # The list whose files are all shown, past the first few; another
+        # note's list, or the same note opened again, starts at the few.
+        self._attach_all_shown = None
+
+        self.attachments_frame = tk.Frame(strip)
+        self.track_theme(self.attachments_frame, bg="bg")
+        self.attachments_frame.pack(fill="x")
+        self._attach_more_row = tk.Frame(strip)
+        self.track_theme(self._attach_more_row, bg="bg")
+        self._attach_more_row.pack(fill="x")
+
     def _build_body_text(self):
         """The note's text box and every binding it carries."""
         text_frame = tk.Frame(self.editor)
         self.track_theme(text_frame, bg="card")
         text_frame.pack(fill="both", expand=True, padx=30, pady=(0, 10))
+        # The files' strip is packed before it (refresh_attachments_list).
+        self._body_frame = text_frame
 
         body_sb = ttk.Scrollbar(text_frame, orient="vertical")
         self.body_text = tk.Text(
@@ -15885,8 +15927,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             remember_key="editor_body_expanded")
 
     def _build_editor_tools(self):
-        """The checklist and the calculator side by side, the comments and
-        the attached files."""
+        """The checklist and the calculator side by side, and the comments."""
         # --- Checklist and Calculator side by side, each its own section, in
         # a uniform grid: pack shares only the leftover space, and the wider
         # keypad left the columns unequal. ---
@@ -16003,31 +16044,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         _tw.bind("<Control-Shift-z>", lambda e, w=_tw: (w.edit_redo(), "break")[1]
                  if self._can_edit_redo(w) else "break")
 
-        # Attachments section: the title, "+ Add file" under it, then the
-        # files. At the row's right end, the button sat half a wide window
-        # away from the title it belongs to.
-        attach_header = tk.Frame(self.editor)
-        self.track_theme(attach_header, bg="bg")
-        attach_header.pack(fill="x", padx=30, pady=(5, 2))
-
-        attach_label = tk.Label(attach_header, text="📎 Attachments", font=("Segoe UI", 9, "bold"), anchor="w")
-        self.track_theme(attach_label, bg="bg", fg="subtext")
-        attach_label.pack(side="top", anchor="w")
-        # Its words change in day mode (_show_day_mode).
-        self.attach_label = attach_label
-
-        add_attach_btn = tk.Button(
-            attach_header, text="+ Add file", command=self.add_attachment,
-            relief="flat", font=("Segoe UI", 8, "bold"), cursor="hand2"
-        )
-        self.track_theme(add_attach_btn, bg="accent", fg="on_accent")
-        add_attach_btn.pack(side="top", anchor="w", pady=(4, 0))
-
-        self.current_attachments = []  # list of {"filename": original name, "stored_as": name on disk}
-
-        self.attachments_frame = tk.Frame(self.editor)
-        self.track_theme(self.attachments_frame, bg="bg")
-        self.attachments_frame.pack(fill="x", padx=30, pady=(0, 10))
+        # The files themselves sit above the text (_build_attachments_strip),
+        # drawn now that the text they are packed before exists.
         self.refresh_attachments_list()
 
     def _build_editor_actions(self):
