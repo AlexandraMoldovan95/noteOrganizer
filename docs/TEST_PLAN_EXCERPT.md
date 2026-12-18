@@ -19,18 +19,18 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 18 December 2026: 1,007 cases, 1,006 walked and passed, 1 not yet
-walked, waiting for my eye: case 1113, whether the next update from the Store
-installs quicker on my computer. Of the passes, 703 are mine, by hand, among them every
-other case that needs my eye (case 1105, 📎 on the toolbar and a note's files
+Counted on 18 December 2026: 1,007 cases, 1,007 walked and passed, 0 not yet
+walked. Of the passes, 704 are mine, by hand, among them every
+case that needs my eye (case 1105, 📎 on the toolbar and a note's files
 above its text, judged on the documentation's photos; case 1108, how the two
 Turn off spelling in an underlined word's menu read, on the 1.1.0 .exe), cases 1100 to 1102, added on 24 November for two fixes from
 my own field test and a new way to delete and clear rows and columns, and
-three walked on the app installed from the Microsoft Store: case 686, the
+four walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept
 through an uninstall and a reinstall on 1.0.0 and through the Store's
-update to 1.0.1; and case 1103, 1.0.1 offered, installed and opened on
-Windows 11 23H2, the PC 1.0.0 had refused. 303 are the scripted suites':
+update to 1.0.1; case 1103, 1.0.1 offered, installed and opened on
+Windows 11 23H2, the PC 1.0.0 had refused; and case 1113, the Store's
+update to 1.1.0, quicker than 1.0.1's, every note kept. 303 are the scripted suites':
 295 run for the final audit on the source of 0.102.556 and marked
 *Claude (automated, final audit)*, and eight marked *Claude (automated)*,
 each on its change's own code: case 1104, the calculator's keys, on 17
