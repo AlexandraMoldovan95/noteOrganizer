@@ -15,6 +15,9 @@ if ($env:USERNAME -ne 'WDAGUtilityAccount' -or $PSCommandPath -ne 'C:\pkg\sandbo
 
 $ErrorActionPreference = 'Continue'
 New-Item -ItemType Directory -Force C:\out\look | Out-Null
+# An earlier run's photos go first: a theme that took none here kept the old
+# one under its name, as wack's old report was read as new (2026-12-18).
+Remove-Item C:\out\look\look-*.png -Force -ErrorAction SilentlyContinue
 $log = 'C:\out\look\look.txt'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 [IO.File]::WriteAllText($log, '', $utf8)
