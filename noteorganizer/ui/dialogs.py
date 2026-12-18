@@ -1406,6 +1406,23 @@ class DialogsMixin:
         except (tk.TclError, OSError):
             return True
 
+    def _front_window(self):
+        """The OS foreground window's top-level handle, whoever owns it;
+        None off Windows, or when none is in front."""
+        try:
+            import ctypes
+            user32 = ctypes.windll.user32
+            return user32.GetAncestor(user32.GetForegroundWindow(), 2) or None
+        except (ImportError, AttributeError, OSError):
+            return None
+
+    def _mark_hover_tip(self, tip):
+        """A tip shown to a resting mouse goes with the mouse, not with the
+        front (_popup_watch_step): it remembers what was in front when it
+        came."""
+        tip._hover_tip = True
+        tip._front_at_show = self._front_window()
+
     def _popup_foreground_watch(self):
         """A light heartbeat while popups are involved: hide them when
         another program truly holds the front, bring them back when the
@@ -1436,7 +1453,19 @@ class DialogsMixin:
             return
         ours = self._foreground_is_ours()
         if popups and not ours:
-            self._hide_popups_if_left(popups)
+            # A hover tip shown while another program was in front stays until
+            # the mouse leaves (it went at the next beat, read for a third of a
+            # second); a program coming forward after it still takes it down.
+            front = self._front_window()
+            for tip in [p for p in popups if getattr(p, "_hover_tip", False)]:
+                popups.remove(tip)
+                if getattr(tip, "_front_at_show", None) != front:
+                    try:
+                        tip.destroy()
+                    except tk.TclError:
+                        pass
+            if popups:
+                self._hide_popups_if_left(popups)
         elif hidden and ours:
             self._popups_hidden_by_deactivate = None
             for pop in hidden:
