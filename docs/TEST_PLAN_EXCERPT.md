@@ -1,7 +1,7 @@
 # How it's tested
 
 An excerpt from the manual test plan, a spreadsheet,
-[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,006 cases** on 18 December
+[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,007 cases** on 18 December
 2026. I walk it
 by hand on the packaged `.exe` before a release - a case I pass is one I've seen pass, and a
 pass that is the scripts' says so.
@@ -19,7 +19,7 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 18 December 2026: 1,006 cases, 1,004 walked and passed, 2 not yet
+Counted on 18 December 2026: 1,007 cases, 1,005 walked and passed, 2 not yet
 walked, both waiting for my eye: case 1108, how the two Turn off spelling in an
 underlined word's menu read, and case 1113, whether the next update from the
 Store installs quicker on my computer. Of the passes, 702 are mine, by hand, among them every
@@ -30,14 +30,15 @@ three walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept
 through an uninstall and a reinstall on 1.0.0 and through the Store's
 update to 1.0.1; and case 1103, 1.0.1 offered, installed and opened on
-Windows 11 23H2, the PC 1.0.0 had refused. 302 are the scripted suites':
+Windows 11 23H2, the PC 1.0.0 had refused. 303 are the scripted suites':
 295 run for the final audit on the source of 0.102.556 and marked
-*Claude (automated, final audit)*, and seven marked *Claude (automated)*,
+*Claude (automated, final audit)*, and eight marked *Claude (automated)*,
 each on its change's own code: case 1104, the calculator's keys, on 17
 December; cases 1106 and 1107, spelling turned off for one note or for
 all, cases 1109 and 1110, a note's files above its text, case 1111,
-a hover explanation that stays, and case 1112, the Store package with 221
-files instead of 975, on 18 December: a pass
+a hover explanation that stays, case 1112, the Store package with 221
+files instead of 975, and case 1114, the welcome note made with its
+spelling off, on 18 December: a pass
 for what the suites walk, not a walk by hand like mine, with what they
 leave to the hand named in Actual Result.
 
@@ -46,7 +47,7 @@ leave to the hand named in Actual Result.
 | Priority | Cases |
 |---|---:|
 | High | 265 |
-| Medium | 466 |
+| Medium | 467 |
 | Low | 275 |
 
 ### The six largest areas
@@ -55,7 +56,7 @@ leave to the hand named in Actual Result.
 |---|---:|
 | Backup & Sharing | 108 |
 | Editor | 107 |
-| Notes | 96 |
+| Notes | 97 |
 | Recurrence | 88 |
 | Tables | 74 |
 | Settings | 71 |
