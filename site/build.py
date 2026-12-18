@@ -112,9 +112,11 @@ def private_text(text):
 # opened from the computer gets a file listing instead.
 # My story right after the Overview: how the work came to be done this way
 # (the owner, 2026-12-05).
+# A page for each app, Windows and Android, then the pages about the whole
+# project (the owner, 2026-12-18: the Windows app had no page of its own).
 NAV = [("index.html", "Overview"), ("my-story.html", "My story"),
-       ("android.html", "Android"), ("how-its-built.html", "How it's built"),
-       ("testing.html", "How I test")]
+       ("windows.html", "Windows"), ("android.html", "Android"),
+       ("how-its-built.html", "How it's built"), ("testing.html", "How I test")]
 
 # The Android app's repository, beside this one unless site.json or
 # --android-repo says otherwise. The site presents both apps from one
@@ -134,6 +136,19 @@ ANDROID_GALLERY = [("01-note-list", "The note list"),
                    ("12-writing", "Writing, the format bar on the keyboard"),
                    ("03-a-table", "A table in a note"),
                    ("07-calendar", "The calendar")]
+# The Windows page's pictures, from docs/screenshots, each as (dark, light,
+# caption, description): the same four things the Android page shows, as the
+# window draws them, two to a row.
+WINDOWS_GALLERY = [
+    ("main-window", "main-window-light", "The window, a note with a table open",
+     "The Note Organizer window: the note list on the left, a note with a meal-plan table open on the right."),
+    ("site-tables-dark", "site-tables-light", "A table in a note",
+     "A table inside a note: a header row, and lunch and dinner for four days."),
+    ("site-calendar-dark", "site-calendar-light", "The calendar",
+     "The calendar's September, Monday to Thursday: a weekly stand-up on each Monday, a dentist and a board review."),
+    ("site-trash-dark", "site-trash-light", "Deleted notes, waiting to come back",
+     "Recently deleted: three deleted notes, each with the days it has left, Restore and Delete."),
+]
 
 
 def fail(message):
@@ -210,7 +225,7 @@ def app_facts(repo):
 def over(n):
     """A count said rounded down, "over 1,000": true while it only grows, so
     the site need not be uploaded again for it (the owner, 2026-12-18)."""
-    step = 100 if n >= 1000 else 10 if n >= 100 else 1
+    step = 100 if n > 100 else 10 if n > 10 else 1
     return "over {:,}".format((n - 1) // step * step)
 
 
@@ -236,6 +251,7 @@ def project_numbers(repo):
     numbers["script_passed"] = sum(1 for row in cases if row[status] == "Pass") - numbers["hand_passed"]
     # Rounded down, and "most" only while it is so: exact counts went stale
     # between uploads, which are not made at every release.
+    numbers["plan_cases"] = "%s test cases" % over(numbers["test_cases"])
     numbers["plan_summary"] = "%s test cases, %s" % (
         over(numbers["test_cases"]),
         "most of them passed by me by hand" if numbers["hand_passed"] * 2 > numbers["test_cases"]
@@ -954,8 +970,17 @@ def android_facts(android):
     shots_readme = read(os.path.join(android, "docs", "screenshots", "README.md"))
     for name, caption in re.findall(r"^\| `([\w-]+)\.png` \| (.+?) \|$", shots_readme, re.M):
         captions[name] = caption
+    # Its test plan's cases, said rounded down as the desktop plan's are.
+    import openpyxl
+    plan = openpyxl.load_workbook(os.path.join(android, "qa", "NoteOrganizer_Android_TestPlan.xlsx"),
+                                  read_only=True)
+    rows = plan["Test Cases"].iter_rows(values_only=True)
+    next(rows)
+    plan_cases = sum(1 for row in rows if row and row[0] not in (None, ""))
+    plan.close()
     return {"version": m.group(1), "unit_tests": unit.group(1), "walk_checks": walk.group(1),
-            "readme": readme, "captions": captions}
+            "readme": readme, "captions": captions,
+            "plan_count": over(plan_cases), "plan_cases": "%s test cases" % over(plan_cases)}
 
 
 def build_android_images(android):
@@ -1021,7 +1046,11 @@ def android_page(shell, config, facts, sizes, version):
     if not m:
         fail("the Android README no longer opens with a description above a --- line")
     link = android_linker(config)
-    parts = ["<h1>Note Organizer for Android</h1>", Renderer(link).render(m.group(1))]
+    # The demo and the store first, under the opening, as on the Windows page
+    # (the owner, 2026-12-18: they were at the page's foot).
+    parts = ["<h1>Note Organizer for Android</h1>", Renderer(link).render(m.group(1)),
+             '<p class="page-actions"><a class="btn btn-primary" href="android-demo/index.html">'
+             "Try the Android demo</a> %s</p>" % play_button(config)]
     # Each screen in the theme the page is in: NN-name in a light theme
     # beside NN-name-dark, a caption for each (06-dark, the set's one dark
     # picture, has no light one to pair with, and is not shown).
@@ -1067,14 +1096,63 @@ def android_page(shell, config, facts, sizes, version):
         "tells how it went). Checks also make sure the desktop app can open everything the phone "
         "makes: notes, share codes and backups. Its code lives %s.</p>"
         % where)
-    parts.append('<p class="page-actions"><a class="btn btn-primary" href="android-demo/index.html">'
-                 "Try the Android demo</a> %s</p>" % play_button(config))
     note = ('<p class="source-note">Based on the Android app\'s README and screenshots. %s</p>'
             % ("Its other documents are on GitHub too." if repo else
                "Links to its documents are shown as plain text until that repository is published."))
     return doc_page(shell, config, "android.html", "Android",
                     "Note Organizer for Android: the same notes as the desktop app, on a phone, "
                     "offline.", "\n".join(parts), note, version)
+
+
+def windows_page(shell, config, sizes, version):
+    """The Windows page, built as the Android page is (the owner, 2026-12-18):
+    its opening, the demo and the store, four pictures in the page's theme,
+    what it does and what it is not (src/pages/windows.md), where it stands."""
+    source = read(os.path.join(SRC, "pages", "windows.md"))
+    opening, _, rest = source.partition("\n## ")
+    missing = [k for d, l, _c, _a in WINDOWS_GALLERY for k in (d, l) if k not in sizes]
+    if missing:
+        fail("the Windows page's pictures are not in docs/screenshots: %s "
+             "(WINDOWS_GALLERY in build.py)" % ", ".join(missing))
+    # Linked as the short pages are: the site's own pages stay pages, the rest
+    # read as from docs/.
+    own = {href for href, _ in NAV}
+    as_doc = make_linker("docs/windows.md", config.get("repo_url", ""))
+
+    def link(href, image=False):
+        if not image and href.split("#")[0] in own:
+            return href
+        return as_doc(href, image)
+    parts = ["<h1>Note Organizer for Windows</h1>", Renderer(link).render(opening),
+             '<p class="page-actions"><a class="btn btn-primary" href="demo/index.html">'
+             "Try the desktop demo</a> %s</p>" % store_button(config)]
+    figures = []
+    for dark, light, caption, described in WINDOWS_GALLERY:
+        figures.append(
+            '<figure class="phone-shot"><a class="zoom" href="img/%s.webp">'
+            '<img class="for-light" src="img/%s.webp" width="%d" height="%d" alt="%s" loading="lazy">'
+            '<img class="for-dark" src="img/%s.webp" width="%d" height="%d" alt="%s" loading="lazy">'
+            '</a><figcaption>%s</figcaption></figure>'
+            % (dark, light, sizes[light][0], sizes[light][1], html.escape(described),
+               dark, sizes[dark][0], sizes[dark][1], html.escape(described), html.escape(caption)))
+    parts.append('<div class="desktop-gallery">%s</div>' % "".join(figures))
+    parts.append(Renderer(link).render("## " + rest))
+    repo = repo_url_of(config)
+    parts.append(
+        '<h2 id="where-it-stands">Where it stands</h2>'
+        "<p>It is in the Microsoft Store, public since November 2026, for every version of "
+        'Windows 11. I test the installed app by hand before each release (<a href="testing.html">'
+        "How I test</a> tells how). Checks also make sure the phone can open everything the "
+        "desktop app makes: notes, share codes and backups. Its code lives in a repository on "
+        'GitHub, <a class="repo-link" href="%s" rel="noopener" target="_blank">%s</a>.</p>'
+        % (html.escape(repo), html.escape(re.sub(r"^https?://(www\.)?github\.com/", "", repo))))
+    note = ('<p class="source-note">There is more detail in the full documents on GitHub: '
+            '<a href="%s/blob/main/README.md">README.md</a>, '
+            '<a href="%s/blob/main/docs/USER_GUIDE.md">USER_GUIDE.md</a>.</p>'
+            % (html.escape(repo), html.escape(repo)))
+    return doc_page(shell, config, "windows.html", "Windows",
+                    "Note Organizer for Windows: notes, tables, checklists and a calendar on "
+                    "Windows 11, offline.", "\n".join(parts), note, version)
 
 
 # ---------------------------------------------------------------------
@@ -1276,11 +1354,13 @@ def main():
     shell = read(os.path.join(SRC, "page.html"))
     doc_pages = build_doc_pages(repo, config, shell, version, images)
     page_values = dict(numbers, version=version, android_version=droid["version"],
+                       android_plan_cases=droid["plan_cases"],
                        repo_url=config.get("repo_url", "").rstrip("/"))
     doc_pages.update(build_site_pages(config, shell, version, images, page_values))
     for page, text in doc_pages.items():
         write(os.path.join(OUT, page), text)
     write(os.path.join(OUT, "android.html"), android_page(shell, config, droid, images, version))
+    write(os.path.join(OUT, "windows.html"), windows_page(shell, config, images, version))
 
     # The privacy notice and the 404 wear the site's header and footer, so
     # neither reads as a dead end from another site. The 404 is shown at any
@@ -1307,6 +1387,7 @@ def main():
         # 2026-11-28, under the first screen's buttons until 2026-12-05).
         "repo_url": html.escape(repo_url_of(config)),
         "android_version": droid["version"],
+        "android_plan_count": droid["plan_count"],
         "theme_count": len(themes["THEMES"]),
         "theme_names": ", ".join(themes["THEME_LABELS"][key] for key in
                                  themes["DARK_THEMES"] + themes["LIGHT_THEMES"]),

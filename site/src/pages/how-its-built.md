@@ -45,8 +45,8 @@ colour too faint to read.
    that passes either way proves nothing. This is called mutation testing, and the project keeps
    {{mutants_text}} of these deliberate breaks, ready to run again.
 4. **Then the real app.** Scripts click through it the way a person would. They close it, open it
-   again and photograph its window. The agent looks at every photo, and anything that needs a
-   human eye goes into my test plan.
+   again and photograph its window; on Android, a script does the same on an emulator. The agent
+   looks at every photo, and anything that needs a human eye goes into my test plan.
 5. Then it's my turn: I read what changed and how it was tested, merge it, build the app and test
    it by hand.
 

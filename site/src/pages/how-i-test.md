@@ -1,8 +1,10 @@
 # How I test
 
-My test plan is a spreadsheet, and I go through it on the installed app before every release. It
-holds {{plan_summary}}. I only mark a case as passed once I have seen it pass, and the ones passed
-by scripts are marked as theirs.
+I keep a test plan for each app, a spreadsheet I go through on the installed app before every
+release. The Windows one holds {{plan_summary}}, and the Android one {{android_plan_cases}}. I only
+mark a case as passed once I have seen it pass, and the ones passed by scripts are marked as
+theirs. On Android, a script also runs the real app on an emulator after every change, tapping
+where a person would.
 
 ## How I decide what to test
 

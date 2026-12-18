@@ -1,10 +1,17 @@
 # Note Organizer — the website
 
 A small website for Note Organizer, for Windows and for Android: a page that
-presents both apps, a page for the Android app, a web demo of each that anyone
-can try in a browser (computer or phone), short pages on how the apps are
-built and tested, and *My story* as a page of its own. It is a static
-site, ready for Netlify.
+presents both apps, a page for each app, a web demo of each that anyone can
+try in a browser (computer or phone), short pages on how the apps are built
+and tested, and *My story* as a page of its own. It is a static site, ready
+for Netlify.
+
+**A page for each app, then the project's pages** (the owner, 2026-12-18).
+*Windows* and *Android* are built alike: the opening, the demo and the store
+first, four pictures in the page's theme, what it does, what it is not, and
+where it stands. *My story*, *How it's built* and *How I test* are about the
+whole project, both apps, and say so: How I test names both test plans. On
+the overview the two apps' sections pair up, each with its demo and its page.
 
 **Short pages, the full documents on GitHub** (the owner's call,
 2026-11-28). *How it's built* and *How I test* are the site's own, in
@@ -51,8 +58,8 @@ The test suite does not run for a change that only touches `site/`.
 |---|---|
 | `public/` | **The finished site — this is what goes to Netlify.** Never edit it by hand: the build replaces it. Not in git: the build makes it again whenever it is needed. |
 | `src/` | The source: the overview page, the page template, the short pages (`pages/`, Markdown), the site's privacy notice, the styles, the desktop demo (`demo/`), the Android demo (`android-demo/`), the Netlify headers. |
-| `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README (its opening and "What it is not"), its screenshots and `src/pages/android.md`. |
-| `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; the project's page in the portfolio (`case_study_url`), which every footer links as Case study, written as the portfolio's other sites write theirs, the site's privacy notice on the first line after the licence; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview, the demo's staying the filled one; and the Android app's page on Google Play (`play_url`, since it went public on 2026-12-17), a button beside the Store's and on the Android page. |
+| `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README (its opening and "What it is not"), its screenshots and `src/pages/android.md`; the Windows page the same way, from `src/pages/windows.md` and four pictures in `docs/screenshots` (`WINDOWS_GALLERY`). |
+| `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; the project's page in the portfolio (`case_study_url`), which every footer links as Case study, written as the portfolio's other sites write theirs, the site's privacy notice on the first line after the licence; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview and of the Windows page, the demo's staying the filled one; and the Android app's page on Google Play (`play_url`, since it went public on 2026-12-17), a button beside the Store's and at the top of the Android page. |
 | `tools/check_demo.mjs` | Walks the built site in a real browser (Edge), both demos included, on a computer and on a phone, and photographs it. |
 | `tools/check_demo.py` | The walk's door: it starts `check_demo.mjs`, which will not start any other way, with the computer's turn, a memory ceiling and a time limit, and ends every Edge process with it. |
 | `tools/verify_share_codes.py` | Holds both demos' share codes to the app's own code, both ways. |
