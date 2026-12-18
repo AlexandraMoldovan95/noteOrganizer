@@ -5043,6 +5043,10 @@ def _sp_off_kept():
     return NO.get_setting(_sp_rules.SPELLING_OFF_NOTES_SETTING, [], expect=list)
 
 
+# Begun with none off, as the checks below read the list whole: a welcome
+# note brought back earlier in this run is made with its spelling off.
+NO.save_setting(_sp_rules.SPELLING_OFF_NOTES_SETTING, None)
+app._spell_off_uids = None
 _sp_uid = (app.find_note(81) or {}).get('uid')
 _sp_did = _sp_item(_sp_b, _sp_b.search('recieve', '1.0'), 'Turn off spelling for this note')
 _sp_settle()

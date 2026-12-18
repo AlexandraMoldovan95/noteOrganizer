@@ -981,7 +981,10 @@ in the note: it is a choice about this computer's checker, like Ignore, so a bac
 a share code do not carry it. A new note not yet saved is given, at that click, the identity its
 first save keeps (the road a shared note's identity takes), and a duplicate inherits the choice
 (the same words, in the same language). For all notes is Settings' own switch, and Settings'
-dropdown follows it.
+dropdown follows it. The welcome note is made with its spelling turned off by the same road
+(`_add_welcome_note`, at a first start and when Settings → About brings a deleted one back): it
+is written in British English, and a person's first note read as a page of mistakes on a US
+Windows. One already in a notebook is left as it is, since a person may have written in it.
 
 #### Why Windows' checker
 

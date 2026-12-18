@@ -2194,6 +2194,9 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         # Kept here too: over a held settings file the setting is refused, and
         # every Show added another welcome note.
         self._welcome_uid_run = note["uid"]
+        # Its spelling off, as the right-click menu turns it off: written in
+        # British English, a person's first note read as a page of mistakes.
+        self._spell_note_off(note["uid"], True, said=False)
         return note
 
     def show_welcome_note(self):

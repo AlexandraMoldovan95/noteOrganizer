@@ -6638,6 +6638,27 @@
     "expect": "killed"
   },
   {
+    "id": "WN01",
+    "about": "a welcome note made with its spelling on, every British word underlined on a US Windows",
+    "edits": [{"file": "note_organizer.py",
+               "find": "        self._spell_note_off(note[\"uid\"], True, said=False)\n        return note\n",
+               "replace": "        return note\n"}],
+    "must_fail": ["a first start's welcome note has its spelling off",
+                  "a welcome note Show brings back has its spelling off"],
+    "suites": ["qa5"],
+    "expect": "killed"
+  },
+  {
+    "id": "WN02",
+    "about": "Show turns spelling off in a welcome note already there, one a person may have written in",
+    "edits": [{"file": "note_organizer.py",
+               "find": "        if note is None:\n            note = self._add_welcome_note()\n",
+               "replace": "        if note is not None:\n            self._spell_note_off(note[\"uid\"], True, said=False)\n        if note is None:\n            note = self._add_welcome_note()\n"}],
+    "must_fail": ["a welcome note Show brings back has its spelling off"],
+    "suites": ["qa5"],
+    "expect": "killed"
+  },
+  {
     "id": "NA01",
     "about": "a backup whose notebook is not a list goes on to the main thread",
     "edits": [{"file": "note_organizer.py",

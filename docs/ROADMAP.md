@@ -37,13 +37,6 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
     and so is Google Play's (2026-12-17, the Android app public there: `play_url`, a button
     beside the Store's and on the Android page).
 
-- **For 1.0.2: a welcome note without red underlines** (the owner's call, 2026-11-25). The
-  welcome note, the first thing a new person sees, is written in British English ("Organise",
-  "colour"), and spelling checked with Windows' own dictionaries
-  ([Spelling](USER_GUIDE.md#spelling)) underlines those words in red where Windows' language is
-  US English, as on the owner's computer after the Store install. Either the welcome note goes
-  unchecked, or it says those things in words both spell alike; which, decided when it is made.
-
 - **Only if someone reports it: the welcome note's titles in one column on any font** (the
   owner's call, 2026-11-27). Each heading of the welcome note opens with an icon from the emoji
   block, and its title lines up with the others because Windows 11's emoji font draws every icon
@@ -286,13 +279,21 @@ Windows' own spell checker, reached with `ctypes` (no new dependency: `comtypes`
 needed), following the languages installed in Windows — a word right in any of them is right.
 The owner's worry decided its shape: text in a language the computer has no dictionary for must
 not turn red, so a sentence where most words are unknown is left alone, and the word being typed
-waits. Her decisions: **on by default**, **Ignore remembered on this computer**, and **no
-per-note "don't check this note"** for now. Trying it, she asked why an English sentence next to
+waits. Her decisions: **on by default**, **Ignore remembered on this computer**, and, at first,
+**no per-note "don't check this note"**. Trying it, she asked why an English sentence next to
 a Romanian one went unchecked: the first version judged whole paragraphs, and she chose
 **sentence by sentence** instead. She also chose the plainer **"Add to Windows dictionary"**,
 since the word goes to Windows and not to this app alone. Not checked: titles and checklist items (Tk
 cannot underline one word in a one-line box) and table cells (drawn on a canvas). The design is
 [Spelling](ARCHITECTURE.md#spelling-windows-own-dictionaries-built-to-stay-quiet).
+
+Two later decisions of hers, both made on 2026-12-18. **Turn off spelling for this note** and
+**for all notes**, from an underlined word's right-click menu. And **a welcome note without red
+underlines** (her call of 2026-11-25): written in British English ("Organise", "colour"), it read
+as a page of mistakes on a US Windows, as on hers after the Store install. Of the two ways
+offered, the welcome note is made with its spelling turned off, rather than rewritten in words
+both spell alike; one already in a notebook is left as it is, since a person may have written in
+it.
 
 ### Sharp text on a scaled screen (2026-10-14)
 
