@@ -41,7 +41,7 @@ says how to move an action to a newer release.
 | Stories | Three scripts that press the buttons a person presses, restart the app and photograph it | On demand: by hand, or from the Actions tab | A screen that changed shape; a route nobody asked a check about |
 | Mutants | `tools/mutate.py` and its catalogue: the ones worth re-running, and 2 that test the runner | On demand, the same way. Most mutants were one-off runs while a fix was made, named in its commit | A check that stays green with its fix taken away |
 | Coverage | `tools/run_coverage.py` | Every pull request, with a floor of 80% | Code no test reaches |
-| The test plan | `NoteOrganizer_TestPlan.xlsx`, 1,006 cases on 18 December 2026 ([an excerpt](../docs/TEST_PLAN_EXCERPT.md)) | By a person, on the built `.exe` | What needs a person: how a screen reads, the built `.exe`, real hardware — each row says whether a script already walks it |
+| The test plan | `NoteOrganizer_TestPlan.xlsx`, 1,007 cases on 18 December 2026 ([an excerpt](../docs/TEST_PLAN_EXCERPT.md)) | By a person, on the built `.exe` | What needs a person: how a screen reads, the built `.exe`, real hardware — each row says whether a script already walks it |
 
 A fix lands with a check that fails when the fix is taken away, and a
 flaky check is treated as a bug in the check, never re-run until green
@@ -1155,6 +1155,14 @@ A new surface joins this list the moment it ships.
   leaked mock: qa7 once saved-and-restored an always-`'occurrence'`
   scope prompt this way, and the leak silently shadowed the real
   method for the rest of the run.
+- **A check that reads a stored list whole sets that list first.** A
+  section's starting state is its own to make, not whatever the sections
+  before it left. qa6's spelling checks read the list of notes with
+  spelling off as exactly one note, and broke the day an earlier
+  section's welcome note, brought back from About, began to be made with
+  its spelling off (2026-12-18). The list is now cleared at the section's
+  start, as it already was at its end, and the checks kept their strength:
+  their six mutants still fail them.
 - **Whatever the app asks the desktop, a test answers for it.** Two such
   questions exist: who owns the foreground (popups hide when it is not
   the app) and whether the mouse's primary button is down (the window's

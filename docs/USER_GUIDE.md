@@ -531,6 +531,10 @@ it for:
 Both say so on a banner with **Undo**. To turn one note's spelling back on later, right-click
 anywhere in it and choose **Turn on spelling for this note**.
 
+The welcome note comes with its spelling turned off: it is written in British English
+("Organise", "colour"), which Windows set to US English would underline. A welcome note made
+by an earlier version keeps its spelling on; turn it off from any underlined word's menu.
+
 Nothing is ever corrected for you; a word changes only when you pick a suggestion.
 
 The words are checked against the languages installed in Windows, so a word right in any of

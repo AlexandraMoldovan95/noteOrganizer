@@ -558,6 +558,57 @@ check('...and the editor shows it exactly as it is stored',
       and app5w.body_text.get('1.0', 'end-1c') == _w5_open['body']
       and app5w._extract_formatting(app5w.body_text) == _w5_open['formatting']
       and app5w._extract_paragraphs(app5w.body_text) == _w5_open['paragraphs'])
+# It is made with its spelling off: written in British English ("Organise",
+# "colour"), it read as a page of mistakes on the owner's US Windows. A
+# stand-in dictionary calling those words wrong shows the line otherwise.
+import re as _re5s
+from noteorganizer.core import spelling as _w5_sp
+
+
+class _W5Dictionary:
+    """A stand-in for Windows' US English dictionary."""
+    tag = "en-US"
+
+    def errors(self, text):
+        return [(_w5_sp.utf16_units(text[:m.start()]), _w5_sp.utf16_units(m.group()))
+                for m in _re5s.finditer(r"[^\W\d_]+", text)
+                if m.group() in ("Organise", "colour", "colours")]
+
+    def suggest(self, word, limit=5):
+        return []
+
+
+def _w5_spell_settle(a, cap=4.0):
+    end = _t5f.time() + cap
+    while _t5f.time() < end:
+        a.update()
+        if all(getattr(w, "_spell_job", None) is None for w in a._spell_widgets):
+            a.update()
+            return
+        _t5f.sleep(0.02)
+
+
+def _w5_underlined(widget):
+    r = widget.tag_ranges(NO.NoteOrganizer.SPELL_TAG)
+    return [widget.get(r[i], r[i + 1]) for i in range(0, len(r), 2)]
+
+
+def _w5_off_list():
+    return NO.load_settings().get(_w5_sp.SPELLING_OFF_NOTES_SETTING, [])
+
+
+_w5_uid = _w5_open['uid'] if _w5_open is not None else None
+_w5_listed = _w5_uid in _w5_off_list()
+app5w._spellers_found = [_W5Dictionary()]
+NO.save_setting(_w5_sp.SPELLING_SETTING, True)
+app5w._spell_schedule_all(); _w5_spell_settle(app5w)
+_w5_when_off = _w5_underlined(app5w.body_text)
+app5w._spell_note_off(_w5_uid, False, said=False); _w5_spell_settle(app5w)
+_w5_when_on = _w5_underlined(app5w.body_text)
+check(f"a first start's welcome note has its spelling off: no British word underlined "
+      f"({_w5_listed}, {_w5_when_off}), as there is once it is turned on ({_w5_when_on})",
+      _w5_uid and _w5_listed and _w5_when_off == []
+      and {"Organise", "colour"} <= set(_w5_when_on))
 # Every heading's title starts in one column. Tk draws an icon with the
 # first font that has it: ℹ and ✍, older symbols, came from the text font,
 # as narrow as letters, and their titles started left of the others -- the
@@ -613,6 +664,19 @@ check(f"Settings -> About's Show brings a deleted welcome note back, and a "
       and [n['title'] for n in app5x.notes] == [_W5_TITLE]
       and not app5x._settings_open
       and app5x.selected_note_id == _w5_back['id'])
+_w5_back_uid = _w5_back['uid'] if _w5_back is not None else None
+_w5_back_listed = _w5_back_uid in _w5_off_list()
+# ...and one already there with its spelling on, as every welcome note of
+# 1.0.1 is, is opened as it is: Show turns it off only in a note it makes.
+app5x._spell_note_off(_w5_back_uid, False, said=False)
+_w5_btn = _w5_show_button(app5x)
+if _w5_btn is not None:
+    _w5_btn.invoke(); app5x.update()
+check(f"a welcome note Show brings back has its spelling off ({_w5_back_listed}), and one "
+      f"already there with its spelling on is opened as it is "
+      f"({_w5_back_uid in _w5_off_list()}, {app5x.selected_note_id})",
+      _w5_back_uid and _w5_back_listed and _w5_back_uid not in _w5_off_list()
+      and _w5_back is not None and app5x.selected_note_id == _w5_back['id'])
 app5x.destroy()
 # A notebook with its file -- emptied by hand -- is never greeted, nor a
 # fresh one whose welcome was already offered once.
