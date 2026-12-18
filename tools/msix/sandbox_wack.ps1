@@ -20,6 +20,11 @@ if ($env:USERNAME -ne 'WDAGUtilityAccount' -or $PSCommandPath -ne 'C:\pkg\sandbo
 $ErrorActionPreference = 'Continue'
 $results = 'C:\out\wack'
 New-Item -ItemType Directory -Force $results | Out-Null
+# What an earlier run left goes first: the kit will not write over its own
+# report, and this read 1.0.1's report as 1.1.0's (2026-12-18).
+foreach ($old in @('wack_report.xml', 'wack_console.txt', 'wack_errors.txt', 'kitlogs')) {
+    Remove-Item (Join-Path $results $old) -Recurse -Force -ErrorAction SilentlyContinue
+}
 $log = Join-Path $results 'wack.txt'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 [IO.File]::WriteAllText($log, '', $utf8)
@@ -123,7 +128,9 @@ if (Test-Path $kitlogs) {
 }
 
 # 4. What it found: the overall result, then every test.
-if (-not (Test-Path $report)) { Log 'NO REPORT written'; Finish }
+if (-not (Test-Path $report) -or (Get-Item $report).LastWriteTime -lt $started) {
+    Log "NO REPORT from this run (appcert exit $($p.ExitCode)): see wack_console.txt"; Finish
+}
 [xml]$x = Get-Content $report -Raw -Encoding UTF8
 Log "OVERALL: $($x.REPORT.OVERALL_RESULT)"
 foreach ($t in $x.SelectNodes('//TEST')) {

@@ -12,6 +12,7 @@ How the numbers themselves are counted is the
 
 | Version | Date | In one line |
 |---|---|---|
+| [1.1.0](#110--2026-12-18) | 2026-12-18 | Spelling turned off for one note or for all, from an underlined word's menu; a note's files right under the formatting toolbar, attached with its 📎; a smaller package that installs quicker. |
 | [1.0.1](#101--2026-11-27) | 2026-11-27 | The Microsoft Store installs the app on every version of Windows 11, not only from 24H2. |
 | [1.0.0](#100--2026-11-25) | 2026-11-25 | The first release in the Microsoft Store: the app of 0.103.558, with feedback as a review on its Store page. |
 | [0.103.558](#0103558--2026-11-24) | 2026-11-24 | Typing straight after clicking a table cell lands in it, a long checklist item uses its row's width, and several rows or columns are deleted or cleared at once. |
@@ -112,6 +113,37 @@ How the numbers themselves are counted is the
 | [0.1.0](#010--core-application) | — | The founding feature set — notes, recurrence, calendar, templates, sharing, themes. |
 
 ---
+
+## [1.1.0] — 2026-12-18
+
+*Highlights: spelling turned off for one note or for all, from an underlined word's menu; a
+note's files right under the formatting toolbar, attached with its 📎; and a smaller package
+that installs quicker from the Store.*
+
+### Added
+
+- **Turn off spelling for this note, or for all notes**, from an underlined word's right-click
+  menu. Each is said on a banner with Undo; in a note with its spelling off, a right-click
+  anywhere offers Turn on spelling for this note. The choice is kept on this computer, and a
+  copy made with Duplicate keeps it.
+
+### Changed
+
+- **A note's files sit under the formatting toolbar, above its text.** The toolbar's 📎
+  attaches files; each file's ✕ is on the left, a gap before its name; past three files, "Show
+  all N files" keeps the text in sight. They were the editor's last section, under the comments.
+- **The Store package installs and updates quicker.** It carries 221 files instead of 975:
+  Tcl's time zones and translations, which the app never uses, are left out.
+
+### Fixed
+
+- **An operator pressed after another replaces it in the calculator.** "2 + −" read 2+−, and
+  more presses piled up until the sum said Error. A minus right after ×, ÷ or ^ is the next
+  number's sign (5 × − 2 = −10), and "=" closes the brackets left open ("(2+3" is 5).
+- **A toolbar button's explanation stays while the mouse rests on it**, with another program in
+  front too; it went after a moment. The calendar's day summary and note preview, too.
+- **The welcome note shows no red underlines on a Windows set to US English.** It is made with
+  its spelling turned off; one already in a notebook keeps its own.
 
 ## [1.0.1] — 2026-11-27
 

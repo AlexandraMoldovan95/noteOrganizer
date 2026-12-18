@@ -158,6 +158,18 @@ made 1.0.0 public; from the next release on, exactly what changed. For 1.0.1:
 Note Organizer now installs on every version of Windows 11. Until now the Store offered it only from version 24H2.
 ```
 
+For 1.1.0, from its section in the changelog, with the one step a person must take for
+themselves (a welcome note made by an earlier version keeps its spelling on):
+
+```
+Spelling: right-click an underlined word to turn spelling off for that note, or for all notes. In a note with its spelling off, right-click anywhere to turn it back on.
+Files: 📎 on the formatting toolbar attaches files, and a note's files now sit right above its text, each with its ✕ on the left.
+Calculator: an operator pressed after another replaces it, a minus after ×, ÷ or ^ makes the next number negative (5 × − 2 = −10), and = closes brackets left open.
+A toolbar button's explanation now stays while the mouse rests on it.
+The welcome note no longer shows red underlines on a Windows set to US English. If yours does, right-click an underlined word and choose Turn off spelling for this note.
+A smaller package that installs and updates quicker.
+```
+
 ### Search terms
 
 Partner Center calls them Keywords, under Additional information: each typed and followed by
