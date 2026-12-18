@@ -474,9 +474,15 @@ standard arithmetic with real operator precedence, three interchangeable bracket
 root, powers, and percent, either from the on-screen buttons or by typing/pasting an expression
 directly — a keyboard's **-**, **\***, **x**, **/** and **:** are read as − × ÷, and a comma
 between two digits as the decimal point (2,5) — but not before exactly three digits: 1,000 is a
-thousand in some languages and one in others, so it says Error rather than guess. Press **=**,
-or **Enter** while typing in the
-display, to see the result, then **Insert into note** to drop the whole formula (not
+thousand in some languages and one in others, so it says Error rather than guess.
+
+The buttons keep the sum tidy. An operator pressed over another replaces it: **2 + −** is 2−. A
+minus right after ×, ÷ or ^ is the next number's sign instead, so the buttons write it in
+brackets and close them when the number ends: **5 × − 2** shows 5×(−2). Brackets you type
+yourself are never closed for you while you write.
+
+Press **=**, or **Enter** while typing in the display, to see the result; any bracket still
+open is closed first, so (2+3 gives 5. Then **Insert into note** drops the whole formula (not
 just the answer) into the note body — repeated inserts stack cleanly below each other. A
 collapsible history keeps the calculations made since the note was opened, with a Clear button
 and click-to-insert on any past entry. The calculator closes and its history starts empty each

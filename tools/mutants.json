@@ -6434,6 +6434,60 @@
     "expect": "killed"
   },
   {
+    "id": "CK01",
+    "about": "an operator pressed over another is added after it again",
+    "edits": [{"file": "noteorganizer/core/calculator.py",
+               "find": "        if last and last in _CALC_BINARY:\n",
+               "replace": "        if False:\n"}],
+    "must_fail": ["an operator over another replaces it",
+                  "an operator pressed over another replaces it"],
+    "suites": ["test_calculator", "qa1"],
+    "expect": "killed"
+  },
+  {
+    "id": "CK02",
+    "about": "a minus after x replaces the x instead of opening brackets",
+    "edits": [{"file": "noteorganizer/core/calculator.py",
+               "find": "        if key == \"−\" and last and last in _CALC_SIGN_AFTER:\n",
+               "replace": "        if False:\n"}],
+    "must_fail": ["a minus after x opens the brackets itself",
+                  "5 x - 2 = is -10, its brackets written and closed by the keys"],
+    "suites": ["test_calculator", "qa1"],
+    "expect": "killed"
+  },
+  {
+    "id": "CK03",
+    "about": "the brackets the keys opened stay open when the number ends",
+    "edits": [{"file": "noteorganizer/core/calculator.py",
+               "find": "            elif key != \"%\" and _a_number(inside[1:] if inside.startswith(\"−\") else inside):\n",
+               "replace": "            elif False:\n"}],
+    "must_fail": ["the brackets close themselves when the number ends"],
+    "suites": ["test_calculator"],
+    "expect": "killed"
+  },
+  {
+    "id": "CK04",
+    "about": "= works out the sum with its brackets still open, and says Error",
+    "edits": [{"file": "noteorganizer/core/calculator.py",
+               "find": "        formula = close_open_brackets(display)\n",
+               "replace": "        formula = display\n"}],
+    "must_fail": ["= closes the brackets the keys left open, and the sum is right",
+                  "= closes brackets the person left open too",
+                  "5 x - 2 = is -10, its brackets written and closed by the keys"],
+    "suites": ["test_calculator", "qa1"],
+    "expect": "killed"
+  },
+  {
+    "id": "CK05",
+    "about": "a bracket the keys opened still closes itself after the person typed",
+    "edits": [{"file": "noteorganizer/ui/calculator_panel.py",
+               "find": "        # Typed text is the person's own: no bracket in it closes itself.\n        self._calc_auto_open = None\n",
+               "replace": "        # Typed text is the person's own: no bracket in it closes itself.\n"}],
+    "must_fail": ["after typing, a bracket the keys had opened stays open"],
+    "suites": ["qa1"],
+    "expect": "killed"
+  },
+  {
     "id": "NA01",
     "about": "a backup whose notebook is not a list goes on to the main thread",
     "edits": [{"file": "note_organizer.py",
@@ -16737,9 +16791,9 @@
   {
     "id": "WS100",
     "about": "A second Enter over the calculator's result makes the result its own formula",
-    "edits": [{"file": "noteorganizer/ui/calculator_panel.py",
-               "find": "            if self._calc_just_evaluated:\n                pass\n            elif current and current != \"Error\":\n",
-               "replace": "            if current and current != \"Error\":\n"}],
+    "edits": [{"file": "noteorganizer/core/calculator.py",
+               "find": "        if just_evaluated or not display or display == \"Error\":\n",
+               "replace": "        if not display or display == \"Error\":\n"}],
     "must_fail": ["a second Enter over its result changes nothing"],
     "suites": ["qa1"],
     "expect": "killed"

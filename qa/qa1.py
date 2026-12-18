@@ -955,6 +955,36 @@ check('division by zero shows Error via real button clicks',
 check('insert into note is disabled again after an Error',
       str(app.calculator_insert_btn.cget('state')) == 'disabled')
 
+# The owner's rules for the keys (2026-12-16), through the real buttons: an
+# operator over another replaces it, a minus after x opens brackets the keys
+# close themselves, and = closes what is left open.
+find_calc_btn('C').invoke()
+for label in ['2', '+', '−', '−', '+', '−']:
+    find_calc_btn(label).invoke()
+app.update()
+check('an operator pressed over another replaces it (2 + - - + - shows %r)'
+      % app._calc_display_var.get(), app._calc_display_var.get() == '2−')
+find_calc_btn('C').invoke()
+for label in ['5', '×', '−', '2', '=']:
+    find_calc_btn(label).invoke()
+app.update()
+check('5 x - 2 = is -10, its brackets written and closed by the keys (%r, %r)'
+      % (app._calc_display_var.get(), app._calc_history[:1]),
+      app._calc_display_var.get() == '-10' and app._calc_history[:1] == ['5×(−2)=-10'])
+# Typed text is the person's own: a bracket in it never closes itself, even
+# one the keys had opened a moment before.
+find_calc_btn('C').invoke()
+for label in ['5', '×', '−']:
+    find_calc_btn(label).invoke()
+app._calc_display_var.set('5×(−2')
+app._calc_on_direct_edit()
+find_calc_btn('+').invoke()
+app.update()
+check('after typing, a bracket the keys had opened stays open (%r)'
+      % app._calc_display_var.get(), app._calc_display_var.get() == '5×(−2+')
+find_calc_btn('C').invoke()
+app.update()
+
 # ---- Direct typing/pasting into the display (not just buttons) ----
 find_calc_btn('C').invoke()
 app.update()
@@ -1062,9 +1092,9 @@ check('history section is now actually packed on screen',
 # explanatory line from breaking it.
 history_labels = [w for w in app.calculator_history_rows.rows()
                   if isinstance(w, tk.Label) and '<Button-1>' in w.bind()]
-# 6 successful "="es so far this test (7x8, 9-4, 6+6, 12*3 by Enter, sqrt9,
-# 3^3) — the 5/0 division-by-zero attempt correctly did NOT add an entry.
-check('history shows one entry per past calculation', len(history_labels) == 6)
+# 7 successful "="es so far this test (7x8, 9-4, 5x(-2), 6+6, 12*3 by Enter,
+# sqrt9, 3^3) — the 5/0 division-by-zero attempt correctly did NOT add an entry.
+check('history shows one entry per past calculation', len(history_labels) == 7)
 # And the hint itself: a row that inserts into the note on a plain click,
 # with nothing saying so, is what this row of the register was about.
 _calc_hint = [str(w.cget('text')) for w in

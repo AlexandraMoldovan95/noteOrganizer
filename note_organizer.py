@@ -471,6 +471,8 @@ from noteorganizer.core.recurrence import (
 # old private name) for callers and the qa suite.
 from noteorganizer.core.calculator import (
     CalcError as _CalcError,
+    calculator_key,
+    close_open_brackets,
     evaluate_calculator_expression,
     format_calculator_result,
 )

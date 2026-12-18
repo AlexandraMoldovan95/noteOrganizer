@@ -13,6 +13,8 @@ import math
 
 __all__ = [
     "CalcError",
+    "calculator_key",
+    "close_open_brackets",
     "evaluate_calculator_expression",
     "format_calculator_result",
 ]
@@ -244,6 +246,87 @@ def evaluate_calculator_expression(expr):
         # RecursionError: 200 nested brackets, or a thousand signs, outran
         # the parser's own recursion and reached the window's error toast.
         return None
+
+
+# The keys that join two numbers, and the three a minus right after them
+# makes the next number's sign rather than replacing them.
+_CALC_BINARY = "+−×÷^"
+_CALC_SIGN_AFTER = "×÷^"
+
+
+def close_open_brackets(expr):
+    """*expr* with every bracket it left open closed, each by its own kind,
+    innermost first: "5×(−2" is "5×(−2)" and "(2+3" is "(2+3)". A closing
+    bracket with nothing open before it is left as it is, and the sum says
+    Error, as it did."""
+    still_open = []
+    for ch in expr:
+        if ch in _CALC_OPEN_BRACKETS:
+            still_open.append(ch)
+        elif ch in _CALC_CLOSE_BRACKETS:
+            if not still_open:
+                return expr
+            still_open.pop()
+    return expr + "".join(_CALC_CLOSE_BRACKETS[_CALC_OPEN_BRACKETS.index(ch)]
+                          for ch in reversed(still_open))
+
+
+def _a_number(text):
+    """Whether *text* is one number as the keys write it: digits, a point,
+    a percent after it."""
+    body = text.rstrip("%")
+    return bool(body) and all(ch.isdecimal() or ch in ".," for ch in body)
+
+
+def calculator_key(display, key, just_evaluated=False, auto_open=None):
+    """What one key of the pad makes of its *display*; *auto_open* is where a
+    bracket the keys opened stands, or None. Returns ``(display,
+    just_evaluated, auto_open, done)``, *done* ``(formula, shown)`` after an "="
+    that worked. An operator over another replaces it; a minus after × ÷ ^
+    opens brackets the keys close when the number ends (a typed one never);
+    "=" closes every bracket left open (docs/USER_GUIDE.md, Calculator)."""
+    if key == "C":
+        return "", False, None, None
+    if key == "⌫":
+        shorter = "" if just_evaluated else display[:-1]
+        if auto_open is not None and auto_open >= len(shorter):
+            auto_open = None
+        return shorter, False, auto_open, None
+    if key == "=":
+        # A second = over its own result keeps the sum: it made the result
+        # its own formula, "36=36" in the history and on Insert.
+        if just_evaluated or not display or display == "Error":
+            return display, just_evaluated, auto_open, None
+        formula = close_open_brackets(display)
+        result = evaluate_calculator_expression(formula)
+        if result is None:
+            return "Error", False, None, None
+        shown = format_calculator_result(result)
+        return shown, True, None, (formula, shown)
+    if key in _CALC_BINARY or key == "%":
+        # Binary (+−×÷^) and postfix (%) operators all continue chaining off
+        # a just-computed result instead of clearing it.
+        if display == "Error":
+            display, auto_open = "", None
+        if auto_open is not None:
+            inside = display[auto_open + 1:]
+            if inside == "−":
+                # Changed its mind before the number: the bracket goes, and
+                # the key then stands where the operator before it was.
+                display, auto_open = display[:auto_open], None
+            elif key != "%" and _a_number(inside[1:] if inside.startswith("−") else inside):
+                # Only a signed number inside, so closing it changes no value.
+                display, auto_open = display + ")", None
+        last = _CALC_TYPED.get(display[-1:], display[-1:])
+        if key == "−" and last and last in _CALC_SIGN_AFTER:
+            return display + "(−", False, len(display), None
+        if last and last in _CALC_BINARY:
+            return display[:-1] + key, False, auto_open, None
+        return display + key, False, auto_open, None
+    # A digit, ".", "√", or a bracket: after a result or Error, a fresh entry.
+    if just_evaluated or display == "Error":
+        display, auto_open = "", None
+    return display + key, False, auto_open, None
 
 
 def format_calculator_result(value):
