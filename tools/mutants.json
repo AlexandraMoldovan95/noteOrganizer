@@ -6588,6 +6588,56 @@
     "expect": "killed"
   },
   {
+    "id": "TT01",
+    "about": "a toolbar tooltip not marked a hover tip, so the popups' beat hides it with another program in front",
+    "edits": [{"file": "note_organizer.py",
+               "find": "        self._mark_hover_tip(tip)\n        self._tooltip = tip\n",
+               "replace": "        self._tooltip = tip\n"}],
+    "must_fail": ["a tooltip shown while another program is in front stays while the mouse rests"],
+    "suites": ["qa1"],
+    "expect": "killed"
+  },
+  {
+    "id": "TT02",
+    "about": "a calendar day's summary not marked a hover tip",
+    "edits": [{"file": "noteorganizer/ui/calendar_view.py",
+               "find": "        self._mark_hover_tip(tip)\n        x = self.winfo_pointerx() + 16\n        y = self.winfo_pointery() + 12\n        tip.geometry(f\"+{x}+{y}\")\n\n        outer = tk.Frame(tip, bg=self.colors[\"accent\"], padx=1, pady=1)\n        outer.pack()\n        container",
+               "replace": "        x = self.winfo_pointerx() + 16\n        y = self.winfo_pointery() + 12\n        tip.geometry(f\"+{x}+{y}\")\n\n        outer = tk.Frame(tip, bg=self.colors[\"accent\"], padx=1, pady=1)\n        outer.pack()\n        container"}],
+    "must_fail": ["a day's summary and a note's preview stay while the mouse rests"],
+    "suites": ["qa2"],
+    "expect": "killed"
+  },
+  {
+    "id": "TT03",
+    "about": "a calendar note's hover preview not marked a hover tip",
+    "edits": [{"file": "noteorganizer/ui/calendar_view.py",
+               "find": "        self._mark_hover_tip(tip)\n        x = self.winfo_pointerx() + 16\n        y = self.winfo_pointery() + 12\n        tip.geometry(f\"+{x}+{y}\")\n\n        outer = tk.Frame(tip, bg=self.colors[\"accent\"], padx=1, pady=1)\n        outer.pack()\n        row = ",
+               "replace": "        x = self.winfo_pointerx() + 16\n        y = self.winfo_pointery() + 12\n        tip.geometry(f\"+{x}+{y}\")\n\n        outer = tk.Frame(tip, bg=self.colors[\"accent\"], padx=1, pady=1)\n        outer.pack()\n        row = "}],
+    "must_fail": ["a day's summary and a note's preview stay while the mouse rests"],
+    "suites": ["qa2"],
+    "expect": "killed"
+  },
+  {
+    "id": "TT04",
+    "about": "a hover tip taken down at the beat whatever was in front when it came",
+    "edits": [{"file": "noteorganizer/ui/dialogs.py",
+               "find": "                if getattr(tip, \"_front_at_show\", None) != front:\n",
+               "replace": "                if True:\n"}],
+    "must_fail": ["a tooltip shown while another program is in front stays while the mouse rests"],
+    "suites": ["qa1"],
+    "expect": "killed"
+  },
+  {
+    "id": "TT05",
+    "about": "a hover tip left floating when another program comes forward after it",
+    "edits": [{"file": "noteorganizer/ui/dialogs.py",
+               "find": "                        tip.destroy()\n",
+               "replace": "                        pass\n"}],
+    "must_fail": ["a tooltip shown while another program is in front stays while the mouse rests"],
+    "suites": ["qa1"],
+    "expect": "killed"
+  },
+  {
     "id": "NA01",
     "about": "a backup whose notebook is not a list goes on to the main thread",
     "edits": [{"file": "note_organizer.py",

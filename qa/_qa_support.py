@@ -445,6 +445,8 @@ def pin_the_desktop(NO):
     cls = NO.NoteOrganizer
     _answer_what_waits(cls)
     cls._foreground_is_ours = lambda self: True
+    # ...and which window that is, which a hover tip remembers (_mark_hover_tip).
+    cls._front_window = lambda self: None
     # The machine's spelling dictionaries are the desktop's too: an English
     # Windows underlines what a Linux runner never does, so a check that
     # touched a misspelling would take its verdict from the machine. No

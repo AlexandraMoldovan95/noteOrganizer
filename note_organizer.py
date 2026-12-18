@@ -8855,6 +8855,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         tip = tk.Toplevel(self)
         tip.overrideredirect(True)
         tip.attributes("-topmost", True)
+        self._mark_hover_tip(tip)
         self._tooltip = tip
 
         outer = tk.Frame(tip, bg=self.colors["accent"], padx=1, pady=1)

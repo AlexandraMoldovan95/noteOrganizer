@@ -201,6 +201,31 @@ check('the note hover preview carries title, body, and the icon row',
 check('a repeating note is flagged in its preview title',
       any('\U0001F501' in t for t in _lbls))
 app.hide_day_tooltip(); app.update()
+
+# Both previews stay while the mouse rests with another program in front; the
+# popups' beat took them down within a third of a second (18 December 2026).
+_ht_ours, _ht_front = app._foreground_is_ours, app._front_window
+app._foreground_is_ours = lambda: False
+app._front_window = lambda: 'the browser'
+_ht_kept = {}
+try:
+    for _ht_name, _ht_show in (('day', lambda: app.show_day_summary_tooltip(_D13)),
+                               ('note', lambda: app.show_note_hover_preview(_rich, _D13))):
+        _ht_show()
+        app.update()
+        for _ in range(3):
+            app._popup_watch_step()
+            app.update()
+        # On screen, not merely alive: the beat withdraws, it does not destroy.
+        _ht_tip = getattr(app, '_day_tooltip', None)
+        _ht_kept[_ht_name] = (_ht_tip is not None and bool(_ht_tip.winfo_exists())
+                              and bool(_ht_tip.winfo_viewable()))
+        app.hide_day_tooltip(); app.update()
+finally:
+    app._foreground_is_ours, app._front_window = _ht_ours, _ht_front
+check(f'a day\'s summary and a note\'s preview stay while the mouse rests with '
+      f'another program in front ({_ht_kept})',
+      _ht_kept == {'day': True, 'note': True})
 _qa2_hear_pointer()
 
 # ============================================================

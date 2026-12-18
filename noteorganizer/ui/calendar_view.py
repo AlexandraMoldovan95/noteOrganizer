@@ -1124,6 +1124,7 @@ class CalendarViewMixin:
         tip = tk.Toplevel(self)
         tip.overrideredirect(True)
         tip.attributes("-topmost", True)
+        self._mark_hover_tip(tip)
         x = self.winfo_pointerx() + 16
         y = self.winfo_pointery() + 12
         tip.geometry(f"+{x}+{y}")
@@ -1176,6 +1177,7 @@ class CalendarViewMixin:
         tip = tk.Toplevel(self)
         tip.overrideredirect(True)
         tip.attributes("-topmost", True)
+        self._mark_hover_tip(tip)
         x = self.winfo_pointerx() + 16
         y = self.winfo_pointery() + 12
         tip.geometry(f"+{x}+{y}")

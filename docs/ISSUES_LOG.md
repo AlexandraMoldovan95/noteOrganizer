@@ -243,6 +243,7 @@ is in the table below as well.
 | [The digit typed between the press and the release](#the-digit-typed-between-the-press-and-the-release) | A gesture still deciding what it is must not move the keyboard somewhere nobody chose: give the keys to the likeliest target, and let the rarer gesture take them back. | 0.103.558 |
 | [Two reds from a day the PC was in use](#two-reds-from-a-day-the-pc-was-in-use) | A precondition written as a bet waits for a loaded day; a red that cannot be reproduced is made to explain itself next time, not re-run until green. | — |
 | [The minimum Windows that kept a person out](#the-minimum-windows-that-kept-a-person-out) | A minimum version is a promise to the people below it too: set it at what the app needs, with a tested floor beneath it, not at the oldest version at hand. | 1.0.1 |
+| [The tip that lived a third of a second](#the-tip-that-lived-a-third-of-a-second) | A rule that sorts windows by how they look catches every window that looks the same: ask which of them are there for another reason. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -6196,6 +6197,30 @@ its welcome note (case 1103 in the test plan).
 **Takeaway:** a minimum version is a promise to the people below it as much as to those above.
 Set it at what the app needs, with a floor tested beneath it, not at the oldest version that
 happened to be at hand.
+
+### The tip that lived a third of a second
+
+*(2026-12-18 · 1.0.1 in the Store · the owner, hovering the formatting toolbar)*
+
+**Symptom:** the small explanation a toolbar button gives on hover showed for a moment and went,
+the mouse still resting on the button.
+
+**Root cause:** the explanation is a borderless, `-topmost` window, like every popup, and the
+app hides its popups whenever another program holds the Windows foreground, on a 300 ms beat,
+so that none floats over other people's windows. Resting the mouse on the app while another
+program was in front (the chat, the browser) is ordinary: Windows sends the hover all the same.
+The tip came after 450 ms and went at the next beat. A popup is the user's work, kept for their
+return; a tip belongs to the mouse, and was treated as a popup. The same held for the calendar's
+two hover previews, a day's summary and a note's.
+
+**Fix:** a hover tip remembers which window was in front when it came (`_mark_hover_tip`), and
+the beat leaves it alone while that window is still in front: it goes when the mouse leaves or
+clicks, as it always did, or when another program comes forward after it. All three tips are
+marked; qa1 and qa2 drive the beat with the answers stubbed, mutants TT01 to TT05.
+
+**Takeaway:** a rule written for one kind of window reaches every window that looks like it.
+When a rule sorts by appearance (borderless, on top), ask which of the windows it catches are
+there for a different reason.
 
 ## Editor & input interaction
 

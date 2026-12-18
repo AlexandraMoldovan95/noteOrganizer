@@ -2357,6 +2357,33 @@ app.update()
 check('moving the pointer away takes it down again',
       getattr(app, '_tooltip', None) is None)
 
+# A tip for a mouse resting on the window while another program is in front
+# went at the popups' next beat, read for a third of a second (the owner's
+# report, 18 December 2026): it stays until the mouse leaves, and goes when
+# another program comes forward after it.
+_ht_ours, _ht_front = app._foreground_is_ours, app._front_window
+app._foreground_is_ours = lambda: False
+app._front_window = lambda: 'the browser'
+try:
+    app._show_tooltip(app._list_buttons['bullet'], 'Bullet list', 'detail')
+    app.update()
+    _ht_tip = getattr(app, '_tooltip', None)
+    for _ in range(3):
+        app._popup_watch_step()
+        app.update()
+    _ht_kept = _ht_tip is not None and _ht_tip.winfo_exists() and bool(_ht_tip.winfo_viewable())
+    app._front_window = lambda: 'a mail program'
+    app._popup_watch_step()
+    app.update()
+    _ht_gone = _ht_tip is not None and not _ht_tip.winfo_exists()
+finally:
+    app._foreground_is_ours, app._front_window = _ht_ours, _ht_front
+    app._hide_tooltip()
+    app.update()
+check(f'a tooltip shown while another program is in front stays while the mouse '
+      f'rests, three beats on ({_ht_kept}), and goes when another comes forward '
+      f'({_ht_gone})', _ht_kept and _ht_gone)
+
 # Hovering one button then another must not leave the first one stranded.
 app._show_tooltip(app._list_buttons['bullet'], 'Bullet list', 'one')
 first_tip = app._tooltip
