@@ -49,6 +49,11 @@ def main():
         ("NoteOrganizer.spec bundles %s where About looks for it" % diagnostics.NOTICES,
          re.search(r"\(\s*'%s'\s*,\s*'\.'\s*\)" % re.escape(diagnostics.NOTICES),
                    text("NoteOrganizer.spec")) is not None),
+        # 754 of 975 files, unpacked and scanned one by one at every install.
+        ("NoteOrganizer.spec leaves out Tcl's time zones and Tcl's and Tk's translations",
+         re.search(r"UNUSED_TCL = \('_tcl_data/tzdata/', '_tcl_data/msgs/', '_tk_data/msgs/'\)",
+                   text("NoteOrganizer.spec")) is not None
+         and "\na.datas = _leave_out_unused_tcl(a.datas)\n" in text("NoteOrganizer.spec")),
     ]
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:

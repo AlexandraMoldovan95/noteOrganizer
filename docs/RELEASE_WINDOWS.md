@@ -22,8 +22,10 @@ installed with its documentation: the third-party notices are made from its `lic
 
 Build from the spec file rather than passing options on the command
 line: `NoteOrganizer.spec` is where the project's build settings live
-(windowed mode, the numpy exclusion that saves 28 MB), and building the
-script directly would generate a competing spec of its own. The result
+(windowed mode, the numpy exclusion that saves 28 MB, Tcl's time zones and
+Tcl's and Tk's translations left out: 754 of 975 files, so 221 to unpack and
+scan at each install), and building the script directly would generate a
+competing spec of its own. The result
 lands in `dist/NoteOrganizer/` — `NoteOrganizer.exe` beside the
 `_internal` folder it needs; ship the whole folder, never the `.exe`
 alone.
@@ -98,7 +100,7 @@ a virtual GPU: started from the Start menu, one lost its connection on this mach
 
 | `.wsb` | What it proves | Last run |
 |---|---|---|
-| `NoteOrganizer-msix-test.wsb` | The package's life. An older `.exe`'s notebook in AppData; install, start, update, uninstall, reinstall; after each step, what the profile's notebook, the package's private copy and AppData hold, and whether the licenses About opens are inside the package (`out/result.txt`). | 2026-10-27, 2026-11-09 for 0.100.512 and 0.100.513, 2026-11-12 for 0.100.524, 2026-11-21 for 0.101.540 (updated to 0.101.541), 2026-11-22 for 0.101.542 (updated to 0.101.543), 2026-11-23 for 0.102.556 (updated to 0.102.557), 2026-11-25 for 1.0.0, the first with the Store's identity (updated to 1.0.1), and 2026-11-27 for 1.0.1, asking for Windows 11 21H2 (updated to 1.0.2): the old notebook came in, both notes byte for byte through the update, the uninstall and the reinstall; the private copy held no file; AppData untouched. |
+| `NoteOrganizer-msix-test.wsb` | The package's life. An older `.exe`'s notebook in AppData; install, start, update, uninstall, reinstall, each install timed; after each step, what the profile's notebook, the package's private copy and AppData hold, and whether the licenses About opens are inside the package (`out/result.txt`). | 2026-10-27, 2026-11-09 for 0.100.512 and 0.100.513, 2026-11-12 for 0.100.524, 2026-11-21 for 0.101.540 (updated to 0.101.541), 2026-11-22 for 0.101.542 (updated to 0.101.543), 2026-11-23 for 0.102.556 (updated to 0.102.557), 2026-11-25 for 1.0.0, the first with the Store's identity (updated to 1.0.1), and 2026-11-27 for 1.0.1, asking for Windows 11 21H2 (updated to 1.0.2): the old notebook came in, both notes byte for byte through the update, the uninstall and the reinstall; the private copy held no file; AppData untouched. |
 | `NoteOrganizer-msix-look.wsb` | The package to ship on a Windows with 2 GB of memory, started in each of the eight themes on a notebook of 40 notes: how soon the window shows, whether it lies inside the work area, a photo of it, the app's memory, a close as the X closes it, the theme kept, no crash log (`out/look/`). | 2026-11-09 for 0.100.513, 2026-11-12 for 0.100.524, 2026-11-21 for 0.101.540, 2026-11-22 for 0.101.542, 2026-11-23 for 0.102.556, 2026-11-25 for 1.0.0 and 2026-11-27 for 1.0.1, at the sandbox's 150%: all eight themes; the window in 1 s (2 s at 0.101.540's first start) and inside the work area every time; the app 67 to 68 MB (37 to 38 MB its own), with 330 to 470 MB of the sandbox's left (223 to 303 MB for 0.101.540, 64 to 290 MB for 0.101.542, the 64 at one theme's start, 251 to 280 MB for 0.102.556, 290 to 349 MB for 1.0.0, 256 to 343 MB for 1.0.1). For 0.100.512 two of the eight had opened with their foot under the taskbar ([why](ISSUES_LOG.md#wave-5-the-window-that-opened-under-the-taskbar)). |
 | `NoteOrganizer-msix-wack.wsb` | The Windows App Certification Kit, as Partner Center runs it (`out/wack/`). | 2026-11-09 for 0.100.512, 2026-11-10 for 0.100.513, 2026-11-12 for 0.100.524, 2026-11-21 for 0.101.540, 2026-11-22 for 0.101.542, 2026-11-23 for 0.102.556, 2026-11-25 for 1.0.0 and 2026-11-27 for 1.0.1, the last two with the Store's identity: overall WARNING each time, below. |
 
