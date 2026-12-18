@@ -1100,6 +1100,16 @@ A new surface joins this list the moment it ships.
   using the PC during the run. Its "Up on the first card stays put" is
   an ABSENCE, so it records the handler's decision instead of polling —
   a poll there answers yes before a wrong move could land.
+- **A recorded focus check starts with nothing pending.** A part of the
+  window put away while it holds the keyboard hands it on once Tk says
+  the part was unmapped (`_part_put_away`), and under CI's X server that
+  word can arrive seconds late. qa6 left Duplicates with the keyboard on
+  one of its boxes, opened the template editor, and the late hand-on
+  landed inside the next press's record: its last focus_set was a Settings
+  entry, not the box the press drew (PR #358, 2026-12-18; passing on every
+  run before it). Before a section change that a recorded focus check
+  follows, put the keyboard where a person's would be, on the entry
+  chosen, so nothing is put away holding it.
 - **Focus is asynchronous both ways** — granting AND clearing. A check
   about where the app put the focus polls for the promised holder
   (qa1's `focus_settles_on`, the assert-only twin of `take_focus` —
