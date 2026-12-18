@@ -26,6 +26,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 from PIL import Image
 
@@ -140,10 +141,27 @@ def code_newer_than(path):
     return None
 
 
+def remove_layout(path, seconds=15.0):
+    """Remove a packing folder, again while Windows still holds one of its
+    files: right after makeappx, 1.1.0's first package was written and the
+    second never made ("The directory is not empty")."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            shutil.rmtree(path)
+            return
+        except OSError:
+            if not os.path.isdir(path):
+                return
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.5)
+
+
 def pack(version, args, makeappx):
     layout = os.path.join(OUT, "layout_" + version)
     if os.path.isdir(layout):
-        shutil.rmtree(layout)
+        remove_layout(layout)
     shutil.copytree(DIST, layout)
     os.makedirs(os.path.join(layout, "Assets"))
     icon = Image.open(ICON).convert("RGBA")
@@ -155,7 +173,7 @@ def pack(version, args, makeappx):
     package = os.path.join(OUT, "NoteOrganizer_%s.msix" % version)
     run = subprocess.run([makeappx, "pack", "/d", layout, "/p", package, "/o"],
                          capture_output=True, text=True, timeout=600)
-    shutil.rmtree(layout)
+    remove_layout(layout)
     if run.returncode != 0:
         sys.exit("makeappx failed for %s:\n%s" % (version, (run.stdout + run.stderr)[-2000:]))
     print("packed", package)
