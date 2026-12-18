@@ -88,11 +88,12 @@ onto the drop zone at the bottom. The address stays the same.
 The build reads the repository it sits in (or the folder given with
 `--repo`) and only reads it: the documents, the screenshots, the
 icon, the test plan's case count, and a few values from the source code (the
-themes, the emoji, the version), read as text — none of the app's code runs.
+themes, the emoji, and the version, read only to be sure no page names it),
+read as text — none of the app's code runs.
 A few figures are read out of sentences, so those sentences keep their
 words: "About N checks" in `docs/AI_WORKFLOW.md`, the mutant count from
 `tools/mutants.json`, and from the Android repository its version in
-`app/build.gradle.kts` and, in its `qa/README.md`, "N tests across …
+`app/build.gradle.kts` (for the same check) and, in its `qa/README.md`, "N tests across …
 suites" and "N parts and about N checks".
 It builds in `public.building/` first and only swaps that into `public/`
 once every check has passed, so it stops, and leaves the old site alone, if
@@ -171,6 +172,17 @@ page's footer links it, and so does the demo's About; the browser walk
 checks both, and that the notice says those things. The site has no form
 either — feedback is a review in the stores — and `_headers` says so
 (`form-action 'none'`); the build refuses a page with a `<form>` in it.
+
+## No version numbers
+
+The site says the apps are published, never which version (the owner's
+rule, 2026-12-18): it is uploaded by hand, not at every release, so a
+number shown here would go stale. The demos' About pages say what they
+follow without one, and the build refuses a page or script that names
+either app's current version, read from `note_organizer.py` and the
+Android app's build file. The figures that grow, the test plan's cases and
+the mutants, are said rounded down ("over 1,000 test cases, most of them
+passed by me by hand"), so they stay true between uploads.
 
 ## When a repository becomes public
 
