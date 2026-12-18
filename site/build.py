@@ -659,6 +659,18 @@ def store_button(config):
     return '<a class="btn store-link" href="%s">Microsoft Store</a>' % html.escape(url)
 
 
+def play_button(config):
+    """The Android app's page on Google Play (site.json's play_url), beside
+    the Microsoft Store's, once the app was public there (2026-12-17). Named
+    "Google Play" alone, as the Store's button is named for its store."""
+    url = config.get("play_url", "")
+    if not url:
+        return ""
+    if not url.startswith("https://play.google.com/store/apps/details?id="):
+        fail("site.json's play_url is not a Google Play page: %s" % url)
+    return '<a class="btn store-link" href="%s">Google Play</a>' % html.escape(url)
+
+
 def og_tags(config, page, title, description):
     url = config.get("site_url", "").rstrip("/")
     if not url:
@@ -1024,12 +1036,13 @@ def android_page(shell, config, facts, sizes, version):
     # Android repository's own documents.
     parts.append(
         '<h2 id="where-it-stands">Where it stands</h2>'
-        "<p>It is in testing on Google Play now, before it goes public. Checks also make sure "
-        "the desktop app can open everything the phone makes: notes, share codes and backups. "
-        "Its code lives %s.</p>"
+        "<p>It is on Google Play, public since December 2026, after a closed test with people "
+        'who used it for two weeks (<a href="testing.html#testing-with-real-people">How I test</a> '
+        "tells how it went). Checks also make sure the desktop app can open everything the phone "
+        "makes: notes, share codes and backups. Its code lives %s.</p>"
         % where)
     parts.append('<p class="page-actions"><a class="btn btn-primary" href="android-demo/index.html">'
-                 "Try the Android demo</a></p>")
+                 "Try the Android demo</a> %s</p>" % play_button(config))
     note = ('<p class="source-note">Based on the Android app\'s README and screenshots. %s</p>'
             % ("Its other documents are on GitHub too." if repo else
                "Links to its documents are shown as plain text until that repository is published."))
@@ -1266,6 +1279,7 @@ def main():
         "og": og_tags(config, "", html.unescape(index_title), html.unescape(index_description)),
         "nav": nav_html("index.html", config),
         "store_button": store_button(config),
+        "play_button": play_button(config),
         "case_study_url": case_study_url(config),
         # The code itself, linked from Under the hood (a reviewer's ask,
         # 2026-11-28, under the first screen's buttons until 2026-12-05).

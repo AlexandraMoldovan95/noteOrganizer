@@ -27,6 +27,28 @@ preparing for the ISTQB Foundation certification.
   reported it in GitHub issue [#245]({{repo_url}}/issues/245), together with the other bugs from
   that pass, and after the fix it passed when I tested it again.
 
+## Testing with real people
+
+Before a new developer's app can go public on Google Play, Google asks for a closed test: a group
+of testers with the app on their phones for two weeks in a row. I gathered mine from my family,
+from friends who work in offices and from older people who still work, so the app met people of
+different ages and with different ease around phones.
+
+I explained what the test was about, then sent the steps and the links to join it and install the
+app from Google Play. Through the two weeks I followed up with them and answered their questions.
+At the end I asked them a few things in a short questionnaire: what they tried and what they used
+the app for, how often, how easy it felt, what they liked and what confused them or was missing,
+whether it ever froze or closed by itself, and whether they would recommend it.
+
+Most of them found it very easy to use, many opened it almost every day, and nobody had it freeze
+or close. They used it mostly for personal notes, lists and things to remember. They asked for a
+short tutorial, icons in Settings and an easier way to find a note's options, and a few small bugs
+turned up in merged table cells.
+
+Google asks for all of this in a form before an app can go out: how the testers were found, how
+much they used the app and what they said. I wrote mine from their answers, Google approved the
+app, and what they asked for is what the next updates are made of.
+
 ## Two test cases
 
 Every case follows the same template: area, priority, preconditions, steps, expected result,
