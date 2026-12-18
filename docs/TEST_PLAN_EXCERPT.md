@@ -1,7 +1,7 @@
 # How it's tested
 
 An excerpt from the manual test plan, a spreadsheet,
-[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,004 cases** on 18 December
+[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,006 cases** on 18 December
 2026. I walk it
 by hand on the packaged `.exe` before a release - a case I pass is one I've seen pass, and a
 pass that is the scripts' says so.
@@ -19,9 +19,10 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 18 December 2026: 1,004 cases, 1,003 walked and passed, 1 not yet
-walked: case 1108, how the two Turn off spelling in an underlined word's menu
-read, which waits for my eye. Of the passes, 702 are mine, by hand, among them every
+Counted on 18 December 2026: 1,006 cases, 1,004 walked and passed, 2 not yet
+walked, both waiting for my eye: case 1108, how the two Turn off spelling in an
+underlined word's menu read, and case 1113, whether the next update from the
+Store installs quicker on my computer. Of the passes, 702 are mine, by hand, among them every
 other case that needs my eye (case 1105, 📎 on the toolbar and a note's files
 above its text, judged on the documentation's photos), cases 1100 to 1102, added on 24 November for two fixes from
 my own field test and a new way to delete and clear rows and columns, and
@@ -29,13 +30,14 @@ three walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept
 through an uninstall and a reinstall on 1.0.0 and through the Store's
 update to 1.0.1; and case 1103, 1.0.1 offered, installed and opened on
-Windows 11 23H2, the PC 1.0.0 had refused. 301 are the scripted suites':
+Windows 11 23H2, the PC 1.0.0 had refused. 302 are the scripted suites':
 295 run for the final audit on the source of 0.102.556 and marked
-*Claude (automated, final audit)*, and six marked *Claude (automated)*,
+*Claude (automated, final audit)*, and seven marked *Claude (automated)*,
 each on its change's own code: case 1104, the calculator's keys, on 17
 December; cases 1106 and 1107, spelling turned off for one note or for
-all, cases 1109 and 1110, a note's files above its text, and case 1111,
-a hover explanation that stays, on 18 December: a pass
+all, cases 1109 and 1110, a note's files above its text, case 1111,
+a hover explanation that stays, and case 1112, the Store package with 221
+files instead of 975, on 18 December: a pass
 for what the suites walk, not a walk by hand like mine, with what they
 leave to the hand named in Actual Result.
 
@@ -44,8 +46,8 @@ leave to the hand named in Actual Result.
 | Priority | Cases |
 |---|---:|
 | High | 265 |
-| Medium | 465 |
-| Low | 274 |
+| Medium | 466 |
+| Low | 275 |
 
 ### The six largest areas
 
