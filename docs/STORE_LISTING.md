@@ -7,7 +7,10 @@ like the app.
 
 Version 1.0.0 was submitted for certification on 2026-11-25, to a private audience first, and
 made public on 2026-11-27; 1.0.1, offered on every Windows 11, was submitted and reached the
-Store the same day, certified in under an hour. Every claim was checked
+Store the same day, certified in under an hour. 1.1.0 was submitted and published on
+2026-12-18, to everyone at once: the owner's call for that release, not the gradual rollout
+[RELEASE_WINDOWS](RELEASE_WINDOWS.md#rolling-out-and-stopping-a-release) describes, the update
+having been proved in Sandbox and the Store's audience still small. Every claim was checked
 against the [user guide](USER_GUIDE.md), the [README](../README.md) and the
 [privacy policy](PRIVACY.md) at 0.103.558. What follows is what the submissions hold, page by
 page, in the order Partner Center asks for it.
@@ -304,7 +307,10 @@ do not show it. Once public, it cannot go back to a private audience; 1.0.0 went
 One package per release, from `dist/msix/`, never the one a build higher beside it (the
 Sandbox's update test): `NoteOrganizer_1.0.0.0.msix` for 1.0.0, validated as version 1.0.0.0,
 x64, `Windows.Desktop` from 10.0.26100.0; `NoteOrganizer_1.0.1.0.msix` for 1.0.1, from
-10.0.22000.0, every Windows 11 ([which Windows](RELEASE_WINDOWS.md#which-windows)). Device
+10.0.22000.0, every Windows 11 ([which Windows](RELEASE_WINDOWS.md#which-windows));
+`NoteOrganizer_1.1.0.0.msix` for 1.1.0, the same, Partner Center removing 1.0.1's package from
+the submission as the higher one served the same customers. Uploading new screenshots drops
+their captions, which are typed in again from the table above. Device
 family: Windows 10/11 Desktop only, and "Let Microsoft decide whether to make this app
 available to any future device families" unticked: what was never tried is not declared.
 
