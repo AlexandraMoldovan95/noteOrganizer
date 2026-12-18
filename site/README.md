@@ -1,10 +1,17 @@
 # Note Organizer — the website
 
 A small website for Note Organizer, for Windows and for Android: a page that
-presents both apps, a page for the Android app, a web demo of each that anyone
-can try in a browser (computer or phone), short pages on how the apps are
-built and tested, and *My story* as a page of its own. It is a static
-site, ready for Netlify.
+presents both apps, a page for each app, a web demo of each that anyone can
+try in a browser (computer or phone), short pages on how the apps are built
+and tested, and *My story* as a page of its own. It is a static site, ready
+for Netlify.
+
+**A page for each app, then the project's pages** (the owner, 2026-12-18).
+*Windows* and *Android* are built alike: the opening, the demo and the store
+first, four pictures in the page's theme, what it does, what it is not, and
+where it stands. *My story*, *How it's built* and *How I test* are about the
+whole project, both apps, and say so: How I test names both test plans. On
+the overview the two apps' sections pair up, each with its demo and its page.
 
 **Short pages, the full documents on GitHub** (the owner's call,
 2026-11-28). *How it's built* and *How I test* are the site's own, in
@@ -51,8 +58,8 @@ The test suite does not run for a change that only touches `site/`.
 |---|---|
 | `public/` | **The finished site — this is what goes to Netlify.** Never edit it by hand: the build replaces it. Not in git: the build makes it again whenever it is needed. |
 | `src/` | The source: the overview page, the page template, the short pages (`pages/`, Markdown), the site's privacy notice, the styles, the desktop demo (`demo/`), the Android demo (`android-demo/`), the Netlify headers. |
-| `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README (its opening and "What it is not"), its screenshots and `src/pages/android.md`. |
-| `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; the project's page in the portfolio (`case_study_url`), which every footer links as Case study, written as the portfolio's other sites write theirs, the site's privacy notice on the first line after the licence; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview, the demo's staying the filled one; and the Android app's page on Google Play (`play_url`, since it went public on 2026-12-17), a button beside the Store's and on the Android page. |
+| `build.py` | Turns `src/` plus the two apps' repositories into `public/`. The Android page is made here, from the Android repository's README (its opening and "What it is not"), its screenshots and `src/pages/android.md`; the Windows page the same way, from `src/pages/windows.md` and four pictures in `docs/screenshots` (`WINDOWS_GALLERY`). |
+| `site.json` | The site's address; where the Android repository is (`android_repo`, beside this one by default); each repository's public address (`repo_url`, `android_repo_url`); and the portfolio's (`portfolio_url`), which every page's header links first in its bar, before the site's own pages, the bar beside the theme button, and first in the menu on a phone; the project's page in the portfolio (`case_study_url`), which every footer links as Case study, written as the portfolio's other sites write theirs, the site's privacy notice on the first line after the licence; and the desktop app's page in the Microsoft Store (`store_url`), a button beside the demo's at the top of the overview and of the Windows page, the demo's staying the filled one; and the Android app's page on Google Play (`play_url`, since it went public on 2026-12-17), a button beside the Store's and at the top of the Android page. |
 | `tools/check_demo.mjs` | Walks the built site in a real browser (Edge), both demos included, on a computer and on a phone, and photographs it. |
 | `tools/check_demo.py` | The walk's door: it starts `check_demo.mjs`, which will not start any other way, with the computer's turn, a memory ceiling and a time limit, and ends every Edge process with it. |
 | `tools/verify_share_codes.py` | Holds both demos' share codes to the app's own code, both ways. |
@@ -88,11 +95,12 @@ onto the drop zone at the bottom. The address stays the same.
 The build reads the repository it sits in (or the folder given with
 `--repo`) and only reads it: the documents, the screenshots, the
 icon, the test plan's case count, and a few values from the source code (the
-themes, the emoji, the version), read as text — none of the app's code runs.
+themes, the emoji, and the version, read only to be sure no page names it),
+read as text — none of the app's code runs.
 A few figures are read out of sentences, so those sentences keep their
 words: "About N checks" in `docs/AI_WORKFLOW.md`, the mutant count from
 `tools/mutants.json`, and from the Android repository its version in
-`app/build.gradle.kts` and, in its `qa/README.md`, "N tests across …
+`app/build.gradle.kts` (for the same check) and, in its `qa/README.md`, "N tests across …
 suites" and "N parts and about N checks".
 It builds in `public.building/` first and only swaps that into `public/`
 once every check has passed, so it stops, and leaves the old site alone, if
@@ -171,6 +179,17 @@ page's footer links it, and so does the demo's About; the browser walk
 checks both, and that the notice says those things. The site has no form
 either — feedback is a review in the stores — and `_headers` says so
 (`form-action 'none'`); the build refuses a page with a `<form>` in it.
+
+## No version numbers
+
+The site says the apps are published, never which version (the owner's
+rule, 2026-12-18): it is uploaded by hand, not at every release, so a
+number shown here would go stale. The demos' About pages say what they
+follow without one, and the build refuses a page or script that names
+either app's current version, read from `note_organizer.py` and the
+Android app's build file. The figures that grow, the test plan's cases and
+the mutants, are said rounded down ("over 1,000 test cases, most of them
+passed by me by hand"), so they stay true between uploads.
 
 ## When a repository becomes public
 

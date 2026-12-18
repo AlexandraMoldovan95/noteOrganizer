@@ -1936,7 +1936,7 @@
         el("p", { text: "Note Organizer is a desktop app for Windows 11, written in Python with Tkinter. A browser cannot run it, so this page is a re-creation of its interface in HTML and JavaScript, written to let you try the everyday parts without installing anything." }),
         el("p", { text: "Where the app has an exact rule, the demo follows it, taken from the app's own code: the eight themes and the arithmetic that picks readable letters on every colour, how a repeating note lands on the calendar, the order of each sort, the share-code format, and the fonts, sizes and indent the formatting bar offers." }),
         el("p", { text: "Only in the desktop app: attachments, templates, backups to another computer, statistics, finding duplicates, editing a single day of a repeating note, a list you arrange by hand, find-in-note, and a calculator." }),
-        el("p", null, "It mirrors version " + A.version + ". Everything you type is kept in this browser's storage, on this device, and nowhere else. ",
+        el("p", null, "It follows the app published in the Microsoft Store. Everything you type is kept in this browser's storage, on this device, and nowhere else. ",
           el("a", { href: "../index.html", text: "Back to the site" }), " · ",
           el("a", { href: "../how-its-built.html", text: "How the app is built" }), " · ",
           el("a", { href: "../site-privacy.html", text: "Privacy" })),

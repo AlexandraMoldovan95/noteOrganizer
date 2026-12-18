@@ -13,7 +13,7 @@
 (function () {
   "use strict";
 
-  var D = window.NO_DEMO, A = window.NO_APP, PHONE = window.NO_ANDROID || {};
+  var D = window.NO_DEMO, A = window.NO_APP;
   var screen = document.getElementById("screen");
   if (!D || !A) {
     screen.textContent = "The demo could not load its files.";
@@ -860,7 +860,7 @@
     about: function () {
       screen.appendChild(pageHead("About"));
       screen.appendChild(el("div", { class: "page-pad about" },
-        el("p", null, el("b", { text: "Note Organizer for Android" }), PHONE.version ? " · version " + PHONE.version : ""),
+        el("p", null, el("b", { text: "Note Organizer for Android" })),
         el("p", { text: "This page re-creates the app's screens in HTML and JavaScript. The real app is native " +
           "Android, written in Kotlin, and on Google Play. It has no account and no server of its " +
           "own, and makes no connection; the phone's own backup to a Google account copies its notes while " +
@@ -885,7 +885,7 @@
       row("\u{1F3A8}", "Appearance", A.themeLabels[S.theme] + (isDark() ? ", dark" : ", light"), "appearance"),
       row("\u{1F5D1}", "Trash", S.trash.length ? plural(S.trash.length, "note") + ", kept " + D.TRASH_DAYS + " days" : "Empty", "trash"),
       row("\u{1F4E5}", "Import a share code", "A note from the desktop demo, or from anyone", "import"),
-      row("ⓘ", "About", "A re-creation of the Android app" + (PHONE.version ? ", version " + PHONE.version : ""), "about")));
+      row("ⓘ", "About", "A re-creation of the Android app", "about")));
   }
 
   // ------------------------------------------------------------------

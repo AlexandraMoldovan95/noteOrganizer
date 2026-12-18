@@ -274,8 +274,8 @@ try {
     await viewport(w, h, mobile, scheme, "reduce");
     // The privacy notice among them, to be seen on a phone and in the dark
     // theme as well as read (2026-12-05).
-    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html",
-                     "site-privacy.html", "nowhere"]) {
+    for (const p of ["index.html", "windows.html", "android.html", "how-its-built.html", "my-story.html",
+                     "testing.html", "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       await noHorizontalScroll(`${p} ${tag}`);
       if (p === "index.html" || (mobile && p !== "nowhere")) await shot(`site-${p.replace(".html", "")}-${tag}`, true);
@@ -330,8 +330,8 @@ try {
   // 901: the narrowest bar that still holds every page (site.css, 900).
   for (const w of [1366, 1024, 901]) {
     await viewport(w, 900, false, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html",
-                     "site-privacy.html", "nowhere"]) {
+    for (const p of ["index.html", "windows.html", "android.html", "how-its-built.html", "my-story.html",
+                     "testing.html", "site-privacy.html", "nowhere"]) {
       await go("/" + p);
       const c = await js(corner);
       check(`${p} at ${w}px: Portfolio first in the bar, the bar beside the theme button, one row`,
@@ -375,7 +375,8 @@ try {
   })()`;
   for (const [w, h, mobile, label] of [[1366, 900, false, "desktop"], [390, 844, true, "phone"]]) {
     await viewport(w, h, mobile, "light", "reduce");
-    for (const p of ["index.html", "android.html", "how-its-built.html", "my-story.html", "testing.html"]) {
+    for (const p of ["index.html", "windows.html", "android.html", "how-its-built.html", "my-story.html",
+                     "testing.html"]) {
       await go("/" + p);
       const atTop = await js(toTop);
       check(`${p}, ${label}: Back to top waits hidden at the top, named and its arrow drawn`,
@@ -532,7 +533,7 @@ try {
     })()`;
   for (const scheme of ["dark", "light"]) {
     await viewport(1366, 900, false, scheme, "reduce");
-    for (const p of ["index.html", "android.html", "my-story.html"]) {
+    for (const p of ["index.html", "windows.html", "android.html", "my-story.html"]) {
       await go("/" + p);
       await js("document.documentElement.removeAttribute('data-theme')");
       const seen = await js(WRONG_THEME);
@@ -596,7 +597,7 @@ try {
         rows.length >= 3 && rows.every((r) => Math.abs(r.p - r.row) <= 2), JSON.stringify(rows));
   // (The themes section, words beside a picture, went with the shortening
   // of 2026-11-28; so did its check.)
-  for (const p of ["my-story.html", "how-its-built.html", "testing.html", "android.html"]) {
+  for (const p of ["my-story.html", "how-its-built.html", "testing.html", "windows.html", "android.html"]) {
     await go("/" + p);
     const narrow = await js(`(() => { const w = document.querySelector('.doc .wrap'); const cs = getComputedStyle(w);
         const full = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -1069,6 +1070,56 @@ try {
     const rows = []; tops.forEach((t) => { if (!rows.length || rows[rows.length - 1][0] !== t) rows.push([t, 0]); rows[rows.length - 1][1]++; });
     return rows.map((r) => r[1]); })()`);
   check("...four upright on one row", JSON.stringify(galleryRows) === "[4]", JSON.stringify(galleryRows));
+
+  // ---------------- A page for each app ----------------
+  // The owner, 2026-12-18: the Windows app has a page beside the Android
+  // one, built the same way, and on both the demo and the store come first,
+  // under the opening, not at the page's foot.
+  await go("/windows.html");
+  await shot("site-windows-desktop-light", true);
+  check("the Windows page shows four pictures, each in both themes, captioned and described",
+    await js("document.querySelectorAll('.desktop-gallery .phone-shot').length") === 4
+    && await js("[...document.querySelectorAll('.desktop-gallery .phone-shot')].every(f => f.querySelector('img.for-dark') && f.querySelector('img.for-light'))")
+    && await js("[...document.querySelectorAll('.desktop-gallery figcaption')].every(c => c.textContent.trim().length > 0)")
+    && await js("[...document.querySelectorAll('.desktop-gallery img')].every(i => i.alt.trim().length > 20)"));
+  const windowRows = await js(`(() => { const tops = [...document.querySelectorAll('.desktop-gallery .phone-shot')]
+      .map((f) => Math.round(f.getBoundingClientRect().top));
+    const rows = []; tops.forEach((t) => { if (!rows.length || rows[rows.length - 1][0] !== t) rows.push([t, 0]); rows[rows.length - 1][1]++; });
+    return rows.map((r) => r[1]); })()`);
+  check("...two to a row", JSON.stringify(windowRows) === "[2,2]", JSON.stringify(windowRows));
+  await click(".desktop-gallery a.zoom");
+  check("the Windows page's pictures open large too, in the page's theme",
+        await js("document.querySelector('dialog.lightbox').open && /-light\\.webp$/.test(document.querySelector('dialog.lightbox img').getAttribute('src'))"));
+  await js("document.querySelector('dialog.lightbox').close()");
+  for (const [p, demo, store] of [["windows.html", "demo/index.html", "apps.microsoft.com"],
+                                  ["android.html", "android-demo/index.html", "play.google.com"]]) {
+    await go("/" + p);
+    const first = await js(`(() => { const a = document.querySelectorAll('.doc .page-actions');
+        const g = document.querySelector('.doc .desktop-gallery, .doc .phone-gallery');
+        const h = document.querySelector('.doc h2');
+        if (a.length !== 1 || !g) return { actions: a.length, gallery: !!g };
+        const top = a[0].getBoundingClientRect().top;
+        return { actions: 1, aboveGallery: top < g.getBoundingClientRect().top,
+                 aboveHeadings: !h || top < h.getBoundingClientRect().top,
+                 links: [...a[0].querySelectorAll('a')].map((e) => e.getAttribute('href')) }; })()`);
+    check(`${p}: the demo and the store come first, under the opening, and only there`,
+          first.actions === 1 && first.aboveGallery && first.aboveHeadings
+          && first.links.some((l) => l.endsWith(demo)) && first.links.some((l) => l.includes(store)),
+          JSON.stringify(first));
+  }
+  await go("/index.html");
+  const appSections = await js(`["features", "android"].map((id) => {
+      const s = document.querySelector('section[aria-labelledby="' + id + '"]');
+      return s && [...s.querySelectorAll('.actions a')].map((a) => a.getAttribute('href')); })`);
+  check("the overview: each app's section offers its demo and its page",
+        JSON.stringify(appSections) === JSON.stringify([["demo/index.html", "windows.html"],
+                                                        ["android-demo/index.html", "android.html"]]),
+        JSON.stringify(appSections));
+  const navOrder = await js("[...document.querySelectorAll('.site-nav a:not(.portfolio-link)')].map((a) => a.textContent.trim())");
+  check("the bar names a page for each app, Windows before Android, then the project's pages",
+        JSON.stringify(navOrder) === JSON.stringify(["Overview", "My story", "Windows", "Android",
+                                                     "How it's built", "How I test"]),
+        JSON.stringify(navOrder));
 } catch (err) {
   problems.push("the walk stopped: " + err.message);
 } finally {

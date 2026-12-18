@@ -398,6 +398,11 @@ a.card .label::after { content: " \2192"; }
 @media (max-width: 760px) {
   .phones, .phone-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* The Windows page's pictures: a window is wide, so two to a row, framed as
+   the phone's are; one to a row on a phone. */
+.desktop-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 8px 0 24px; }
+.desktop-gallery .phone-shot .zoom { border-radius: 12px; }
+@media (max-width: 760px) { .desktop-gallery { grid-template-columns: minmax(0, 1fr); } }
 .actions.spaced { margin-top: 26px; }
 @media (max-width: 700px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 

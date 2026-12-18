@@ -37,9 +37,9 @@
     <div>
       <p class="eyebrow">Note Organizer · Windows 11 and Android · offline</p>
       <h1>Notes that stay on your own device</h1>
-      <p class="lede">A notes app for Windows 11 that works without the internet. A note can hold a
-        table or a checklist, come back every week, or wait for its day on the calendar. It is in
-        the Microsoft Store, and its Android version is on Google Play.</p>
+      <p class="lede">A notes app for Windows 11 and Android that works without the internet. A
+        note can hold a table or a checklist, come back every week, or wait for its day on the
+        calendar. It is in the Microsoft Store for Windows, and on Google Play for Android.</p>
       <p class="byline">I built it with Claude Code, an AI coding agent. The agent writes most of
         the code. I decide what the app does, set the rules the agent follows, and test every
         release myself before it goes out.</p>
@@ -78,8 +78,8 @@
       <li><b>2</b> <strong>The agent builds</strong> <span>It writes the code in a separate copy,
         by the rules I wrote down for it.</span></li>
       <li><b>3</b> <strong>It proves the fix</strong> <span>Each fix comes with a check. Then the
-        fix is removed on purpose, and the check has to fail. {{mutants_text}} of these mutation
-        tests are kept, to run again.</span></li>
+        fix is removed on purpose, and the check has to fail. The project keeps {{mutants_text}}
+        of these mutation tests, to run again.</span></li>
       <li><b>4</b> <strong>I test it myself</strong> <span>On the installed app, the way you
         would use it. Nothing goes out until I say yes.</span></li>
     </ol>
@@ -106,8 +106,8 @@
       <a class="card cat-work" href="testing.html">
         <div class="card-body">
           <h3>How I test</h3>
-          <p>How I choose what to test, and two bug reports written in full. My test plan holds
-            {{plan_summary}}.</p>
+          <p>How I choose what to test, and two bug reports written in full. My test plans hold
+            {{plan_cases}} for Windows and {{android_plan_count}} for Android.</p>
           <span class="label">The proof</span>
         </div>
       </a>
@@ -118,8 +118,9 @@
 <section aria-labelledby="features">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="features">What it does</h2>
-      <p>The basics of a notebook, and a few things more.</p>
+      <h2 id="features">On your Windows computer</h2>
+      <p>The basics of a notebook, and a few things more. The desktop app is in the Microsoft
+        Store, for every version of Windows 11.</p>
     </div>
     <div class="cards">
       <article class="card cat-general">
@@ -165,15 +166,19 @@
         </div>
       </article>
     </div>
+    <div class="actions spaced">
+      <a class="btn btn-primary" href="demo/index.html">Try the desktop demo</a>
+      <a class="btn" href="windows.html">About the Windows app</a>
+    </div>
   </div>
 </section>
 
 <section class="band" aria-labelledby="android">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="android">On your Android phone too</h2>
-      <p>The Android app keeps notes in the same format as the desktop one, so you can send a
-        note, or the whole notebook, from one to the other. It is on Google Play.</p>
+      <h2 id="android">On your Android phone</h2>
+      <p>The same notes, in the same format as the desktop app, so you can send a note, or the
+        whole notebook, from one to the other. The Android app is on Google Play.</p>
     </div>
     <!-- Each screen in the theme the page is in: Soft Lavender on a light
          page, Midnight Purple on a dark one. -->
