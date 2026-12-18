@@ -6488,6 +6488,106 @@
     "expect": "killed"
   },
   {
+    "id": "AF01",
+    "about": "a note's files drawn under its text, not between the format bar and the text",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "                                   before=self._body_frame)\n",
+               "replace": "                                   after=self._body_frame)\n"}],
+    "must_fail": ["a note's files sit under the format bar and above its text"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF02",
+    "about": "a file's ✕ back at its row's right end",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "            remove_btn.pack(side=\"left\", padx=(4, 0), pady=2)\n",
+               "replace": "            remove_btn.pack(side=\"right\", padx=(4, 0), pady=2)\n"}],
+    "must_fail": ["a file's ✕ is at its row's left and its name after a gap"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF03",
+    "about": "no gap between a file's ✕ and its name",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "            gap = self.px(12)\n",
+               "replace": "            gap = 0\n"}],
+    "must_fail": ["a file's ✕ is at its row's left and its name after a gap"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF04",
+    "about": "Tab reaches a file's name before the ✕ that reads first",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "            gap = self.px(12)\n",
+               "replace": "            remove_btn.lift()\n            gap = self.px(12)\n"}],
+    "must_fail": ["...and Tab reaches the ✕ and then its name"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF05",
+    "about": "the 📎 that attaches files left out of the format bar",
+    "edits": [{"file": "note_organizer.py",
+               "find": "        self._add_fmt_item(self.attach_btn, padx=(0, 2), ipady=2)\n",
+               "replace": ""}],
+    "must_fail": ["the format bar's 📎 attaches files"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF06",
+    "about": "a note with no files still draws the files' strip over its text",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "        if not files:\n            self.attach_strip.pack_forget()\n",
+               "replace": "        if False:\n            self.attach_strip.pack_forget()\n"}],
+    "must_fail": ["a note with no files shows no files' strip"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF07",
+    "about": "every file shown above the text, however many, with no Show all",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "enumerate(files if all_shown else files[:self.ATTACH_SHOWN])",
+               "replace": "enumerate(files)"}],
+    "must_fail": ["five files show the first three and \"Show all\""],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF08",
+    "about": "a file just attached past the first three stays hidden",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "            self._attach_all_shown = self.current_attachments\n",
+               "replace": "            pass\n"}],
+    "must_fail": ["the same note opened again shows three"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF09",
+    "about": "Show all, once pressed, holds for every note opened after",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "        all_shown = self._attach_all_shown is files\n",
+               "replace": "        all_shown = self._attach_all_shown is not None\n"}],
+    "must_fail": ["the same note opened again shows three"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "AF10",
+    "about": "Show all's words in a colour of no theme",
+    "edits": [{"file": "noteorganizer/ui/attachments.py",
+               "find": "                bg=self.colors[\"bg\"], fg=self.colors[\"accent_text\"],\n",
+               "replace": "                bg=self.colors[\"bg\"], fg=\"#7a7a7a\",\n"}],
+    "must_fail": ["...and after a theme switch the files and \"Show fewer\" wear the new theme"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
     "id": "NA01",
     "about": "a backup whose notebook is not a list goes on to the main thread",
     "edits": [{"file": "note_organizer.py",
@@ -8360,8 +8460,13 @@
     "edits": [
       {
         "file": "noteorganizer/ui/attachments.py",
-        "find": "            remove_btn.pack(side=\"right\", padx=4, pady=2)\n",
-        "replace": "            name_lbl.pack(side=\"left\", fill=\"x\", expand=True, padx=7, pady=3)\n            remove_btn.pack(side=\"right\", padx=4, pady=2)\n"
+        "find": "            remove_btn.pack(side=\"left\", padx=(4, 0), pady=2)\n",
+        "replace": ""
+      },
+      {
+        "file": "noteorganizer/ui/attachments.py",
+        "find": "            name_lbl.pack(side=\"left\", fill=\"x\", expand=True, padx=(gap, 7), pady=3)\n",
+        "replace": "            name_lbl.pack(side=\"left\", fill=\"x\", expand=True, padx=(gap, 7), pady=3)\n            remove_btn.pack(side=\"left\", padx=(4, 0), pady=2)\n"
       }
     ],
     "must_fail": [

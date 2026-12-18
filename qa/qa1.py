@@ -11765,7 +11765,7 @@ for _pl_w, _pl_map in app.themed_widgets:
         _pl_txt = str(_pl_w.cget('text'))
     except Exception:
         continue
-    if _pl_txt in ('💾 Save', '🗑 Delete', '+ New Note', '+ Add file', '🗑 Trash',
+    if _pl_txt in ('💾 Save', '🗑 Delete', '+ New Note', '🗑 Trash',
                    '🗂 Category ▾'):
         _pl_reg[_pl_txt] = (_pl_map.get('bg'), _pl_map.get('fg'))
 # The selection bar's Trash, like the editor's Delete, moves notes to the
@@ -11776,7 +11776,6 @@ check(f'palette: the filled buttons built once name their words for the theme '
       _pl_reg == {'💾 Save': ('success', 'on_success'),
                   '🗑 Delete': ('sidebar', 'danger_text'),
                   '+ New Note': ('accent', 'on_accent'),
-                  '+ Add file': ('accent', 'on_accent'),
                   '🗑 Trash': ('card', 'danger_text'),
                   '🗂 Category ▾': ('card', 'text')})
 

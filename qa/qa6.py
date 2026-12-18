@@ -5438,6 +5438,104 @@ app.refresh_note_list()
 app.notebook.select(app.TAB_NOTES)
 app.open_note_in_tab(app.notes[0])
 _kv_settle(10)
+# The files sit between the format bar and the text, the bar's 📎 attaches
+# them, each file's ✕ is at its row's left with a gap before the name, and
+# past three a "Show all" keeps the text in sight (the owner's design, 18
+# December 2026): under the comments, the files were a long scroll away.
+def _aa_rows():
+    return app.attachments_frame.winfo_children()
+
+
+def _aa_more():
+    more = getattr(app, '_attach_more_btn', None)
+    return str(more.cget('text')) if more is not None and more.winfo_exists() else None
+
+
+_aa_kept = list(app.current_attachments)
+_aa_strip = app.attach_strip
+_aa_at = (app._fmt_bar.winfo_rooty() + app._fmt_bar.winfo_height(),
+          _aa_strip.winfo_rooty(), _aa_strip.winfo_rooty() + _aa_strip.winfo_height(),
+          app._body_frame.winfo_rooty())
+check(f'a note\'s files sit under the format bar and above its text (bar bottom, '
+      f'files top, files bottom, text top: {_aa_at})',
+      _aa_strip.winfo_ismapped() and _aa_at[0] <= _aa_at[1] and _aa_at[2] <= _aa_at[3])
+_aa_top = (_aa_rows()[0].winfo_children()[0] if _aa_rows()
+           and _aa_rows()[0].winfo_children() else None)
+_aa_x = next((w for w in (_aa_top.winfo_children() if _aa_top else ())
+              if isinstance(w, tk.Button)), None)
+_aa_name = next((w for w in (_aa_top.winfo_children() if _aa_top else ())
+                 if isinstance(w, tk.Label)), None)
+_aa_gap = (_aa_name.winfo_rootx() - _aa_x.winfo_rootx() - _aa_x.winfo_width()
+           if _aa_x is not None and _aa_name is not None else None)
+check(f'a file\'s ✕ is at its row\'s left and its name after a gap (✕ from the '
+      f'row\'s edge, gap: {_aa_x.winfo_rootx() - _aa_top.winfo_rootx() if _aa_x else None}, '
+      f'{_aa_gap} px)',
+      _aa_gap is not None and _aa_x.winfo_rootx() - _aa_top.winfo_rootx() <= app.px(8)
+      and _aa_gap >= app.px(10))
+check('...and Tab reaches the ✕ and then its name, in the order they read',
+      _aa_x is not None and _aa_name is not None
+      and str(app.tk.call('tk_focusNext', str(_aa_x))) == str(_aa_name))
+_aa_clip = os.path.join(tempfile.gettempdir(), 'qa6_clip.txt')
+with open(_aa_clip, 'w') as f:
+    f.write('clip')
+fd.askopenfilenames = lambda **k: (_aa_clip,)
+_aa_in_bar = any(w is app.attach_btn for w, *_ in app._fmt_bar_items)
+app.attach_btn.invoke()
+_kv_settle(4)
+app._cancel_pending_autosave()
+check(f'the format bar\'s 📎 attaches files ({len(app.current_attachments)} files, '
+      f'in the bar: {_aa_in_bar})',
+      _aa_in_bar and len(app.current_attachments) == len(_aa_kept) + 1
+      and app.current_attachments[-1].get('filename') == 'qa6_clip.txt')
+app.current_attachments = []
+app.refresh_attachments_list()
+_kv_settle(4)
+_aa_rise = app._body_frame.winfo_rooty() - app._fmt_bar.winfo_rooty() - app._fmt_bar.winfo_height()
+check(f'a note with no files shows no files\' strip: the text comes right under the '
+      f'format bar ({_aa_rise} px between)',
+      not _aa_strip.winfo_ismapped() and 0 <= _aa_rise <= app.px(16))
+app.current_attachments = [{'filename': f'file{n}.txt',
+                            'stored_as': f'2026121800000000000{n}_file{n}.txt'}
+                           for n in range(5)]
+app.refresh_attachments_list()
+_kv_settle(4)
+_aa_few = (len(_aa_rows()), _aa_more())
+app._attach_more_btn.invoke() if getattr(app, '_attach_more_btn', None) else None
+_kv_settle(4)
+_aa_all = (len(_aa_rows()), _aa_more())
+check(f'five files show the first three and "Show all", which shows all five '
+      f'({_aa_few}, then {_aa_all})',
+      _aa_few == (3, 'Show all 5 files ▾') and _aa_all == (5, 'Show fewer ▴'))
+_aa_theme = app.theme_name
+app.set_theme('light' if _aa_theme in NO.DARK_THEMES else 'dark')
+_kv_settle(4)
+_aa_more_btn = getattr(app, '_attach_more_btn', None)
+_aa_paint = ((str(_aa_more_btn.cget('fg')).lower(), str(_aa_more_btn.cget('bg')).lower())
+             if _aa_more_btn is not None else None)
+_aa_row_bg = str(_aa_rows()[0].cget('bg')).lower() if _aa_rows() else None
+check(f'...and after a theme switch the files and "Show fewer" wear the new theme '
+      f'({_aa_paint}, row {_aa_row_bg})',
+      _aa_paint == (app.colors['accent_text'].lower(), app.colors['bg'].lower())
+      and _aa_row_bg == app.colors['card'].lower())
+app.set_theme(_aa_theme)
+_kv_settle(4)
+# A note opened again gets a list of its own (load_note), and starts at three.
+app.current_attachments = list(app.current_attachments)
+app.refresh_attachments_list()
+_kv_settle(4)
+_aa_again = (len(_aa_rows()), _aa_more())
+app.add_attachment()
+_kv_settle(4)
+app._cancel_pending_autosave()
+_aa_added = [str(w.cget('text')) for r in _aa_rows() for p in r.winfo_children()
+             for w in p.winfo_children() if isinstance(w, tk.Label)]
+check(f'the same note opened again shows three, and a file just attached is shown '
+      f'past them ({_aa_again}, then {len(_aa_added)} shown, last {_aa_added[-1:]})',
+      _aa_again == (3, 'Show all 5 files ▾') and len(_aa_added) == 6
+      and 'qa6_clip' in (_aa_added[-1] if _aa_added else ''))
+app.current_attachments = list(_aa_kept)
+app.refresh_attachments_list()
+_kv_settle(6)
 _kb_where = {'the notes page': _kb_unreachable(app)}
 # An attachment opens from the keyboard as a click opens it: its name was a
 # label bound to the mouse alone, and only the remove ✕ beside it was a Tab

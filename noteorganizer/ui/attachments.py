@@ -1,5 +1,5 @@
 """Files attached to a note, and previewing them: adding and removing, the
-list under the editor, and the in-app preview -- animated GIFs among them,
+list above the note's text, and the in-app preview -- animated GIFs among them,
 which is why Pillow is the app's one runtime dependency. Grouped by the call
 graph (67% of these methods' calls are to each other; ARCHITECTURE).
 
@@ -153,6 +153,9 @@ class AttachmentsMixin:
                     empty.append(shown)
             except OSError:
                 pass
+        # A file just attached is shown, past "Show all" too.
+        if added_any and len(self.current_attachments) > self.ATTACH_SHOWN:
+            self._attach_all_shown = self.current_attachments
         self.refresh_attachments_list()
         if added_any:
             self._schedule_autosave()
@@ -660,20 +663,30 @@ class AttachmentsMixin:
         except (AttributeError, OSError):
             self.show_info("Can't open automatically", f"File is located at:\n{path}")
 
+    # How many files show above the text before "Show all": a note may hold
+    # MAX_ATTACHMENTS, and the text must stay in sight under them.
+    ATTACH_SHOWN = 3
+
     def refresh_attachments_list(self):
         # Plain colours, not track_theme(): rebuilt at every note switch, it
         # takes the theme fresh (ARCHITECTURE, the two theming patterns).
-        for widget in self.attachments_frame.winfo_children():
-            widget.destroy()
+        for frame in (self.attachments_frame, self._attach_more_row):
+            for widget in frame.winfo_children():
+                widget.destroy()
+        self._attach_more_btn = None
 
-        if not self.current_attachments:
-            empty_lbl = tk.Label(self.attachments_frame, text="No files attached.",
-                                  font=("Segoe UI", 8), anchor="w",
-                                  bg=self.colors["bg"], fg=self.colors["subtext"])
-            empty_lbl.pack(fill="x")
+        files = self.current_attachments
+        # No files, no strip: the format bar's 📎 is the way in, and a line
+        # saying so would only push the text down.
+        if not files:
+            self.attach_strip.pack_forget()
             return
+        if not self.attach_strip.winfo_manager():
+            self.attach_strip.pack(fill="x", padx=30, pady=(0, 6),
+                                   before=self._body_frame)
+        all_shown = self._attach_all_shown is files
 
-        for i, att in enumerate(self.current_attachments):
+        for i, att in enumerate(files if all_shown else files[:self.ATTACH_SHOWN]):
             # .get, not [ ]: this runs mid load_note, where a KeyError left the
             # previous note's checklist to be saved onto this one. Name, icon
             # and hint from the file that opens, not a backup's label.
@@ -687,6 +700,16 @@ class AttachmentsMixin:
 
             top_row = tk.Frame(row, bg=self.colors["card"])
             top_row.pack(fill="x")
+
+            # The ✕ at the row's left, a gap before the name so the two are not
+            # read as one. Made first, so Tab reaches it first, as it reads;
+            # packed first, so a long name cannot squeeze it out of the row.
+            remove_btn = tk.Button(
+                top_row, text="✕", command=lambda idx=i: self.remove_attachment(idx),
+                relief="flat", font=("Segoe UI", 8), cursor="hand2", width=2,
+                bg=self.colors["danger"], fg=self._on_fill("danger")
+            )
+            remove_btn.pack(side="left", padx=(4, 0), pady=2)
 
             name_lbl = tk.Label(top_row, font=("Segoe UI", 9),
                                  anchor="w", cursor="hand2",
@@ -703,20 +726,38 @@ class AttachmentsMixin:
                        self._measuring_font(("Segoe UI", 9)))
             name_lbl.bind("<Button-1>", lambda e, idx=i: self.open_attachment(idx))
             self._pressable(name_lbl, lambda idx=i: self.open_attachment(idx))
-
-            remove_btn = tk.Button(
-                top_row, text="✕", command=lambda idx=i: self.remove_attachment(idx),
-                relief="flat", font=("Segoe UI", 8), cursor="hand2", width=2,
-                bg=self.colors["danger"], fg=self._on_fill("danger")
-            )
-            remove_btn.pack(side="right", padx=4, pady=2)
-            # Packed after the ✕, so a long name cannot squeeze it out of the
-            # row; made before it, so Tab still reaches the name first.
-            name_lbl.pack(side="left", fill="x", expand=True, padx=7, pady=3)
+            gap = self.px(12)
+            name_lbl.pack(side="left", fill="x", expand=True, padx=(gap, 7), pady=3)
 
             if not can_preview_inline:
                 # Said generically: which program opens it varies by computer.
+                # Under the name, past its icon, as it was beside a ✕ on the right.
                 hint_lbl = tk.Label(row, text="Opens in your default app for this file type",
                                     font=("Segoe UI", 7), anchor="w",
                                     bg=self.colors["card"], fg=self.colors["subtext"])
-                hint_lbl.pack(fill="x", padx=(28, 8), pady=(0, 4))
+                hint_lbl.pack(fill="x", pady=(0, 4), padx=(
+                    4 + remove_btn.winfo_reqwidth() + gap + 21, 8))
+
+        if len(files) > self.ATTACH_SHOWN:
+            more = tk.Button(
+                self._attach_more_row,
+                text=("Show fewer ▴" if all_shown
+                      else f"Show all {len(files):,} files ▾"),
+                relief="flat", cursor="hand2", font=("Segoe UI", 8, "bold"),
+                bg=self.colors["bg"], fg=self.colors["accent_text"],
+                activebackground=self.colors["sidebar"],
+                activeforeground=self.colors["accent_text"],
+                command=self._attach_toggle_all)
+            more.pack(anchor="w", pady=(2, 0))
+            self._attach_more_btn = more
+
+    def _attach_toggle_all(self):
+        """Every file, or the first few again; the keyboard stays on the
+        button, which is made anew."""
+        had_focus = self._attach_more_btn is not None and \
+            self.focus_get() is self._attach_more_btn
+        self._attach_all_shown = (None if self._attach_all_shown is self.current_attachments
+                                  else self.current_attachments)
+        self.refresh_attachments_list()
+        if had_focus and self._attach_more_btn is not None:
+            self._attach_more_btn.focus_set()

@@ -1896,6 +1896,8 @@ if os.name == "nt":
     os.makedirs(_paths.ATTACHMENTS_DIR, exist_ok=True)
     _m_editor = _types_m.SimpleNamespace(
         current_attachments=[], selected_note_id=None,
+        # What add_attachment reads to show a file just attached past the few.
+        ATTACH_SHOWN=NO.NoteOrganizer.ATTACH_SHOWN, _attach_all_shown=None,
         show_warning=lambda *a, **k: None, show_error=lambda *a, **k: None,
         ask_yes_no=lambda *a, **k: True, refresh_attachments_list=lambda: None,
         _schedule_autosave=lambda: None, _while_native=lambda show: show())
