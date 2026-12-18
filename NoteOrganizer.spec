@@ -121,6 +121,28 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+
+
+# Tcl's time zones and the translations Tcl and Tk carry: 754 of the
+# build's 975 files, each unpacked by Windows and scanned by Defender at
+# every install and update from the Store. The app never asks Tcl for a
+# date (its dates are Python's) and speaks English only; Tk's start loads
+# its translations from a folder that may be empty, and Tcl reads the time
+# zones only for its clock command, which nothing here calls. The build
+# stops when none is found, so a PyInstaller that lays Tcl out elsewhere
+# cannot bring them back unnoticed.
+UNUSED_TCL = ('_tcl_data/tzdata/', '_tcl_data/msgs/', '_tk_data/msgs/')
+
+
+def _leave_out_unused_tcl(datas):
+    kept = [d for d in datas if not d[0].replace(os.sep, '/').startswith(UNUSED_TCL)]
+    if len(kept) == len(datas):
+        raise SystemExit("NoteOrganizer.spec found none of %s to leave out: PyInstaller lays "
+                         "Tcl out elsewhere now; update UNUSED_TCL." % ", ".join(UNUSED_TCL))
+    return kept
+
+
+a.datas = _leave_out_unused_tcl(a.datas)
 pyz = PYZ(a.pure)
 
 exe = EXE(

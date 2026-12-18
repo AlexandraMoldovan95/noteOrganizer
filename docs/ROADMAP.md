@@ -37,16 +37,6 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
     and so is Google Play's (2026-12-17, the Android app public there: `play_url`, a button
     beside the Store's and on the Android page).
 
-- **For 1.0.2: a smaller package, for a quicker install** (the owner's call, 2026-11-25; meant
-  for 1.0.1, which became the Store's offer on every Windows 11 alone).
-  Installing 1.0.0 from the Store, the owner saw its download and its "Installing" step take a
-  while. Of the build's 975 files, 609 are Tcl's time zones (`_tcl_data/tzdata`) and 145 the
-  translations Tcl and Tk carry (`msgs`); Windows unpacks every file and Defender scans each one,
-  and in Windows Sandbox the install alone took about 16 seconds. The app's dates are Python's,
-  not Tcl's, so those could stay out of the build, leaving about 220 files. Measured before and
-  after (files, size, the install in Sandbox), with the whole suite and the Sandbox proofs run
-  on the smaller build: a file left out that the app does need fails only where it is used.
-
 - **For 1.0.2: a welcome note without red underlines** (the owner's call, 2026-11-25). The
   welcome note, the first thing a new person sees, is written in British English ("Organise",
   "colour"), and spelling checked with Windows' own dictionaries
@@ -269,6 +259,26 @@ Three more features were tried and deliberately taken out again — the decision
 Work that reached `main`, kept here as a decision record — the questions each piece settled, so
 they aren't reopened from scratch. The feature-by-feature detail lives in
 [CHANGELOG.md](../CHANGELOG.md).
+
+### A smaller package (2026-12-18)
+
+The owner's call (2026-11-25), after installing 1.0.0 from the Store and watching its download
+and "Installing" step take a while. Of the build's 975 files, 609 were Tcl's time zones
+(`_tcl_data/tzdata`) and 145 the translations Tcl and Tk carry (`msgs`), and Windows unpacks
+every file and Defender scans each one. The app never asks Tcl for a date (its dates are
+Python's) and speaks English only, so `NoteOrganizer.spec` leaves the three folders out, and
+the build stops when it finds none of them, so a PyInstaller that lays Tcl out elsewhere cannot
+bring them back unnoticed (`tools/check_shipped.py` holds the spec to it). Tcl's encodings stay:
+which one Tcl reads follows the computer's language.
+
+Measured on the same code, once each, with the Sandbox proof's install timed: 975 files and
+38.0 MB became 221 and 36.7 MB; the Store package went from 20.80 to 20.25 MB; in Windows
+Sandbox the install went from 2.6 to 1.6 seconds, the update from 1.0 to 0.8 and the reinstall
+from 2.1 to 1.1. A Sandbox install of 1.0.1 on 2026-11-27 had taken about 4 seconds; the
+"about 16" written here before was not found again. On a computer whose Defender scans in full
+the difference should be larger, but it was not measured there. The smaller build started in
+all eight themes in the Sandbox's look proof, its notes kept through update, uninstall and
+reinstall.
 
 ### Spelling (2026-10-14)
 

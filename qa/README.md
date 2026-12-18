@@ -41,7 +41,7 @@ says how to move an action to a newer release.
 | Stories | Three scripts that press the buttons a person presses, restart the app and photograph it | On demand: by hand, or from the Actions tab | A screen that changed shape; a route nobody asked a check about |
 | Mutants | `tools/mutate.py` and its catalogue: the ones worth re-running, and 2 that test the runner | On demand, the same way. Most mutants were one-off runs while a fix was made, named in its commit | A check that stays green with its fix taken away |
 | Coverage | `tools/run_coverage.py` | Every pull request, with a floor of 80% | Code no test reaches |
-| The test plan | `NoteOrganizer_TestPlan.xlsx`, 1,004 cases on 18 December 2026 ([an excerpt](../docs/TEST_PLAN_EXCERPT.md)) | By a person, on the built `.exe` | What needs a person: how a screen reads, the built `.exe`, real hardware — each row says whether a script already walks it |
+| The test plan | `NoteOrganizer_TestPlan.xlsx`, 1,006 cases on 18 December 2026 ([an excerpt](../docs/TEST_PLAN_EXCERPT.md)) | By a person, on the built `.exe` | What needs a person: how a screen reads, the built `.exe`, real hardware — each row says whether a script already walks it |
 
 A fix lands with a check that fails when the fix is taken away, and a
 flaky check is treated as a bug in the check, never re-run until green
@@ -1100,6 +1100,16 @@ A new surface joins this list the moment it ships.
   using the PC during the run. Its "Up on the first card stays put" is
   an ABSENCE, so it records the handler's decision instead of polling —
   a poll there answers yes before a wrong move could land.
+- **A recorded focus check starts with nothing pending.** A part of the
+  window put away while it holds the keyboard hands it on once Tk says
+  the part was unmapped (`_part_put_away`), and under CI's X server that
+  word can arrive seconds late. qa6 left Duplicates with the keyboard on
+  one of its boxes, opened the template editor, and the late hand-on
+  landed inside the next press's record: its last focus_set was a Settings
+  entry, not the box the press drew (PR #358, 2026-12-18; passing on every
+  run before it). Before a section change that a recorded focus check
+  follows, put the keyboard where a person's would be, on the entry
+  chosen, so nothing is put away holding it.
 - **Focus is asynchronous both ways** — granting AND clearing. A check
   about where the app put the focus polls for the promised holder
   (qa1's `focus_settles_on`, the assert-only twin of `take_focus` —

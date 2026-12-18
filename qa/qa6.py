@@ -5366,6 +5366,10 @@ try:
         _kv_settle(2)
     check(f'a left click is counted as a click ({_kr_was} -> {app._pointer_presses})',
           _kr_heading is not None and app._pointer_presses == _kr_was + 1)
+    # The keyboard leaves Recently deleted by the Duplicates entry, as at the
+    # Templates one below. Duplicates entered again is rebuilt and packed at
+    # once, and hide_settings_page moves the keyboard itself: not the same.
+    _take_focus(app._settings_nav_buttons['duplicates'])
     app.toggle_settings_panel('duplicates')
     _kv_settle(20)
     _kr_list = app._active_panel_canvas
@@ -5384,6 +5388,10 @@ try:
           f'first copy it drew, in sight ({_kr_new}, asked {_kr_did[-1:]})',
           _kr_new is not None and _kr_did[-1:] == [_kr_new]
           and _kv_in_view(_kr_new, _kr_list))
+    # The keyboard leaves Duplicates by its Templates entry first, as a
+    # person's does. Put away holding it, the section hands it on when Tk's
+    # word arrives, and under CI's X server that word came in the next press.
+    _take_focus(app._settings_nav_buttons['templates'])
     app.toggle_settings_panel('templates')
     _kv_settle(20)
     app._edit_template(app.templates[0], redraw=lambda: None)

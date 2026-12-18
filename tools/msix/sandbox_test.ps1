@@ -109,7 +109,10 @@ function RunApp($label) {
 }
 
 function Install($v) {
-    try { Add-AppxPackage -Path "C:\work\NoteOrganizer_$v.msix" -ErrorAction Stop; Log "installed $v" }
+    # Timed, so a package's install and update can be compared across builds:
+    # Windows unpacks every file and Defender scans each one.
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    try { Add-AppxPackage -Path "C:\work\NoteOrganizer_$v.msix" -ErrorAction Stop; Log ("installed $v in {0:N1} s" -f $clock.Elapsed.TotalSeconds) }
     catch { Log "INSTALL FAILED $v : $($_.Exception.Message)"; return }
     # The licenses About opens, where the app looks for them (sys._MEIPASS).
     $pkg = Get-AppxPackage -Name $identity.Name
