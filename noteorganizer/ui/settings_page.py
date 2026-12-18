@@ -3693,7 +3693,8 @@ class SettingsPageMixin:
             row = self._card_row(
                 card, "Spelling",
                 "Underlines misspelled words in red in your notes and their "
-                "comments; right-click one for suggestions. Text in a language "
+                "comments; right-click one for suggestions, or to turn spelling "
+                "off for just that note. Text in a language "
                 "Windows has no dictionary for is left alone. " + checking +
                 " To check another language too, add it in the Windows "
                 "language settings.")

@@ -74,6 +74,24 @@ check("...and stops at its limit",
       len(spelling.normalize_ignored([f"w{i}" for i in range(spelling.IGNORE_LIMIT + 50)]))
       == spelling.IGNORE_LIMIT)
 
+# --- the notes whose spelling was turned off, by identity ----------------
+check("the notes with spelling off keep each identity once, trimmed, text only",
+      spelling.normalize_off_notes([" a ", "b", "a", 7, None, "", "c"]) == ["b", "a", "c"])
+check("...and are none for anything that is not a list",
+      spelling.normalize_off_notes({"a": 1}) == [] and spelling.normalize_off_notes(None) == [])
+_off_many = [f"n{i}" for i in range(spelling.OFF_NOTES_LIMIT + 50)]
+_off_kept = spelling.normalize_off_notes(_off_many)
+check("...and past their limit the oldest go, so the newest choice is always kept",
+      len(_off_kept) == spelling.OFF_NOTES_LIMIT and _off_kept[-1] == _off_many[-1]
+      and _off_kept[0] == _off_many[50])
+check("turning a note off puts it last; turning it back on takes it out",
+      spelling.off_notes_with(["a", "b"], "a", True) == ["b", "a"]
+      and spelling.off_notes_with(["a", "b"], "a", False) == ["b"]
+      and spelling.off_notes_with([], "x", True) == ["x"])
+check("...and a full list still takes the newest, its oldest let go",
+      spelling.off_notes_with(_off_kept, "new", True)[-1] == "new"
+      and len(spelling.off_notes_with(_off_kept, "new", True)) == spelling.OFF_NOTES_LIMIT)
+
 # --- several languages ----------------------------------------------------
 check("a range is wrong only if every dictionary calls it wrong",
       spelling.line_errors([[(0, 5), (10, 3)], [(10, 3), (20, 4)]]) == [(10, 3)])

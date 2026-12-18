@@ -12309,6 +12309,108 @@
     "expect": "killed"
   },
   {
+    "id": "SP31",
+    "about": "a note whose spelling was turned off is underlined still",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "        if not self._spell_on_here():\n            widget.tag_remove(self.SPELL_TAG, \"1.0\", \"end\")\n",
+               "replace": "        if not self._spell_on():\n            widget.tag_remove(self.SPELL_TAG, \"1.0\", \"end\")\n"}],
+    "must_fail": ["Turn off spelling for this note takes every line from the note and its comments"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP32",
+    "about": "an underlined word's menu has no Turn off spelling for all notes",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "        add(label=\"Turn off spelling for all notes\", command=self._spell_all_off)\n",
+               "replace": ""}],
+    "must_fail": ["right-clicking an underlined word puts its suggestions, Ignore, Add to Windows dictionary and the two Turn off spelling first",
+                  "Turn off spelling for all notes is Settings' switch"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP33",
+    "about": "one note's spelling turned off turns it off in every note",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "        return not uid or uid not in self._spell_off_notes()\n",
+               "replace": "        return not self._spell_off_notes()\n"}],
+    "must_fail": ["in that note only: another is still underlined"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP34",
+    "about": "a note whose spelling was turned off has no way back in its menu",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "        if self._spell_on() and not self._spell_on_here():\n",
+               "replace": "        if False:\n"}],
+    "must_fail": ["a right-click anywhere in that note, its comments too, offers Turn on spelling for this note"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP35",
+    "about": "the banner's Undo after Turn off spelling for this note does nothing",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "                             action=lambda: self._spell_note_off(uid, False))\n",
+               "replace": "                             action=lambda: None)\n"}],
+    "must_fail": ["the banner's Undo turns it back on"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP36",
+    "about": "spelling turned off from the menu leaves Settings' dropdown reading On",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "        # Turned from the right-click menu too: Settings' dropdown follows.\n        if getattr(self, \"spelling_var\", None) is not None:\n            self.spelling_var.set(\"On\" if on else \"Off\")\n",
+               "replace": "        # Turned from the right-click menu too: Settings' dropdown follows.\n"}],
+    "must_fail": ["Turn off spelling for all notes is Settings' switch"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP37",
+    "about": "a new note's spelling turned off before its first save is kept under an identity the save does not give it",
+    "edits": [{"file": "noteorganizer/ui/spelling.py",
+               "find": "            uid = self._arrived_uid = new_note_uid()\n",
+               "replace": "            uid = new_note_uid()\n"}],
+    "must_fail": ["on a new note not yet saved too: its saved note wears the identity kept"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP38",
+    "about": "a duplicate of a note with spelling off is underlined",
+    "edits": [{"file": "note_organizer.py",
+               "find": "        self._spell_copy_choice(note.get(\"uid\"), clone.get(\"uid\"))\n",
+               "replace": ""}],
+    "must_fail": ["a duplicate of a note with spelling off has it off too"],
+    "suites": ["qa6"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP39",
+    "about": "the notes with spelling off grow without end",
+    "edits": [{"file": "noteorganizer/core/spelling.py",
+               "find": "    return out[:OFF_NOTES_LIMIT][::-1]\n",
+               "replace": "    return out[::-1]\n"}],
+    "must_fail": ["past their limit the oldest go, so the newest choice is always kept"],
+    "suites": ["test_spelling"],
+    "expect": "killed"
+  },
+  {
+    "id": "SP40",
+    "about": "a note turned off goes first, and a full list lets it go at once",
+    "edits": [{"file": "noteorganizer/core/spelling.py",
+               "find": "    return normalize_off_notes(kept + [uid] if off else kept)\n",
+               "replace": "    return normalize_off_notes([uid] + kept if off else kept)\n"}],
+    "must_fail": ["turning a note off puts it last; turning it back on takes it out",
+                  "a full list still takes the newest, its oldest let go"],
+    "suites": ["test_spelling"],
+    "expect": "killed"
+  },
+  {
     "id": "DR91",
     "about": "a note read keeps a turned-off series' own-text days only in its rescue copy, as the phone wrote it",
     "edits": [

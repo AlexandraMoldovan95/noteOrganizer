@@ -525,6 +525,11 @@ it for:
 | a suggestion | puts that word in its place, keeping its bold, colour and size; Ctrl+Z takes it back |
 | **Ignore "word"** | stops underlining that word in Note Organizer, on this computer |
 | **Add to Windows dictionary** | adds it to Windows' own dictionary, so other programs that use Windows' spell checker stop underlining it too |
+| **Turn off spelling for this note** | stops underlining anything in that note and its comments, on this computer; a copy made with Duplicate keeps it off too |
+| **Turn off spelling for all notes** | the same as choosing **Off** in Settings → Appearance → Spelling |
+
+Both say so on a banner with **Undo**. To turn one note's spelling back on later, right-click
+anywhere in it and choose **Turn on spelling for this note**.
 
 Nothing is ever corrected for you; a word changes only when you pick a suggestion.
 
@@ -1294,8 +1299,8 @@ Note Organizer.
 #### Spelling
 
 **On** underlines misspelled words in your notes; **Off** stops it at once. The row says which
-languages Windows is checking. How it works, and how it stays quiet in other languages:
-[Spelling](#spelling).
+languages Windows is checking. To stop it in one note only, right-click an underlined word in
+that note. How it works, and how it stays quiet in other languages: [Spelling](#spelling).
 
 ### About
 

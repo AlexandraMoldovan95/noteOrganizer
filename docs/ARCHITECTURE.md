@@ -971,9 +971,17 @@ for real, in a process of its own that opens no window, and asks Windows what it
 ### Spelling: Windows' own dictionaries, built to stay quiet
 
 Misspelled words in a note and its comments are underlined in red. Right-click one for
-suggestions, Ignore, or Add to Windows dictionary. Nothing is corrected unless the person picks
-it. The last entry names Windows because that is where the word goes: Ignore is kept by this app
-alone, while an added word stops being underlined in every program that asks Windows' checker.
+suggestions, Ignore, Add to Windows dictionary, or Turn off spelling for this note or for all
+notes. Nothing is corrected unless the person picks it. Add to Windows dictionary names Windows
+because that is where the word goes: Ignore is kept by this app alone, while an added word stops
+being underlined in every program that asks Windows' checker.
+
+A note's spelling turned off is kept in `settings.json` by the note's identity (its `uid`), not
+in the note: it is a choice about this computer's checker, like Ignore, so a backup's import and
+a share code do not carry it. A new note not yet saved is given, at that click, the identity its
+first save keeps (the road a shared note's identity takes), and a duplicate inherits the choice
+(the same words, in the same language). For all notes is Settings' own switch, and Settings'
+dropdown follows it.
 
 #### Why Windows' checker
 
