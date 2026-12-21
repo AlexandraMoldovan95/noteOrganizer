@@ -47,6 +47,13 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
   report from one is the reason to draw the titles so their start no longer depends on the icon's
   width; until then the welcome note stays as it is.
 
+- **On Android, a note as an infinite board** (the owner's call, 2026-12-21, kept out of the
+  phone's 1.2.0). A note drawn as one large board, in the manner of a whiteboard app: words, lists
+  and tables placed anywhere on it, the board moved and zoomed with two fingers. Zooming an
+  ordinary note's text with two fingers was weighed for 1.2.0 on its own and set aside for this
+  instead. It changes what a note is, and the desktop would have to open such a note too, so it is
+  talked through at length before anything is designed.
+
 - **After the stores: what the review panel raised for later** (the owner's call, 2026-11-08).
   The final audit's panel of reviewers asked for these; each changes much of what a person sees,
   or code across files, so none goes in on the eve of a release:
