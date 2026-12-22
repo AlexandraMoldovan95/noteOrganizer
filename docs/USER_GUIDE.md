@@ -379,7 +379,8 @@ A table works the way a spreadsheet has taught your hands to expect:
   width(s)** in the right-click menu snaps them all at once. **Drag the line between two rows** up
   or down to make a row taller or shorter — the whole row resizes together, and a drag can never
   cut into text a cell actually holds. Narrowing below the content only shortens what is *drawn*
-  (with an `…`) — the text itself is never cut.
+  (with an `…`) — the text itself is never cut. Drag that row taller and the words run onto its
+  new lines, the `…` only where they still do not fit; the phone draws it the same way.
 - **Hide a column** by selecting it top to bottom and right-clicking — it shrinks to a thin
   sliver, and right-clicking the sliver brings it back. Hiding only ever works on a fully selected
   column, so it is always clear what is about to disappear. A hidden column stays hidden in the

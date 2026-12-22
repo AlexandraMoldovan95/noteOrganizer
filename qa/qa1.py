@@ -7120,6 +7120,66 @@ check('a wide table shows its own horizontal scrollbar',
       and _gW['hbar'].winfo_manager() == 'pack')
 set_body('')
 
+# ---- A NARROWED COLUMN'S WORDS RUN ONTO A ROW MADE TALLER ----
+# A column narrowed by hand cuts its words with "…"; a row dragged taller
+# lets them run onto its lines (the owner, 2026-12-22). Read from the
+# canvas: the cell's drawn lines, by height, and a coloured word's ink.
+_wordsU = 'paid by card at the station'
+set_body('| Note | Item |\n| -------- | --- |\n| %s | fuel |\n| cash | tolls |' % _wordsU)
+app._render_table_grids()
+app.update()
+_gU = app._grid_at_line(1)
+
+
+def _drawn_lines(g, rc):
+    cv, by_y = g['canvas'], {}
+    for t in g['cells'][rc]['texts']:
+        by_y.setdefault(round(float(cv.coords(t)[1])), []).append(cv.itemcget(t, 'text'))
+    return [''.join(by_y[y]) for y in sorted(by_y)]
+
+
+_cutU = _drawn_lines(_gU, (1, 0))
+check('a narrowed column cuts long words on their one line, with "…"',
+      len(_cutU) == 1 and _cutU[0].endswith('…'))
+print('    drawn:', _cutU)
+app._grid_set_row_lines(_gU, 1, 6)
+app.update()
+_gU = app._grid_at_line(1)
+_openU = _drawn_lines(_gU, (1, 0))
+check('...dragged six lines tall, its words run onto them, every word and no "…"',
+      len(_openU) > 1 and ' '.join(_openU).split() == _wordsU.split()
+      and not any('…' in l for l in _openU)
+      and not any(l.startswith(' ') or l.endswith(' ') for l in _openU))
+print('    drawn:', _openU)
+_lnU = app.body_text.get('3.0', '3.end')
+_atU = _lnU.index('station')
+app.body_text.tag_add('text_color_cc0000', '3.%d' % _atU, '3.%d' % (_atU + len('station')))
+app._grid_redraw_cell_text(_gU, 1, 0)
+app.update()
+_inkU = [(_gU['canvas'].itemcget(t, 'text'), _gU['canvas'].itemcget(t, 'fill'))
+         for t in _gU['cells'][(1, 0)]['texts']]
+check('...and a coloured word keeps its colour on the line it runs onto',
+      ('station', '#cc0000') in _inkU)
+print('    ink:', _inkU)
+app._grid_set_row_lines(_gU, 1, 2)
+app.update()
+_gU = app._grid_at_line(1)
+_twoU = _drawn_lines(_gU, (1, 0))
+check('...dragged back to two lines, they take the two and the last ends with "…"',
+      len(_twoU) == 2 and _twoU[1].endswith('…') and '  ' not in _twoU[1])
+print('    drawn:', _twoU)
+# One word wider than the column breaks where it meets the edge.
+set_body('| Note | Item |\n| -------- | --- |\n| Donaudampfschifffahrt<br><br><br><br> | fuel |')
+app._render_table_grids()
+app.update()
+_gU = app._grid_at_line(1)
+_longU = _drawn_lines(_gU, (1, 0))
+check('...and one word wider than the column breaks at its edge, whole, no "…"',
+      len(_longU) > 1 and ''.join(_longU) == 'Donaudampfschifffahrt'
+      and not any('…' in l for l in _longU))
+print('    drawn:', _longU)
+set_body('')
+
 # ---- A CLICK IN THE BODY RELEASES THE TABLE'S CELL SELECTION ----
 # A cell selection lingering from an earlier drag silently caught the
 # next toolbar colour meant for the body text -- 'coloring stopped
