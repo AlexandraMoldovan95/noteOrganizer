@@ -173,6 +173,14 @@ The welcome note no longer shows red underlines on a Windows set to US English. 
 A smaller package that installs and updates quicker.
 ```
 
+For 1.2.0, from its section in the changelog, released with the phone's 1.3.0:
+
+```
+Tables: in a column you narrowed, drag the line under a row down and the cell's words run onto the new lines, so you see them all; a row you leave as it is keeps the "…".
+Tables: a "|" typed or pasted into a cell stays a bar instead of turning into "/". A table pasted from Excel or a web page keeps a "|" inside its cell, where it used to split the cell in two.
+Formatting: a colour, highlight, Bold, Italic, Underline or Strikethrough turned off in the middle of a word now stops at the next letter, without waiting for a space.
+```
+
 ### Search terms
 
 Partner Center calls them Keywords, under Additional information: each typed and followed by
