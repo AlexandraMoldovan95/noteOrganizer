@@ -3892,42 +3892,34 @@ check(f'typing through the editor lands in the text ({lines_now()[0]!r})',
       [core_tables.split_row(r) for r in lines_now()[:3]]
       == [['Name', 'Qty'], ['Milk', '2'], ['Eggs', '12']])
 
-# A "|" typed or pasted into a cell is kept as "/", the table's own divider
-# -- and said, as it was not (the review panel, on the phone; the desktop
-# did the same). A cell with none says nothing.
+# A "|" typed or pasted into a cell, the table's own divider, is kept as
+# "│" (core_tables.PIPE_IN_CELL), which reads as a bar and divides
+# nothing; it was "/", said in a line (the owner, 2026-12-22). Nothing is
+# said now: what is drawn is what was typed. Every road a cell's words
+# come by: typed, kept open through autosaves, pasted into cells, pasted
+# as a new table from Excel's tabs.
 _pp_said = []
 _pp_real = app._say_by_the_box
 app._say_by_the_box = lambda box, text: (_pp_said.append(text), _pp_real(box, text))[1]
 _pp_body = app.body_text.get('1.0', 'end-1c')
+_bar = core_tables.PIPE_IN_CELL
 try:
-    for _pp_value in ('1|2', '12'):
-        app._open_cell_editor(app._grid_at_line(1), 2, 1)
-        _e = app._cell_editor['entry']
-        _e.delete('1.0', 'end')
-        _e.insert('1.0', _pp_value)
-        app._commit_cell_editor()
-        app.update()
-        if _pp_value == '1|2':
-            _pp_typed = (list(_pp_said), core_tables.split_row(lines_now()[2]))
-            del _pp_said[:]
-    _pp_plain = list(_pp_said)
-    # Open, the cell is committed at every autosave: said once all the same.
     app._open_cell_editor(app._grid_at_line(1), 2, 1)
     _e = app._cell_editor['entry']
     _e.delete('1.0', 'end')
     _e.insert('1.0', '1|2')
-    for _pp_flush in range(3):
-        app._commit_cell_editor(close=False); app.update()
-    app._commit_cell_editor(); app.update()
-    _pp_open = list(_pp_said[len(_pp_plain):])
-    # ...and opened again with a "|", said again: once a cell opened, not once a run.
-    _pp_mark = len(_pp_said)
+    app._commit_cell_editor()
+    app.update()
+    _pp_typed = core_tables.split_row(lines_now()[2])
+    # Open, the cell is committed at every autosave: the bar each time.
     app._open_cell_editor(app._grid_at_line(1), 2, 1)
     _e = app._cell_editor['entry']
     _e.delete('1.0', 'end')
     _e.insert('1.0', '3|4')
+    for _pp_flush in range(3):
+        app._commit_cell_editor(close=False); app.update()
     app._commit_cell_editor(); app.update()
-    _pp_again = list(_pp_said[_pp_mark:])
+    _pp_open = core_tables.split_row(lines_now()[2])
     app._open_cell_editor(app._grid_at_line(1), 2, 1)
     _e = app._cell_editor['entry']
     _e.delete('1.0', 'end')
@@ -3937,24 +3929,24 @@ try:
     app._render_table_grids(); app.update()
     app._grid_cell_clip = None
     app.clipboard_clear(); app.clipboard_append('x|y\tz')
-    del _pp_said[:]
     app._grid_paste_cells(app._grid_at_line(1), 0, 0); app.update()
-    _pp_pasted = (list(_pp_said), core_tables.split_row(lines_now()[0]))
+    _pp_pasted = core_tables.split_row(lines_now()[0])
+    set_body('')
+    app._paste_tsv_as_table('rent|bills\tsum\nmay\t10\n')
+    app.update()
+    _pp_tsv = [core_tables.split_row(l) for l in lines_now() if l.startswith('|')]
 finally:
     app._say_by_the_box = _pp_real
     set_body(_pp_body)
     app._render_table_grids(); app.update()
     _t = app._grid_at_line(1)   # the grid drawn again, for the checks below
-check(f'a "|" typed in a cell is kept as "/" and said ({_pp_typed}; then {_pp_plain})',
-      _pp_typed == ([NO.NoteOrganizer.CELL_PIPE_WORDS], ['Eggs', '1/2'])
-      and _pp_plain == [])
-check(f'...said once while its cell stays open through autosaves ({_pp_open})',
-      _pp_open == [NO.NoteOrganizer.CELL_PIPE_WORDS])
-check(f'...and said again when the cell is opened again with one ({_pp_again})',
-      _pp_again == [NO.NoteOrganizer.CELL_PIPE_WORDS])
-check(f'...and pasted, too ({_pp_pasted})',
-      _pp_pasted[0] == [NO.NoteOrganizer.CELL_PIPE_WORDS]
-      and _pp_pasted[1][:2] == ['x/y', 'z'])
+check(f'a "|" typed in a cell is kept as a bar that divides nothing ({_pp_typed})',
+      _pp_typed == ['Eggs', '1' + _bar + '2'])
+check(f'...through its autosaves too ({_pp_open})', _pp_open == ['Eggs', '3' + _bar + '4'])
+check(f'...and pasted into cells ({_pp_pasted})', _pp_pasted[:2] == ['x' + _bar + 'y', 'z'])
+check(f'...and pasted from Excel as a new table, two columns kept ({_pp_tsv})',
+      bool(_pp_tsv) and _pp_tsv[0] == ['rent' + _bar + 'bills', 'sum'])
+check(f'...and nothing said: what is drawn is what was typed ({_pp_said})', _pp_said == [])
 
 # Ctrl+T in a cell swaps two letters each keeping its own style, as in the
 # note: Tk's own swap gave a bold letter swapped with a plain one back plain.
@@ -4106,7 +4098,7 @@ _e.insert('1.0', 'a|b')
 app._commit_cell_editor()
 app.update()
 check(f'a pipe typed into a cell cannot break the row ({lines_now()[0]!r})',
-      core_tables.split_row(lines_now()[0])[0] == 'a/b'
+      core_tables.split_row(lines_now()[0])[0] == 'a' + core_tables.PIPE_IN_CELL + 'b'
       and len(core_tables.split_row(lines_now()[0])) == 2)
 
 # ---- MERGED CELLS, AND A TABLE WIDER THAN THE EDITOR ----

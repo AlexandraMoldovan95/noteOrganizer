@@ -644,6 +644,12 @@ _t, _s, _p = html_to_note("<table><tr><td>a<br>b</td><td>c</td></tr></table>")
 check("a cell's line break arrives as the cell break marker, not a space",
       _tbl.LINE_BREAK in _t and "a" + _tbl.LINE_BREAK + "b"
       in _t.replace(" ", ""))
+# A "|" in a pasted cell, a page's or Excel's, would have divided it in two:
+# it arrives as the bar a cell keeps, the table two columns still.
+_t, _s, _p = html_to_note("<table><tr><td>rent|bills</td><td>sum</td></tr>"
+                          "<tr><td>may</td><td>10</td></tr></table>")
+check(f"a pasted cell's \"|\" arrives as the bar a cell keeps, two columns kept ({_t!r})",
+      _tbl.split_row(_t.split("\n")[0]) == ["rent" + _tbl.PIPE_IN_CELL + "bills", "sum"])
 
 # ---- One answer to "is this Tk tag character formatting?" ----
 # The table rewrite carries these tags cell by cell and the undo journal

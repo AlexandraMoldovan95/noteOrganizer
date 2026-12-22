@@ -21217,16 +21217,16 @@
   },
   {
     "id": "PW42",
-    "about": "a \"|\" typed in a table cell becomes \"/\" without a word",
+    "about": "a \"|\" typed in a table cell becomes \"/\" again, not the bar a cell keeps",
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "                editor[\"pipe_said\"] = True\n                self._say_by_the_box(self.body_text, self.CELL_PIPE_WORDS)\n",
-        "replace": "                editor[\"pipe_said\"] = True\n"
+        "find": "            trimmed = core_tables.cell_words(content.strip(\" \\t\"))\n",
+        "replace": "            trimmed = content.strip(\" \\t\").replace(core_tables.CELL, \"/\")\n"
       }
     ],
     "must_fail": [
-      "a \"|\" typed in a cell is kept as \"/\" and said"
+      "a \"|\" typed in a cell is kept as a bar that divides nothing"
     ],
     "suites": [
       "qa1"
@@ -21235,16 +21235,16 @@
   },
   {
     "id": "PW43",
-    "about": "a \"|\" pasted into table cells becomes \"/\" without a word",
+    "about": "a \"|\" pasted into table cells becomes \"/\" again, not the bar a cell keeps",
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "        if any(core_tables.CELL in value for row in matrix for value in row):\n            self._say_by_the_box(self.body_text, self.CELL_PIPE_WORDS)\n",
-        "replace": ""
+        "find": "                        rows[r + dr][c + dc] = core_tables.cell_words(value).strip()\n",
+        "replace": "                        rows[r + dr][c + dc] = value.replace(core_tables.CELL, \"/\").strip()\n"
       }
     ],
     "must_fail": [
-      "...and pasted, too"
+      "...and pasted into cells"
     ],
     "suites": [
       "qa1"
@@ -21253,16 +21253,16 @@
   },
   {
     "id": "PW44",
-    "about": "a \"|\" in an open cell is said again at every autosave that commits the cell",
+    "about": "a \"|\" in a cell of a table pasted from Excel's tabs divides it, a column too many",
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "            if core_tables.CELL in content and not editor.get(\"pipe_said\"):\n",
-        "replace": "            if core_tables.CELL in content:\n"
+        "find": "        rows = [[core_tables.cell_words(value) for value in line.split(\"\\t\")]\n",
+        "replace": "        rows = [[value for value in line.split(\"\\t\")]\n"
       }
     ],
     "must_fail": [
-      "...said once while its cell stays open through autosaves"
+      "...and pasted from Excel as a new table, two columns kept"
     ],
     "suites": [
       "qa1"
@@ -21289,19 +21289,19 @@
   },
   {
     "id": "PW46",
-    "about": "the \"|\" word is said once a run, not once a cell opened: a cell opened again with one says nothing",
+    "about": "a \"|\" in a cell of a table pasted from a page or Excel's HTML divides it, a column too many",
     "edits": [
       {
-        "file": "note_organizer.py",
-        "find": "            if core_tables.CELL in content and not editor.get(\"pipe_said\"):\n                # The table's own divider, kept as \"/\" -- said once a cell opened:\n                # every autosave commits an open cell, and said it again.\n                editor[\"pipe_said\"] = True\n",
-        "replace": "            if core_tables.CELL in content and not getattr(self, \"_pipe_said\", False):\n                # The table's own divider, kept as \"/\" -- said once a cell opened:\n                # every autosave commits an open cell, and said it again.\n                self._pipe_said = True\n"
+        "file": "noteorganizer/core/richtext.py",
+        "find": "            cleaned = tables.cell_words(cleaned)\n",
+        "replace": ""
       }
     ],
     "must_fail": [
-      "...and said again when the cell is opened again with one"
+      "a pasted cell's \"|\" arrives as the bar a cell keeps, two columns kept"
     ],
     "suites": [
-      "qa1"
+      "test_richtext"
     ],
     "expect": "killed"
   },

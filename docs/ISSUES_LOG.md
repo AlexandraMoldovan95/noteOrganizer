@@ -5382,7 +5382,8 @@ The window is never narrower than it can show: 900 wide with the sidebar, 640 wi
 taken down once its note leaves the Trash elsewhere, and opens the note again only if it was the
 open one. A broken notes file points to Settings → Backup → Import. The same file picked again
 asks first, and an empty one is said. The first Tab typed into a note says once how to move on.
-The "|" kept as "/" is said, once each time the cell is opened. A file that is not a whole backup
+The "|" kept as "/" is said, once each time the cell is opened (since 2026-12-22 it is kept as
+"│", a bar that divides nothing, and nothing needs saying: the owner's choice, on both apps). A file that is not a whole backup
 and a full disk are said in words. A note brought back that is in the Trash too is said to be.
 Every count's noun takes the form its number needs (`storage.count_noun`), and a tenth rule in
 `tools/check_one_definition.py` refuses a "(s)" in the app's words. One thing was left by the

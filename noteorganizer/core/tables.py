@@ -13,6 +13,18 @@ import re
 from .formatting import strip_list_markers
 
 CELL = "|"
+# A "|" in a cell would divide it: kept as this bar, which divides nothing
+# and, a symbol, is passed by as "|" is by spelling and the word count. It
+# was "/" until 2026-12-22 (the owner's choice); the phone keeps the same.
+PIPE_IN_CELL = "\u2502"
+
+
+def cell_words(text):
+    """*text* as a cell can hold it: each "|" kept as PIPE_IN_CELL. Every
+    road a cell's words come by asks it: typed, pasted, a table pasted."""
+    return (text or "").replace(CELL, PIPE_IN_CELL)
+
+
 # A line break INSIDE a cell, as markdown itself writes one -- a table
 # row must stay one line of text, so the break is a marker in the value.
 # Export, share codes and any markdown-aware tool read it natively.
