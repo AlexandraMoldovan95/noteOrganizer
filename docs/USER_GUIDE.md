@@ -419,7 +419,8 @@ A table works the way a spreadsheet has taught your hands to expect:
   right-click it and choose **Center table on page** (or left / right).
 
 Under the hood a table is stored as plain, readable text inside the note — the same pipe-and-dash
-layout Markdown uses.
+layout Markdown uses. So a `|` typed or pasted into a cell is kept as `│`, which looks the same
+but is not the line between two cells.
 
 *Why: search finds words inside cells, tables survive share codes, backups and export unchanged,
 and a table pasted into any Markdown-aware tool arrives as a table.*

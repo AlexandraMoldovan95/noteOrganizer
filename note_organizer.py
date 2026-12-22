@@ -4459,12 +4459,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             # empty last line the user just made with Enter is the room
             # they are about to type into, not stray whitespace.
             lead = len(content) - len(content.lstrip(" \t"))
-            trimmed = content.strip(" \t").replace(core_tables.CELL, "/")
-            if core_tables.CELL in content and not editor.get("pipe_said"):
-                # The table's own divider, kept as "/" -- said once a cell opened:
-                # every autosave commits an open cell, and said it again.
-                editor["pipe_said"] = True
-                self._say_by_the_box(self.body_text, self.CELL_PIPE_WORDS)
+            # The table's own divider, kept as a bar that divides nothing.
+            trimmed = core_tables.cell_words(content.strip(" \t"))
             display_styles = (display_styles or [])[lead:lead + len(trimmed)]
             while len(display_styles) < len(trimmed):
                 display_styles.append(dict(self._PLAIN_STYLE))
@@ -6945,9 +6941,6 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             source=lambda r, c: merged if (r, c) == (r0, c0) else (r, c))
         self._grid_after_op(first)
 
-    # A cell's "|" is the table's divider, so it is kept as "/" -- said so.
-    CELL_PIPE_WORDS = "A table cell can't hold “|”, so it was written as “/”."
-
     @_undo_atom
     def _grid_paste_cells(self, info, r, c):
         """Copied cells land as a block starting at the clicked cell,
@@ -6990,7 +6983,9 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                     if matrix is not None and raw is not None:
                         html_cells = [v.strip() for row in matrix
                                       for v in row if v.strip()]
-                        raw_cells = [t.strip() for line in raw.split("\n")
+                        # A "|" is a bar in both (core_tables.cell_words).
+                        raw_cells = [core_tables.cell_words(t.strip())
+                                     for line in raw.split("\n")
                                      for t in line.split("\t")
                                      if t.strip()]
                         if html_cells != raw_cells:
@@ -7031,8 +7026,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             for dr, source_row in enumerate(block):
                 for dc, value in enumerate(source_row):
                     if c + dc < len(rows[r + dr]):
-                        rows[r + dr][c + dc] = value.replace(
-                            core_tables.CELL, "/").strip()
+                        rows[r + dr][c + dc] = core_tables.cell_words(value).strip()
                         if c + dc < len(aligns[r + dr]):
                             aligns[r + dr][c + dc] = (
                                 clip_aligns[dr][dc] if dr < len(clip_aligns)
@@ -7082,9 +7076,6 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._grid_replace_block(first, nrows, rows, aligns, sep_cols,
                                  extra=extra)
         self._grid_after_op(first)
-        # build() wrote each pipe as "/": said, before a cut, which matters more.
-        if any(core_tables.CELL in value for row in matrix for value in row):
-            self._say_by_the_box(self.body_text, self.CELL_PIPE_WORDS)
         if cut:
             self._say_if_paste_was_cut({"text_cut": True}, in_body=True)
 
@@ -7260,8 +7251,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             start, end = bounds[min(max(c, 0), len(bounds) - 1)] if bounds else (0, 0)
             if typed is not None:
                 # As the commit stores it: ends of spaces trimmed, each line
-                # break written <br>, a pipe written "/".
-                stored = typed.lstrip(" \t").replace(core_tables.CELL, "/")
+                # break written <br>, a pipe kept as a bar (cell_words).
+                stored = core_tables.cell_words(typed.lstrip(" \t"))
                 end = min(end, start + len(stored.replace(
                     "\n", core_tables.LINE_BREAK)))
             b.mark_set("insert", f"{span[0] + i}.{self._tk_col(block[i], end)}")
@@ -8442,7 +8433,9 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             # Inside a table, pasting cells is the grid's business (the
             # cell-selection branch above); don't nest pipes into pipes.
             return False
-        rows = [line.split("\t") for line in raw.strip("\n").split("\n")]
+        # A cell's "|", Excel's to hold, would divide it here (cell_words).
+        rows = [[core_tables.cell_words(value) for value in line.split("\t")]
+                for line in raw.strip("\n").split("\n")]
         ncols = max(len(row) for row in rows)
         rows = [row + [""] * (ncols - len(row)) for row in rows]
         # Our own copy remembers the source columns' set widths -- a

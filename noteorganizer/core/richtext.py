@@ -438,6 +438,8 @@ class _Reader(HTMLParser):
             # same glyph in prose is just a character someone typed.
             cleaned = (cleaned.replace("☑", tables.CHECKBOX_DONE)
                               .replace("☐", tables.CHECKBOX_EMPTY))
+            # A "|" in a cell, a page's or Excel's, would divide it here.
+            cleaned = tables.cell_words(cleaned)
         if self._at_line_start():
             cleaned = cleaned.lstrip(" ")
         if cleaned.strip() or self._line_has_text:
