@@ -3538,23 +3538,24 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                     tokens.append([pair])
             line = []
             for token in tokens:
-                if self._grid_line_width(line + token, header) <= budget:
+                # A space goes on the line it follows; where the line breaks
+                # it is dropped, or a centred line stood a space off its middle.
+                if token[0][0] == " " or self._grid_line_width(line + token, header) <= budget:
                     line += token
-                elif token[0][0] == " ":
-                    # A space where the line breaks is the break: not drawn.
-                    if line:
+                    continue
+                while line and line[-1][0] == " ":
+                    line.pop()
+                if line:
+                    out.append(line)
+                line = []
+                # A word wider than the cell breaks where it meets the edge.
+                for pair in token:
+                    if line and self._grid_line_width(line + [pair], header) > budget:
                         out.append(line)
-                    line = []
-                else:
-                    if line:
-                        out.append(line)
-                    line = []
-                    # A word wider than the cell breaks where it meets the edge.
-                    for pair in token:
-                        if line and self._grid_line_width(line + [pair], header) > budget:
-                            out.append(line)
-                            line = []
-                        line.append(pair)
+                        line = []
+                    line.append(pair)
+            while line and line[-1][0] == " ":
+                line.pop()
             out.append(line)
         if len(out) > room:
             # What does not fit runs on the last line, cut there with "…".

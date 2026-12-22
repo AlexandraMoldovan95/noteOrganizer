@@ -7149,7 +7149,7 @@ _openU = _drawn_lines(_gU, (1, 0))
 check('...dragged six lines tall, its words run onto them, every word and no "…"',
       len(_openU) > 1 and ' '.join(_openU).split() == _wordsU.split()
       and not any('…' in l for l in _openU)
-      and not any(l.startswith(' ') for l in _openU))
+      and not any(l.startswith(' ') or l.endswith(' ') for l in _openU))
 print('    drawn:', _openU)
 _lnU = app.body_text.get('3.0', '3.end')
 _atU = _lnU.index('station')
@@ -7166,7 +7166,7 @@ app.update()
 _gU = app._grid_at_line(1)
 _twoU = _drawn_lines(_gU, (1, 0))
 check('...dragged back to two lines, they take the two and the last ends with "…"',
-      len(_twoU) == 2 and _twoU[1].endswith('…'))
+      len(_twoU) == 2 and _twoU[1].endswith('…') and '  ' not in _twoU[1])
 print('    drawn:', _twoU)
 # One word wider than the column breaks where it meets the edge.
 set_body('| Note | Item |\n| -------- | --- |\n| Donaudampfschifffahrt<br><br><br><br> | fuel |')

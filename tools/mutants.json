@@ -22021,12 +22021,12 @@
   },
   {
     "id": "CW04",
-    "about": "The space where a line breaks starts the next line",
+    "about": "The space where a line breaks stays at its end, a centred line a space off its middle",
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "                    if line:\n                        out.append(line)\n                    line = []\n                else:\n",
-        "replace": "                    if line:\n                        out.append(line)\n                    line = list(token)\n                else:\n"
+        "find": "                while line and line[-1][0] == \" \":\n                    line.pop()\n                if line:\n",
+        "replace": "                if line:\n"
       }
     ],
     "must_fail": [
@@ -22043,8 +22043,8 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "                    for pair in token:\n                        if line and self._grid_line_width(line + [pair], header) > budget:\n                            out.append(line)\n                            line = []\n                        line.append(pair)\n",
-        "replace": "                    line += token\n"
+        "find": "                for pair in token:\n                    if line and self._grid_line_width(line + [pair], header) > budget:\n                        out.append(line)\n                        line = []\n                    line.append(pair)\n",
+        "replace": "                line += token\n"
       }
     ],
     "must_fail": [
