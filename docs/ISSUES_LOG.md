@@ -244,6 +244,7 @@ is in the table below as well.
 | [Two reds from a day the PC was in use](#two-reds-from-a-day-the-pc-was-in-use) | A precondition written as a bet waits for a loaded day; a red that cannot be reproduced is made to explain itself next time, not re-run until green. | — |
 | [The minimum Windows that kept a person out](#the-minimum-windows-that-kept-a-person-out) | A minimum version is a promise to the people below it too: set it at what the app needs, with a tested floor beneath it, not at the oldest version at hand. | 1.0.1 |
 | [The tip that lived a third of a second](#the-tip-that-lived-a-third-of-a-second) | A rule that sorts windows by how they look catches every window that looks the same: ask which of them are there for another reason. | — |
+| [An off the next letter missed](#an-off-the-next-letter-missed) | Turning a style off is a choice to hold, not the absence of one; a check that calls a handler by hand walks a road no key takes. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -6588,6 +6589,33 @@ whole selection's on/off decision and give each stretch its own other style
 
 **Takeaway:** a handler that takes a key over from the toolkit takes over everything the
 toolkit's binding did — read that binding first, and list its steps before writing the first line.
+
+### An off the next letter missed
+
+*(2026-12-22 · 1.1.0 in the Store · the owner, on the phone's 1.2.0, where the same rule lives)*
+
+**Symptom:** a colour chosen with nothing selected, a few letters typed in it, then the colour
+turned off -- and the next letters of the same word came coloured still, until a space. The
+highlight, Bold and the other three keys, and Default for the size and the font did the same.
+
+**Root cause:** turning a style off only stopped it waiting for what is typed next. The styled
+letters stood beside the cursor, and the rule that letters glued onto a styled word wear its
+styles (`_spread_typed_run`), or Tk's own, which gives a letter typed between two carriers of a
+tag that tag, put it back. An open table cell did the same through its own road: its next
+letter wears the one before (`_editor_typing_style`). qa1's checks of the pending styles typed
+by calling the release handler alone, a road no key takes, so the spreading never ran in them.
+The phone had the rule from here and found it first.
+
+**Fix:** a style turned off with nothing selected is held as off (`_pending_off`, through
+`_wait_off`), until it is chosen again or another note opens; each open tab keeps its own. What
+is typed next has it taken off, glued on or inside a run (`_take_off_typed`), the weight and the
+size or font rebuilt in the composite tag; the cell's next letter does not take it either. A
+cursor put after a styled word, with nothing turned off, still goes on in its styles. qa1 types
+through the key's own press and release (`_ty_key`), mutants OF01 to OF08.
+
+**Takeaway:** "off" is a choice, and has to be held as one: a style taken away by saying nothing
+is put back by the next rule that speaks. A check that calls a handler by hand walks a road no
+key takes.
 
 ## Tables
 

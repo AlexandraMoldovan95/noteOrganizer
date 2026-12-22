@@ -21815,5 +21815,154 @@
       "qa1"
     ],
     "expect": "killed"
+  },
+  {
+    "id": "OF01",
+    "about": "what was turned off is never taken off the letters typed: glued on, they wear it until a space",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            self._take_off_typed(start_idx, end_idx)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter",
+      "inside a red word, the colour turned off leaves the letter typed out of it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF02",
+    "about": "a style waiting off alone does not wake the typed letters' handler",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            or bool(self._pending_font_size) or bool(self._pending_font_family) \\\n            or bool(self._pending_off)\n",
+        "replace": "            or bool(self._pending_font_size) or bool(self._pending_font_family)\n"
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter",
+      "inside a red word, the colour turned off leaves the letter typed out of it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF03",
+    "about": "Bold turned off is kept on the letters glued on, its weight not rebuilt",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            bold = bool({\"bold\", \"bold_italic\"} & set(names)) and \"bold\" not in off\n",
+        "replace": "            bold = bool({\"bold\", \"bold_italic\"} & set(names))\n"
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter",
+      "...and the letters after it wear no weight or size of their own"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF04",
+    "about": "a size turned back to Default stays in the composite of the letters glued on",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            size = None if \"font_size\" in off else size\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter",
+      "...and the letters after it wear no weight or size of their own"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF05",
+    "about": "an open cell's next letter takes the colour turned off from the one before it",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            if style in self._pending_off:\n                st[key] = None if key in (\"fg\", \"bg\") else False\n",
+        "replace": "            pass\n"
+      }
+    ],
+    "must_fail": [
+      "...and the colour turned off with ✕, the next letter in the cell is plain"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF06",
+    "about": "✕ in the colours with nothing selected only stops the colour waiting",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            self._wait_off(kind, not hex_color)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter",
+      "inside a red word, the colour turned off leaves the letter typed out of it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF07",
+    "about": "Bold pressed again with nothing selected only stops it waiting",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                self._pending_styles.discard(style)\n                self._pending_off.add(style)\n",
+        "replace": "                self._pending_styles.discard(style)\n"
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OF08",
+    "about": "Default size or font with nothing selected only stops it waiting",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            self._wait_off(style, not value)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a colour, a highlight, B and a size turned off mid-word stop at the next letter"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
   }
 ]
