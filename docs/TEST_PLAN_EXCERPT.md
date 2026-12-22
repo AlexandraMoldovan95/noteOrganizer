@@ -19,11 +19,12 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 22 December 2026: 1,009 cases, 1,008 walked and passed, 1 not yet
-walked (case 1116, which needs my eye). Of the passes, 704 are mine, by hand, among them every
+Counted on 22 December 2026: 1,009 cases, 1,009 walked and passed, 0 not yet
+walked. Of the passes, 705 are mine, by hand, among them every
 case that needs my eye (case 1105, 📎 on the toolbar and a note's files
 above its text, judged on the documentation's photos; case 1108, how the two
-Turn off spelling in an underlined word's menu read, on the 1.1.0 .exe), cases 1100 to 1102, added on 24 November for two fixes from
+Turn off spelling in an underlined word's menu read, on the 1.1.0 .exe; case
+1116, a colour or Bold turned off where I am, run from the code on main), cases 1100 to 1102, added on 24 November for two fixes from
 my own field test and a new way to delete and clear rows and columns, and
 four walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept

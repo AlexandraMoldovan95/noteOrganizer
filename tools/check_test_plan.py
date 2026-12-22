@@ -11,6 +11,9 @@ its heading said 921. This gate counts the rows itself and fails when:
   area is missing from the Summary's list by area, so the case is counted
   nowhere (43 were, until 7 November 2026);
 * a Summary formula stops short of the last case;
+* a cell of a case is a formula: words beginning with "=", written by a
+  script, are one to a spreadsheet (a phone's case title was, and Excel
+  showed an error where its words were, 22 December 2026);
 * a document gives the plan a number the plan does not have:
   docs/TEST_PLAN_EXCERPT.md (the cases, those passed, not yet walked and
   blocked, the passes walked by hand and by the suites, each priority, the
@@ -62,6 +65,10 @@ def read_plan(path):
         last = n
         cases.append({name: ("" if v is None else str(v).strip()) for name, v in zip(header, row)})
 
+    for row in sheet.iter_rows(min_row=2):
+        for cell in row:
+            if cell.data_type == "f":
+                problems.append("%s!%s is a formula, not words: %r" % (CASES, cell.coordinate, str(cell.value)[:60]))
     seen = collections.Counter(c["ID"] for c in cases)
     for c in cases:
         if not c["ID"]:
