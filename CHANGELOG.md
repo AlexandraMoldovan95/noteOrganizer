@@ -12,6 +12,7 @@ How the numbers themselves are counted is the
 
 | Version | Date | In one line |
 |---|---|---|
+| [1.2.0](#120--2026-12-22) | 2026-12-22 | A narrowed table column's words run onto a row dragged taller; a "\|" in a cell stays a bar; a style turned off mid-word stops at the next letter. |
 | [1.1.0](#110--2026-12-18) | 2026-12-18 | Spelling turned off for one note or for all, from an underlined word's menu; a note's files right under the formatting toolbar, attached with its 📎; a smaller package that installs quicker. |
 | [1.0.1](#101--2026-11-27) | 2026-11-27 | The Microsoft Store installs the app on every version of Windows 11, not only from 24H2. |
 | [1.0.0](#100--2026-11-25) | 2026-11-25 | The first release in the Microsoft Store: the app of 0.103.558, with feedback as a review on its Store page. |
@@ -113,6 +114,33 @@ How the numbers themselves are counted is the
 | [0.1.0](#010--core-application) | — | The founding feature set — notes, recurrence, calendar, templates, sharing, themes. |
 
 ---
+
+## [1.2.0] — 2026-12-22
+
+*Highlights: a narrowed table column's words run onto a row dragged taller; a "|" typed in a
+cell stays a bar; and a style turned off mid-word stops at the next letter.*
+
+### Added
+
+- **A narrowed column's words run onto a row dragged taller.** Drag the line under a row down
+  and a cell's words, cut with "…" in a column narrowed by hand, run onto its new lines, the
+  "…" only where they still do not fit. A row nobody made taller keeps the "…", as before. The
+  phone draws the same.
+
+### Changed
+
+- **A "|" in a table cell stays a bar.** Typed or pasted, it is kept as "│", which looks the
+  same and is not the line between two cells, and nothing is said; it was "/", with a line
+  saying so.
+
+### Fixed
+
+- **A style turned off mid-word stops at the next letter.** A colour, a highlight, Bold,
+  Italic, Underline or Strikethrough, or a size or font back to Default, turned off with
+  nothing selected: the next letters of the same word wore it still, until a space. In an open
+  table cell too.
+- **A table pasted from Excel or a web page keeps a "|" inside its cell.** It divided the
+  cell, a column too many.
 
 ## [1.1.0] — 2026-12-18
 
