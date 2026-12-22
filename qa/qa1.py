@@ -6068,6 +6068,15 @@ app._editor_key_release(_evP)
 check('the next typed character wears the pending color',
       any(t == 'text_color_ff0000'
           for t in _edP.tag_names('insert -1c')))
+# ✕ mid-word in the cell: the next letter plain, not the red one's.
+app._apply_body_color('text_color', None)
+_evR = _typesP.SimpleNamespace(char='R', keysym='R')
+app._editor_key_press(_evR)
+_edP.insert('insert', 'R')
+app._editor_key_release(_evR)
+check('...and the colour turned off with ✕, the next letter in the cell is plain',
+      not any(t.startswith('text_color_') for t in _edP.tag_names('insert -1c')))
+app._apply_body_color('text_color', '#ff0000')
 app._commit_cell_editor()
 app.update()
 _tF = app._grid_at_line(1)
@@ -8602,6 +8611,50 @@ _tagsYH = [t for t in _b.tag_names('1.end-1c')
 check('letters glued onto a coloured word inherit colour AND highlight',
       _tyX and len(_tagsXH) == 2)
 check('but a word started after a space stays plain', _tyY and _tagsYH == [])
+set_body('')
+
+# Turned off with nothing selected, mid-word, a colour, a highlight, B and a
+# size stop at the next letter: glued on, the letters took them from the
+# letter before, until a space (ISSUES_LOG: "An off the next letter missed").
+set_body('Go ')
+_b = app.body_text
+_b.tag_remove('sel', '1.0', 'end')
+_b.mark_set('insert', '1.end')
+app._apply_body_color('text_color', '#e63946')
+app._apply_body_color('highlight', '#ffff00')
+app._toggle_body_style('bold')
+app._apply_body_font('font_size', 20)
+_offAB = _ty_key('a', 'a') and _ty_key('b', 'b')
+app._apply_body_color('text_color', None)
+app._apply_body_color('highlight', None)
+app._toggle_body_style('bold')
+app._apply_body_font('font_size', None)
+_offCD = _ty_key('c', 'c') and _ty_key('d', 'd')
+_offSpans = sorted((s['style'], s['start'], s['end']) for s in app._extract_formatting(_b))
+check('a colour, a highlight, B and a size turned off mid-word stop at the next letter',
+      _offAB and _offCD and _b.get('1.0', 'end-1c') == 'Go abcd'
+      and _offSpans == [('bold', 3, 5), ('font_size', 3, 5), ('highlight', 3, 5), ('text_color', 3, 5)])
+if _offSpans != [('bold', 3, 5), ('font_size', 3, 5), ('highlight', 3, 5), ('text_color', 3, 5)]:
+    print('     the spans read:', _offSpans)
+check("...and the letters after it wear no weight or size of their own",
+      not any(t in ('bold', 'italic', 'bold_italic') or t.startswith('font_')
+              for t in _b.tag_names('1.6')))
+# Inside a red word, the colour turned off: the letters typed are out of it.
+set_body('red ')
+_b.tag_add(app._ensure_color_tag(_b, 'text_color', '#e63946'), '1.0', '1.3')
+_b.mark_set('insert', '1.2')
+app._apply_body_color('text_color', None)
+_offIn = _ty_key('x', 'x')
+check('inside a red word, the colour turned off leaves the letter typed out of it',
+      _offIn and _b.get('1.0', 'end-1c') == 're' + 'x' + 'd '
+      and not any(t.startswith('text_color_') for t in _b.tag_names('1.2'))
+      and any(t.startswith('text_color_') for t in _b.tag_names('1.3')))
+# Chosen again, the colour goes on, and nothing waits off.
+app._apply_body_color('text_color', '#e63946')
+check('a colour chosen again no longer waits off', 'text_color' not in app._pending_off)
+# As opening another note would: nothing chosen waits for the checks after.
+app._apply_body_color('text_color', None)
+app._pending_off.clear()
 set_body('')
 
 # Bold, italic or plain given to text under a size or a font is drawn at

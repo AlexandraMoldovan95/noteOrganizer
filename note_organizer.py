@@ -3827,6 +3827,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             # as a swatch on the toolbar button, worn by whatever is
             # typed next, in the cell and in the body alike.
             self._pending_text_color = value
+            self._wait_off(kind, not value)
             self.set_status("Text color on — applies to what you type next"
                             if value else "Text color off")
             self._refresh_format_buttons()
@@ -3926,6 +3927,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             st["fg"] = self._pending_text_color
         if self._pending_highlight_color:
             st["bg"] = self._pending_highlight_color
+        # Turned off with nothing selected: not taken from the letter before.
+        for style, key in (("bold", "bold"), ("italic", "italic"), ("underline", "underline"),
+                           ("strike", "strike"), ("text_color", "fg"), ("highlight", "bg")):
+            if style in self._pending_off:
+                st[key] = None if key in ("fg", "bg") else False
         return st
 
     def _editor_paint_range(self, t, s, e, st):
@@ -10393,9 +10399,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         if not has_selection:
             if style in self._pending_styles:
                 self._pending_styles.discard(style)
+                self._pending_off.add(style)
                 self.set_status(f"{style.capitalize()} off")
             else:
                 self._pending_styles.add(style)
+                self._pending_off.discard(style)
                 self.set_status(f"{style.capitalize()} on — applies to what you type next")
             if self._has_any_pending_style():
                 # Left gravity: the mark stays where the pending run started as
@@ -10448,6 +10456,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 self._pending_text_color = hex_color
             else:
                 self._pending_highlight_color = hex_color
+            self._wait_off(kind, not hex_color)
             self.set_status(f"{label} on — applies to what you type next" if hex_color
                              else f"{label} off")
             if self._has_any_pending_style():
@@ -10494,6 +10503,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 self._pending_font_size = value
             else:
                 self._pending_font_family = value
+            self._wait_off(style, not value)
             self.set_status(f"{label} set — applies to what you type next"
                             if value else f"{label} back to the default")
             if self._has_any_pending_style():
@@ -10599,7 +10609,56 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         "is _pending_styles non-empty" now goes through this instead."""
         return bool(self._pending_styles) or bool(self._pending_text_color) \
             or bool(self._pending_highlight_color) \
-            or bool(self._pending_font_size) or bool(self._pending_font_family)
+            or bool(self._pending_font_size) or bool(self._pending_font_family) \
+            or bool(self._pending_off)
+
+    def _wait_off(self, style, off):
+        """*style* chosen with nothing selected: turned off (✕, Default) it
+        waits off for what is typed next; chosen, it no longer does."""
+        if off:
+            self._pending_off.add(style)
+        else:
+            self._pending_off.discard(style)
+
+    def _take_off_typed(self, start, end):
+        """What was turned off with nothing selected comes off the letters
+        typed from *start* to *end*: glued onto a styled word, or inside its
+        run, they took it from the letter before (ISSUES_LOG: "An off the
+        next letter missed"). A letter at a time: a typed run is short."""
+        off = self._pending_off
+        b = self.body_text
+        if not off or not b.compare(start, "<", end):
+            return
+        for kind in ("underline", "strike"):
+            if kind in off:
+                b.tag_remove(kind, start, end)
+        for kind in ("text_color", "highlight"):
+            if kind in off:
+                for tag in b.tag_names():
+                    if tag.startswith(kind + "_"):
+                        b.tag_remove(tag, start, end)
+        if not off & {"bold", "italic", "font_size", "font_family"}:
+            return
+        index = b.index(start)
+        while b.compare(index, "<", end):
+            after = b.index(f"{index} +1c")
+            names = b.tag_names(index)
+            bold = bool({"bold", "bold_italic"} & set(names)) and "bold" not in off
+            italic = bool({"italic", "bold_italic"} & set(names)) and "italic" not in off
+            worn = [parse_font_tag(t) for t in names if parse_font_tag(t)]
+            for t in names:
+                if t in self._FONT_STYLES or parse_font_tag(t):
+                    b.tag_remove(t, index, after)
+            weight = self._font_tag_for(bold, italic)
+            if weight:
+                b.tag_add(weight, index, after)
+            # The last wears the highest priority: the one Tk draws.
+            size, family = (worn[-1][2], worn[-1][3]) if worn else (None, None)
+            size = None if "font_size" in off else size
+            family = None if "font_family" in off else family
+            if size is not None or family is not None:
+                b.tag_add(self._ensure_font_tag(b, bold, italic, size, family), index, after)
+            index = after
 
     def _apply_pending_style_to_typed_char(self, event=None):
         """Tag everything from _PENDING_STYLE_ANCHOR to the cursor, not one
@@ -10656,6 +10715,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 # highlight still "stuck" on) would otherwise sweep the
                 # newline into the tag and bleed the bar full-width.
                 self._tag_add_no_newline(self.body_text, color_tag, start_idx, end_idx)
+            self._take_off_typed(start_idx, end_idx)
         self.body_text.mark_set(self._PENDING_STYLE_ANCHOR, end_idx)
         self._pending_style_last_length = current_length
 
@@ -15586,6 +15646,9 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._pending_font_size = None    # a size from FONT_SIZES, or None
         self._pending_font_family = None  # a family from FONT_FAMILIES
         self._pending_highlight_color = None  # hex, or None
+        # Styles turned off with nothing selected: what is typed next goes
+        # without them, glued on or inside a run (_take_off_typed).
+        self._pending_off = set()
         self._pending_style_last_length = 0  # baseline for detecting growth
         # No group captions. They cost 182px of a bar that did not fit, and
         # every button now says what it is on hover, which is what they were
@@ -18557,6 +18620,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             "pending_font_size": self._pending_font_size,
             "pending_font_family": self._pending_font_family,
             "pending_highlight_color": self._pending_highlight_color,
+            "pending_off": sorted(self._pending_off),
             "comments": self.comments_text.get("1.0", "end-1c"),
             "category": self.category_var.get(),
             "date": date_raw,
@@ -18588,6 +18652,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._pending_font_size = st.get("pending_font_size")
         self._pending_font_family = st.get("pending_font_family")
         self._pending_highlight_color = st.get("pending_highlight_color")
+        self._pending_off = set(st.get("pending_off") or [])
         self.body_text.delete("1.0", "end")
         self.body_text.insert("1.0", st["body"])
         self._apply_formatting(self.body_text, st.get("formatting", []))
@@ -19849,6 +19914,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._pending_font_size = None
         self._pending_font_family = None
         self._pending_highlight_color = None
+        self._pending_off = set()
         self._refresh_format_buttons()
         self._reset_editor_scroll()
         self._reset_text_undo()
@@ -19897,6 +19963,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._pending_font_size = None
         self._pending_font_family = None
         self._pending_highlight_color = None
+        self._pending_off = set()
         self.title_entry.delete(0, "end")
         self._insert_title(shown["title"])
         self.title_entry.config(fg=self.colors["text"])
@@ -21061,6 +21128,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             self._pending_font_size = None
             self._pending_font_family = None
             self._pending_highlight_color = None
+            self._pending_off = set()
             self.title_entry.delete(0, "end")
             self._insert_title(prev.get("title", ""))
             self.title_entry.config(fg=self.colors["text"])
