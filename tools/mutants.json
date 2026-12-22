@@ -21964,5 +21964,95 @@
       "qa1"
     ],
     "expect": "killed"
+  },
+  {
+    "id": "CW01",
+    "about": "A row made taller leaves a narrowed column's words cut on their one line",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        if room <= len(own) or budget <= 0 or all(\n",
+        "replace": "        if True or room <= len(own) or budget <= 0 or all(\n"
+      }
+    ],
+    "must_fail": [
+      "...dragged six lines tall, its words run onto them, every word and no \"…\""
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "CW02",
+    "about": "A cell's empty last lines count as words, so the row it made taller has no room more",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        while len(own) > 1 and not \"\".join(ch for ch, _k in own[-1]).strip():\n            own.pop()\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "...dragged six lines tall, its words run onto them, every word and no \"…\""
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "CW03",
+    "about": "Words past the row's lines are dropped, no \"…\" on the last line to say so",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            out = out[:room - 1] + [tail]\n",
+        "replace": "            out = out[:room]\n"
+      }
+    ],
+    "must_fail": [
+      "...dragged back to two lines, they take the two and the last ends with \"…\""
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "CW04",
+    "about": "The space where a line breaks starts the next line",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                    if line:\n                        out.append(line)\n                    line = []\n                else:\n",
+        "replace": "                    if line:\n                        out.append(line)\n                    line = list(token)\n                else:\n"
+      }
+    ],
+    "must_fail": [
+      "...dragged six lines tall, its words run onto them, every word and no \"…\""
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "CW05",
+    "about": "A word wider than the column is not broken, and runs past its edge to a \"…\"",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                    for pair in token:\n                        if line and self._grid_line_width(line + [pair], header) > budget:\n                            out.append(line)\n                            line = []\n                        line.append(pair)\n",
+        "replace": "                    line += token\n"
+      }
+    ],
+    "must_fail": [
+      "...and one word wider than the column breaks at its edge, whole, no \"…\""
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
   }
 ]

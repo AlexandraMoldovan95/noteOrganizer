@@ -3501,6 +3501,72 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         family, size = base.cget("family"), base.cget("size")
         return (family, size, " ".join(mods)) if mods else (family, size)
 
+    def _grid_line_width(self, chars, header):
+        """How wide one display line of (character, run key) pairs draws."""
+        total, run, key = 0, "", None
+        for ch, k in chars:
+            if run and k != key:
+                total += self._measure_text(self._grid_run_font(key, header), run)
+                run = ""
+            key = k
+            run += ch
+        if run:
+            total += self._measure_text(self._grid_run_font(key, header), run)
+        return total
+
+    def _grid_unfold(self, lines, budget, header, room):
+        """A cell's display lines with its words wrapped into the lines its
+        row was made taller by. A column narrowed by hand cuts its words
+        with "…"; a row dragged taller lets them run on, "…" only where they
+        still do not fit (the owner, 2026-12-22). As they came when the row
+        is no taller than the cell's own lines, or nothing is too wide. A
+        cell's empty last lines are its row's height, not words."""
+        own = list(lines)
+        while len(own) > 1 and not "".join(ch for ch, _k in own[-1]).strip():
+            own.pop()
+        if room <= len(own) or budget <= 0 or all(
+                self._grid_line_width(chars, header) <= budget for chars in own):
+            return lines
+        out = []
+        for chars in own:
+            # Its words and the spaces between them, each kept whole if it fits.
+            tokens = []
+            for pair in chars:
+                if tokens and (pair[0] == " ") == (tokens[-1][-1][0] == " "):
+                    tokens[-1].append(pair)
+                else:
+                    tokens.append([pair])
+            line = []
+            for token in tokens:
+                if self._grid_line_width(line + token, header) <= budget:
+                    line += token
+                elif token[0][0] == " ":
+                    # A space where the line breaks is the break: not drawn.
+                    if line:
+                        out.append(line)
+                    line = []
+                else:
+                    if line:
+                        out.append(line)
+                    line = []
+                    # A word wider than the cell breaks where it meets the edge.
+                    for pair in token:
+                        if line and self._grid_line_width(line + [pair], header) > budget:
+                            out.append(line)
+                            line = []
+                        line.append(pair)
+            out.append(line)
+        if len(out) > room:
+            # What does not fit runs on the last line, cut there with "…".
+            tail = out[room - 1]
+            for more in out[room:]:
+                if tail and more:
+                    tail = tail + [(" ", tail[-1][1])]
+                tail = tail + more
+            out = out[:room - 1] + [tail]
+        # Its empty last lines kept: its words stay at the top, as before.
+        return out + [[] for _ in range(len(lines) - len(out))]
+
     def _grid_draw_cell_text(self, canvas, cell, value, styles, align,
                              header, pad_x, row_h):
         """One cell's text as runs of equal style, one row of runs per
@@ -3525,22 +3591,29 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                     font=("Segoe UI", max(9, int(side * 0.7)), "bold")))
             return items
         items = []
-        lines = core_tables.cell_display_lines(value)
-        top = cell["y"] + (cell["h"] - len(lines) * row_h) / 2
-        raw_i = 0
-        for li, seg in enumerate(lines):
+        budget = cell["w"] - 2 * pad_x
+        # Each display line as its characters, each with its run's key.
+        lines, raw_i = [], 0
+        for seg in core_tables.cell_display_lines(value):
             seg_styles = styles[raw_i:raw_i + len(seg)]
             raw_i += len(seg) + len(core_tables.LINE_BREAK)
-            runs = []
+            chars = []
             for j, ch in enumerate(seg):
                 st = seg_styles[j] if j < len(seg_styles) else self._PLAIN_STYLE
-                key = (st["bold"], st["italic"], st["underline"],
-                       st["strike"], st["fg"], self._char_is_emoji(ch))
+                chars.append((ch, (st["bold"], st["italic"], st["underline"],
+                                   st["strike"], st["fg"],
+                                   self._char_is_emoji(ch))))
+            lines.append(chars)
+        lines = self._grid_unfold(lines, budget, header,
+                                  round(cell["h"] / row_h))
+        top = cell["y"] + (cell["h"] - len(lines) * row_h) / 2
+        for li, chars in enumerate(lines):
+            runs = []
+            for ch, key in chars:
                 if runs and runs[-1][0] == key:
                     runs[-1][1] += ch
                 else:
                     runs.append([key, ch])
-            budget = cell["w"] - 2 * pad_x
             laid, used = [], 0
             for key, txt in runs:
                 font = self._grid_run_font(key, header)
