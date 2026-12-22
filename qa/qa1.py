@@ -4098,7 +4098,7 @@ _e.insert('1.0', 'a|b')
 app._commit_cell_editor()
 app.update()
 check(f'a pipe typed into a cell cannot break the row ({lines_now()[0]!r})',
-      core_tables.split_row(lines_now()[0])[0] == 'a/b'
+      core_tables.split_row(lines_now()[0])[0] == 'a' + core_tables.PIPE_IN_CELL + 'b'
       and len(core_tables.split_row(lines_now()[0])) == 2)
 
 # ---- MERGED CELLS, AND A TABLE WIDER THAN THE EDITOR ----
