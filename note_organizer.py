@@ -6304,9 +6304,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         self._teardown_table_grids()
         rows, aligns, sep_cols, sep_at = self._grid_block_parts(first, nrows)
         if sep_cols is None:
-            widths = core_tables.layout_widths(rows, aligns)
-            sep_cols = [{"width": width, "align": None, "hidden": False}
-                        for width in widths]
+            # Put in, a separator holds no widths: the other columns go on
+            # drawn as they were (ISSUES_LOG "A fit that counted what the
+            # file pads").
+            sep_cols = [{"width": None, "align": None, "hidden": False}
+                        for _ in core_tables.column_widths(rows)]
         mutate(sep_cols, rows, aligns)
         # These change ONLY the separator line, written alone: rewritten whole,
         # a column drag took every style (colour a cell, resize, colour gone).
@@ -6359,10 +6361,21 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 sep_cols[c]["hidden"] = False
         self._grid_column_mechanics(info, mutate)
 
+    def _grid_fit_widths(self, rows):
+        """What Fit writes for each column, measured as _build_table_grid
+        draws it: the header row in its bold font, a set width in the
+        cells' "0" (core_tables.fit_widths)."""
+        header_font, cell_font = self._grid_fonts()
+        return core_tables.fit_widths(
+            rows,
+            lambda text, r: self._measure_text(
+                header_font if r == 0 else cell_font, text),
+            cell_font.measure("0"))
+
     @_undo_atom
     def _grid_autofit_col(self, info, c):
         def mutate(sep_cols, rows, aligns):
-            widths = core_tables.layout_widths(rows, aligns)
+            widths = self._grid_fit_widths(rows)
             if c < len(sep_cols) and c < len(widths):
                 sep_cols[c]["width"] = widths[c]
                 sep_cols[c]["hidden"] = False
@@ -6375,7 +6388,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         once per selected column would tear the grid down that many
         times for one gesture."""
         def mutate(sep_cols, rows, aligns):
-            widths = core_tables.layout_widths(rows, aligns)
+            widths = self._grid_fit_widths(rows)
             for c in range(c0, min(c1 + 1, len(sep_cols))):
                 if c < len(widths):
                     sep_cols[c]["width"] = widths[c]

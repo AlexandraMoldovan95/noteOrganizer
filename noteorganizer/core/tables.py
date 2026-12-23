@@ -193,6 +193,32 @@ def layout_widths(rows, aligns=None):
     return [max(MIN_COLUMN, w) for w in widths]
 
 
+# The fewest dashes that read back as a width: three are markdown's plain
+# separator, which says nothing about size.
+FIT_MIN = 4
+
+
+def fit_widths(rows, measure, unit):
+    """The width Fit gives each column, in characters: its widest line as
+    the grid draws it, *measure(text, row)* (the header has its own font),
+    in whole *unit* rounded up, a cell merged across columns left out, and
+    never under FIT_MIN. Not layout_widths, the padding's count: ISSUES_LOG
+    "A fit that counted what the file pads".
+    """
+    spans, covered = merge_map(rows)
+    widths = [0] * max((len(row) for row in rows), default=0)
+    for r, row in enumerate(rows):
+        for c, value in enumerate(row):
+            span = spans.get((r, c))
+            if (r, c) in covered or (span and span[1] > 1):
+                continue
+            drawn = max((measure(line, r) for line in cell_display_lines(value)),
+                        default=0)
+            widths[c] = max(widths[c], drawn)
+    unit = max(1, unit)
+    return [max(FIT_MIN, -(-px // unit)) for px in widths]
+
+
 def column_widths(rows):
     """How wide each column has to be to hold every cell in it.
 

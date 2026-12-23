@@ -387,6 +387,7 @@
   "_grid_drop_press_editor": "(self, pressed)",
   "_grid_fill_selection": "(self, sel, value, align=None, cols=None)",
   "_grid_first_line": "(self, info)",
+  "_grid_fit_widths": "(self, rows)",
   "_grid_fonts": "(self)",
   "_grid_grown_box": "(info, a, b)",
   "_grid_hand_moved": "(self, pressed, canvas, event)",
