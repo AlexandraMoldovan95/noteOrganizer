@@ -141,6 +141,11 @@ cell stays a bar; and a style turned off mid-word stops at the next letter.*
   table cell too.
 - **A table pasted from Excel or a web page keeps a "|" inside its cell.** It divided the
   cell, a column too many.
+- **Autofit makes a column as wide as its words.** A double-click on the line between two
+  columns, or Autofit column width(s), left the column wider than its words: it counted a
+  cell's lines side by side, the empty lines of a row dragged taller among them, and never
+  went under eight characters. A column now fits its widest line, four characters at least,
+  and changing one column of a table made on the phone no longer changes the others' widths.
 
 ## [1.1.0] — 2026-12-18
 

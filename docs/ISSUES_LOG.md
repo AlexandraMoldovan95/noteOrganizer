@@ -245,6 +245,7 @@ is in the table below as well.
 | [The minimum Windows that kept a person out](#the-minimum-windows-that-kept-a-person-out) | A minimum version is a promise to the people below it too: set it at what the app needs, with a tested floor beneath it, not at the oldest version at hand. | 1.0.1 |
 | [The tip that lived a third of a second](#the-tip-that-lived-a-third-of-a-second) | A rule that sorts windows by how they look catches every window that looks the same: ask which of them are there for another reason. | — |
 | [An off the next letter missed](#an-off-the-next-letter-missed) | Turning a style off is a choice to hold, not the absence of one; a check that calls a handler by hand walks a road no key takes. | — |
+| [A fit that counted what the file pads](#a-fit-that-counted-what-the-file-pads) | One count can serve two purposes: when the drawing learns a rule, ask what else works out the same width. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -7044,6 +7045,35 @@ the keyboard; the check counts every `focus_set` on the note during the press, a
 nobody chose. Give the keys to the likeliest target at once, and let the rarer gesture take them
 back when it declares itself. And a check of where the keyboard ends up proves nothing about
 where it went on the way: ask the route, not only the destination.
+
+### A fit that counted what the file pads
+
+**Symptom (the owner, 23 December 2026, on the phone's 1.3.1 before it went out):** Fit this
+column and Fit all columns left the box wider than its words, and she had to drag it back to
+what she wanted. The desktop's Autofit, by a double-click on a column's line or from the menu,
+did the same.
+
+**Root cause:** Autofit took its width from `layout_widths`, the count the file is padded by so
+its columns line up as text: a cell's every line joined, `<br>` and all, the spaces its
+alignment needs, and the floor of eight. The grid draws something else, a cell's widest line,
+measured in its font, as a comment in `_build_table_grid` had said since the drawing learnt it.
+A row dragged taller pads its cells with empty lines, so "fuel" in it, stored `fuel<br><br>`,
+fitted to twelve characters; a cell of two lines fitted to both side by side; a short word to
+eight.
+
+The sweep by the mechanism found a second road. A table with no separator, as the phone makes
+them, gets one at the first column changed (`_grid_column_mechanics`), and every other column
+was given that same count as its width: one column made wider moved the rest.
+
+**Fix:** `core_tables.fit_widths` measures each column as the grid draws it: its widest line,
+the header in its bold font, a cell merged across columns left out, in whole characters of the
+"0" a set width is drawn in, rounded up, and never under four, the fewest dashes that read back
+as a width. A separator put in gives no column a width it was not asked for. The phone was
+fixed in the same change, by the same rule.
+
+**Takeaway:** one count can serve two purposes, how the file is padded and how wide the grid
+draws, and a function kept for one is a guess for the other. When the drawing learns a rule, ask
+what else works out the same width.
 
 ## Theming & performance
 
