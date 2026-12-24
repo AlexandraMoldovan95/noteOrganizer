@@ -7112,6 +7112,55 @@ check('a wide table shows its own horizontal scrollbar',
       and _gW['hbar'].winfo_manager() == 'pack')
 set_body('')
 
+# ---- A MERGED CELL IS ONE CELL: NO EDGE INSIDE IT, ITS WORDS ALONE ----
+# The owner, on the phone's 1.3.1, the same here: a cell merged down kept
+# the line between its rows -- a grabbable rule here, in the middle of the
+# cell -- and a merge of a row dragged taller put its empty lines between
+# the words, its first row then taller than any drag could make it again.
+set_body('| Head | Two |\n| a | top<br><br> |\n| b | ^ |')
+app._render_table_grids()
+app.update()
+_gM = app._grid_at_line(1)
+_mc = _gM['cells'][(1, 1)]
+check('a cell merged down: its empty lines are not its first row\'s height',
+      _gM['row_y'][2] - _gM['row_y'][1] == _gM['row_h']
+      and _mc['h'] == 2 * _gM['row_h'])
+_tyM = [float(_gM['canvas'].coords(t)[1]) for t in _mc['texts']]
+check(f"...and its words are drawn in its middle, not high with them ({_tyM}, "
+      f"{_mc['y']}+{_mc['h']})",
+      bool(_tyM) and all(_mc['y'] + _mc['h'] / 4 < y < _mc['y'] + 3 * _mc['h'] / 4
+                         for y in _tyM))
+check('the line between its rows is no rule to grab inside it; beside it, it is',
+      app._grid_row_boundary_at(_gM, _gM['row_y'][2], _mc['x'] + _mc['w'] / 2) is None
+      and app._grid_row_boundary_at(_gM, _gM['row_y'][2],
+                                    _gM['cells'][(1, 0)]['x'] + 5) == 1)
+set_body('| Head | Two |\n| wide | < |\n| c | d |')
+app._render_table_grids()
+app.update()
+_gWm = app._grid_at_line(1)
+_wc = _gWm['cells'][(1, 0)]
+check('the line between two columns is no rule inside a cell merged across them',
+      app._grid_boundary_at(_gWm, _gWm['col_x'][1], _wc['y'] + _wc['h'] / 2) is None
+      and app._grid_boundary_at(_gWm, _gWm['col_x'][1],
+                                _gWm['cells'][(2, 0)]['y'] + 5) == 0)
+_mj = '| Head | Two |\n| x | top<br><br> |\n| y | low |'
+set_body(_mj)
+app._apply_formatting(app.body_text, [
+    {'start': _mj.index('low'), 'end': _mj.index('low') + 3, 'style': 'bold'}])
+app._render_table_grids()
+app.update()
+app._grid_merge_selection({'info': app._grid_at_line(1), 'box': (1, 1, 2, 1)})
+app.update()
+_gJ = app._grid_at_line(1)
+_bJ = app.body_text.get('1.0', 'end-1c')
+_stJ = sorted((s['style'], _bJ[s['start']:s['end']])
+              for s in app._extract_formatting(app.body_text))
+check(f"a merge down of a row dragged taller joins the words alone, the bold "
+      f"still on its word ({_gJ['cells'][(1, 1)]['value']!r}, {_stJ})",
+      _gJ['cells'][(1, 1)]['value'] == 'top low'
+      and _gJ['cells'][(1, 1)]['rs'] == 2 and _stJ == [('bold', 'low')])
+set_body('')
+
 # ---- A NARROWED COLUMN'S WORDS RUN ONTO A ROW MADE TALLER ----
 # A column narrowed by hand cuts its words with "…"; a row dragged taller
 # lets them run onto its lines (the owner, 2026-12-22). Read from the

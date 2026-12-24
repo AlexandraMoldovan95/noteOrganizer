@@ -96,6 +96,32 @@ def cell_display_lines(value):
     return (value or "").split(LINE_BREAK)
 
 
+def cell_without_padding(value):
+    """A cell's words, without the empty ``<br>`` lines a row dragged
+    taller left at their end: the row's height, not words. Empty when the
+    cell holds nothing else. A merge joins its cells by these (ISSUES_LOG
+    "A merged cell that was still two").
+    """
+    parts = cell_display_lines(value)
+    while parts and not parts[-1].strip():
+        parts.pop()
+    return LINE_BREAK.join(parts).rstrip()
+
+
+def merged_words(values, one_row=False):
+    """The words a merge keeps, from its cells' *values* in reading order:
+    each one's words (cell_without_padding) joined by a space, the empty
+    ones left out.
+    In *one_row* the merged cell is one of its row's cells and keeps the row
+    as tall as its tallest piece made it, its empty lines after the words."""
+    values = list(values)
+    words = " ".join(w for w in (cell_without_padding(v) for v in values) if w)
+    if one_row:
+        tallest = max([len(cell_display_lines(v)) for v in values] or [1])
+        words += LINE_BREAK * max(0, tallest - len(cell_display_lines(words)))
+    return words
+
+
 def split_row(line):
     """The cells of a row, without their padding.
 

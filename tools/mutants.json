@@ -22181,5 +22181,150 @@
       "qa1"
     ],
     "expect": "killed"
+  },
+  {
+    "id": "OC01",
+    "about": "A merge joins its cells whole: a taller row's empty lines come between the words, and hold a merge down's first row taller than a drag reaches (the owner, on the phone's 1.3.1)",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        rows[r0][c0] = core_tables.merged_words(values, one_row=(r0 == r1))\n",
+        "replace": "        rows[r0][c0] = \" \".join(v for v in values if v)\n"
+      }
+    ],
+    "must_fail": [
+      "a merge down of a row dragged taller joins the words alone"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC02",
+    "about": "A cell's words keep the empty lines a taller row left at their end",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "    while parts and not parts[-1].strip():\n        parts.pop()\n    return LINE_BREAK.join(parts).rstrip()\n",
+        "replace": "    return LINE_BREAK.join(parts).rstrip()\n"
+      }
+    ],
+    "must_fail": [
+      "cell_without_padding drops only the empty lines at a cell's end",
+      "a merge down joins the words alone, an empty piece left out"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC03",
+    "about": "A merge in one row loses the row's height its pieces held",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "    if one_row:\n        tallest = max(",
+        "replace": "    if False:\n        tallest = max("
+      }
+    ],
+    "must_fail": [
+      "a merge in one row keeps the row as tall as it was"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC04",
+    "about": "A cell merged down counts its empty lines in its first row, which no drag reaches: the row stays taller than its words",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                if merges.get((r, c), (1, 1))[0] > 1:\n                    value = core_tables.cell_without_padding(value)\n                n = max(n, len(core_tables.cell_display_lines(value)))\n",
+        "replace": "                n = max(n, len(core_tables.cell_display_lines(value)))\n"
+      }
+    ],
+    "must_fail": [
+      "a cell merged down: its empty lines are not its first row's height"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC05",
+    "about": "The line between a merged cell's rows is a rule to grab in the middle of the cell, where none is drawn",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                if x is not None and self._grid_merge_over(\n                        info, row_y[r], x, across=False):\n                    return None\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "the line between its rows is no rule to grab inside it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC06",
+    "about": "The line between two columns is a rule to grab inside a cell merged across them",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                if y is not None and self._grid_merge_over(\n                        info, info[\"col_x\"][c], y, across=True):\n                    return None\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "the line between two columns is no rule inside a cell merged across them"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC07",
+    "about": "A merge's styles are laid by each piece's whole text, its empty lines counted: a later piece's bold lands off its word",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                        offset += own + 1\n",
+        "replace": "                        offset += len(part[\"value\"]) + 1\n"
+      }
+    ],
+    "must_fail": [
+      "a merge down of a row dragged taller joins the words alone"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OC08",
+    "about": "A cell merged down is drawn with its empty lines: its words sit high, at the cell's top",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        if cell.get(\"rs\", 1) > 1:\n            # Merged down, its words alone",
+        "replace": "        if False:\n            # Merged down, its words alone"
+      }
+    ],
+    "must_fail": [
+      "...and its words are drawn in its middle, not high with them"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
   }
 ]
