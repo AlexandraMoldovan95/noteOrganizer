@@ -22054,5 +22054,132 @@
       "qa1"
     ],
     "expect": "killed"
+  },
+  {
+    "id": "FF01",
+    "about": "Autofit by the menu or a double-click counts a cell's lines side by side, a taller row's empty lines among them, and never goes under eight: the box wider than its words (the owner, on the phone's 1.3.1)",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "    def _grid_autofit_col(self, info, c):\n        def mutate(sep_cols, rows, aligns):\n            widths = self._grid_fit_widths(rows)\n",
+        "replace": "    def _grid_autofit_col(self, info, c):\n        def mutate(sep_cols, rows, aligns):\n            widths = core_tables.layout_widths(rows, aligns)\n"
+      }
+    ],
+    "must_fail": [
+      "Fit fits a taller row to its word, not its empty lines"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "FF02",
+    "about": "Autofit over a selection counts the padding, not the widest line drawn",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            widths = self._grid_fit_widths(rows)\n            for c in range(c0, min(c1 + 1, len(sep_cols))):\n",
+        "replace": "            widths = core_tables.layout_widths(rows, aligns)\n            for c in range(c0, min(c1 + 1, len(sep_cols))):\n"
+      }
+    ],
+    "must_fail": [
+      "Fit over a selection fits each column to its words"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "FF03",
+    "about": "Fit measures a cell joined, its <br> markers and empty lines and all",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "            drawn = max((measure(line, r) for line in cell_display_lines(value)),\n                        default=0)\n",
+        "replace": "            drawn = measure(value, r)\n"
+      }
+    ],
+    "must_fail": [
+      "a row made taller fits its word, not its empty lines",
+      "a cell of two lines fits its wider line"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "FF04",
+    "about": "Fit counts a cell merged across columns in its first column, which the grid draws across them",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "            if (r, c) in covered or (span and span[1] > 1):\n                continue\n            drawn = max(",
+        "replace": "            if (r, c) in covered:\n                continue\n            drawn = max("
+      }
+    ],
+    "must_fail": [
+      "a cell across columns is left out, as the grid leaves it"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "FF05",
+    "about": "Fit never goes under eight characters: a short word's column wider than its word",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "    return [max(FIT_MIN, -(-px // unit)) for px in widths]\n",
+        "replace": "    return [max(MIN_COLUMN, -(-px // unit)) for px in widths]\n"
+      }
+    ],
+    "must_fail": [
+      "never under the fewest dashes that read as a width"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "FF06",
+    "about": "Fit rounds a measured width down, and a set width cuts the last letter to a \"…\"",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "    return [max(FIT_MIN, -(-px // unit)) for px in widths]\n",
+        "replace": "    return [max(FIT_MIN, px // unit) for px in widths]\n"
+      }
+    ],
+    "must_fail": [
+      "the header in its own font, rounded up to whole characters"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "FF07",
+    "about": "A separator put in gives every other column the padding's count: one column made wider moves the rest",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            sep_cols = [{\"width\": None, \"align\": None, \"hidden\": False}\n                        for _ in core_tables.column_widths(rows)]\n",
+        "replace": "            sep_cols = [{\"width\": width, \"align\": None, \"hidden\": False}\n                        for width in core_tables.layout_widths(rows, aligns)]\n"
+      }
+    ],
+    "must_fail": [
+      "a separator put in leaves the other columns drawn as they were"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
   }
 ]

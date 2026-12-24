@@ -71,6 +71,37 @@ check(f"a column is as wide as its widest cell ({_wide})",
 check(f"and never narrower than the floor ({_wide})",
       all(w >= tables.MIN_COLUMN for w in _wide))
 
+# --- what Fit writes ----------------------------------------------------
+# A column's widest line as the grid draws it. Fit once wrote the padding's
+# count, a cell's lines joined with their <br> markers: the owner, on the
+# phone's 1.3.0, found the box wider than its words, and the desktop did it
+# too. Measured here in characters; the grid measures in its fonts.
+def _fit(rows, measure=lambda text, r: len(text), unit=1):
+    return tables.fit_widths(rows, measure, unit)
+
+
+_fit_taller = _fit([["Item", "Cost"], ["fuel" + tables.LINE_BREAK * 2, "120"]])
+check(f"a row made taller fits its word, not its empty lines ({_fit_taller})",
+      _fit_taller[0] == len("fuel"))
+_fit_lines = _fit([["Item"], ["Oil change" + tables.LINE_BREAK
+                              + "every 10,000 km"]])
+check(f"a cell of two lines fits its wider line ({_fit_lines})",
+      _fit_lines == [len("every 10,000 km")])
+_fit_merged = _fit([["Item", "Cost"],
+                    ["a cell across both columns", tables.MERGE_LEFT],
+                    ["fuel", "120"]])
+check(f"a cell across columns is left out, as the grid leaves it ({_fit_merged})",
+      _fit_merged == [4, 4])
+_fit_short = _fit([["A", ""], ["x", ""]])
+check(f"never under the fewest dashes that read as a width ({_fit_short})",
+      _fit_short == [tables.FIT_MIN, tables.FIT_MIN])
+_fit_head = _fit([["Header"], ["ab"]],
+                 measure=lambda text, r: len(text) * (3 if r == 0 else 2),
+                 unit=4)
+check(f"the header in its own font, rounded up to whole characters ({_fit_head})",
+      _fit_head == [5])
+check("no rows, no widths", _fit([]) == [])
+
 _padded = tables.format_table([["Name", "Qty"], ["Milk", "2"]])
 check(f"a table is padded to line up ({_padded[0]!r})",
       len(_padded[0]) == len(_padded[1]))

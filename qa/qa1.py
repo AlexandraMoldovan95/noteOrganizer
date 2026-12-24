@@ -8578,6 +8578,55 @@ check('a duplicated table comes back at the SAME column widths',
       len(_blkH) == 2 and _sepSrcH.strip() == _sepNewH.strip())
 set_body('')
 
+
+# ---- FIT: A COLUMN'S WIDEST LINE, AS THE GRID DRAWS IT ----
+# The owner, on the phone's 1.3.0: Fit left the box wider than its words,
+# and the desktop did it too. Fit wrote the padding's count -- a cell's
+# lines joined, <br> markers and all, and the floor of eight -- so a row
+# made taller fitted "fuel" to twelve. Fitted, the words fit, with not a
+# character to spare, by the menu's road and by a selection's.
+def _fit_snug(c, header, words):
+    _hf, _cf = app._grid_fonts()
+    _unit = _cf.measure('0')
+    _need = max([_hf.measure(header)] + [_cf.measure(w) for w in words])
+    _cols = core_tables.parse_separator(app.body_text.get('2.0', '2.end'))
+    _width = _cols[c]['width'] if c < len(_cols) else None
+    return (_width is not None and _width * _unit >= _need
+            and (_width == core_tables.FIT_MIN
+                 or (_width - 1) * _unit < _need)), _width
+
+
+set_body('| Item | Cost |' + chr(10) + '| --- | --- |' + chr(10)
+         + '| fuel<br><br> | 120 |')
+app._render_table_grids()
+app.update()
+app._grid_autofit_col(app._grid_at_line(1), 0)
+app.update()
+_okF, _wF = _fit_snug(0, 'Item', ['fuel'])
+check(f'Fit fits a taller row to its word, not its empty lines ({_wF})', _okF)
+app._grid_autofit_cols(app._grid_at_line(1), 0, 1)
+app.update()
+_okF2, _wF2 = _fit_snug(1, 'Cost', ['120'])
+check(f'Fit over a selection fits each column to its words ({_wF2})', _okF2)
+
+# A separator put in holds no widths. A phone's table has none, and one
+# column made wider gave every other the padding's count: a cell of two
+# lines then stood as wide as both lines side by side.
+set_body('| Item | Note |' + chr(10) + '| fuel | one line<br>and another line |')
+app._render_table_grids()
+app.update()
+_iC = app._grid_at_line(1)
+_noteW0 = _iC['col_x'][2] - _iC['col_x'][1]
+app._grid_set_col_width(_iC, 0, 20)
+app.update()
+_iC = app._grid_at_line(1)
+_noteW1 = _iC['col_x'][2] - _iC['col_x'][1]
+_sepC = core_tables.parse_separator(app.body_text.get('2.0', '2.end'))
+check(f'a separator put in leaves the other columns drawn as they were '
+      f'({_noteW0} -> {_noteW1})',
+      _noteW1 == _noteW0 and len(_sepC) > 1 and _sepC[1]['width'] is None)
+set_body('')
+
 # The checkbox through the REAL popup: caret and scroll stay put.
 set_body('top' + chr(10) + '| a | b |' + chr(10) + '| --- | --- |'
          + chr(10) + '|   |   |' + chr(10) + ('low ' * 200))
