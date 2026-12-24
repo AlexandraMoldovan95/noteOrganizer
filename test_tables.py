@@ -627,6 +627,69 @@ _tall = tables.merged_words(["a<br>b", "c"], one_row=True)
 check(f"...and adds no lines to words already that tall ({_tall!r})",
       _tall == "a<br>b c")
 
+# --- a merged cell's room, and rows and columns put in or taken out through it
+# The owner, 2026-12-25: a merged cell's long words cut short and Autofit
+# shrinking it; Insert column right on it landing inside it and splitting it.
+import copy as _copy
+_mr = [["Item", "Cost", "Note"], ["fuel", "long words", "<"], ["tolls", "45", "cash"]]
+check("a column put in inside a merged cell holds '<' there, nothing elsewhere",
+      tables.column_inserted(_mr, 2) == ["", "<", ""]
+      and tables.column_inserted(_mr, 1) == ["", "", ""]
+      and tables.column_inserted(_mr, 3) == ["", "", ""])
+_wide = _copy.deepcopy(_mr)
+for _r, _v in enumerate(tables.column_inserted(_mr, 2)):
+    _wide[_r].insert(2, _v)
+check("...and the merged cell widens over it",
+      tables.merge_map(_wide)[0] == {(1, 1): (1, 3)})
+_down = [["A", "x"], ["M", "y"], ["^", "z"], ["B", "w"]]
+_block = [["h", "h2", "h3"], ["M", "<", "c"], ["^", "<", "d"], ["e", "f", "g"]]
+check("a row put in inside a merged cell: '^' under its first column, '<' under the rest",
+      tables.row_inserted(_down, 2, 2) == ["^", ""]
+      and tables.row_inserted(_down, 3, 2) == ["", ""]
+      and tables.row_inserted(_block, 2, 3) == ["^", "<", ""])
+_grown = _copy.deepcopy(_block)
+_grown.insert(2, tables.row_inserted(_block, 2, 3))
+check("...and a 2x2 merged cell grows to three rows",
+      tables.merge_map(_grown)[0] == {(1, 0): (3, 2)})
+_got, _moved = tables.delete_rows(_copy.deepcopy(_down), 1, 1)
+check(f"a merged cell's first row deleted: its words stay, nothing merges up ({_got})",
+      _got == [["A", "x"], ["M", "z"], ["B", "w"]] and tables.merge_map(_got)[0] == {}
+      and _moved == {(1, 0): (1, 0)})
+_three = [["A", "x"], ["M", "y"], ["^", "z"], ["^", "q"], ["B", "w"]]
+_got, _moved = tables.delete_rows(_copy.deepcopy(_three), 1, 1)
+check(f"...a three-row one keeps two ({_got})",
+      _got == [["A", "x"], ["M", "z"], ["^", "q"], ["B", "w"]]
+      and tables.merge_map(_got)[0] == {(1, 0): (2, 1)})
+_got, _moved = tables.delete_rows(_copy.deepcopy(_down), 2, 2)
+check("a merged cell's second row deleted: it shrinks, its words in place",
+      _got == [["A", "x"], ["M", "y"], ["B", "w"]] and _moved == {})
+_got, _moved = tables.delete_columns([["A", "M", "<", "D"], ["e", "f", "g", "h"]], [1])
+check(f"a merged cell's first column deleted: its words stay, A swallows nothing ({_got})",
+      _got == [["A", "M", "D"], ["e", "g", "h"]] and tables.merge_map(_got)[0] == {}
+      and _moved == {(0, 1): (0, 1)})
+_got, _moved = tables.delete_columns([["A", "M", "<", "<", "D"]], [2])
+check("a merged cell's middle column deleted: it shrinks",
+      _got == [["A", "M", "<", "D"]] and tables.merge_map(_got)[0] == {(0, 1): (1, 2)})
+_got, _moved = tables.delete_columns(_copy.deepcopy(_block), [0])
+check(f"a 2x2 merged cell's first column deleted: one column, two rows ({_got})",
+      _got == [["h2", "h3"], ["M", "c"], ["^", "d"], ["f", "g"]]
+      and tables.merge_map(_got)[0] == {(1, 0): (2, 1)})
+_got, _moved = tables.delete_columns(_copy.deepcopy(_block), [0, 1])
+check("both its columns deleted: it goes with them",
+      _got == [["h3"], ["c"], ["d"], ["g"]] and tables.merge_map(_got)[0] == {})
+_w = [72, 56, 72]
+tables.share_span_room(_w, [(1, 2, 300)], lambda c: True)
+check(f"a merged cell's missing room, shared evenly ({_w})", _w == [72, 142, 158])
+_w = [72, 56, 72]
+tables.share_span_room(_w, [(1, 2, 301)], lambda c: c != 2)
+check(f"...a column with a set width keeping its own ({_w})", _w == [72, 229, 72])
+_w = [8, 8]
+tables.share_span_room(_w, [(0, 1, 60)], lambda c: True, cap=26)
+check(f"...none past the cap ({_w})", _w == [26, 26])
+_w = [100, 100]
+tables.share_span_room(_w, [(0, 1, 150)], lambda c: True)
+check("...and nothing given where the room is there", _w == [100, 100])
+
 print()
 print(f"FAILURES: {fails if fails else 'none'}")
 

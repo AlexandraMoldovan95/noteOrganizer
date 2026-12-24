@@ -21568,8 +21568,8 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "        del rows[r0:r1 + 1]\n        del aligns[r0:r1 + 1]\n",
-        "replace": "        del rows[r0:r0 + 1]\n        del aligns[r0:r0 + 1]\n"
+        "find": "        rows, moved = core_tables.delete_rows(rows, r0, r1)\n        del aligns[r0:r1 + 1]\n",
+        "replace": "        rows, moved = core_tables.delete_rows(rows, r0, r0)\n        del aligns[r0:r0 + 1]\n"
       }
     ],
     "must_fail": [
@@ -21639,13 +21639,13 @@
     "about": "a merge cut by a deleted column, in a row the selection never reached, joins the cell left of the cut",
     "edits": [
       {
-        "file": "note_organizer.py",
-        "find": "            if any(ac <= c < ac + cs for c in delete):\n",
-        "replace": "            if False:\n"
+        "file": "noteorganizer/core/tables.py",
+        "find": "    merges, moved = _cut_merges(rows, cols, 1)\n",
+        "replace": "    merges, moved = [], {}\n"
       }
     ],
     "must_fail": [
-      "a merge cut by a deleted column comes apart instead of joining"
+      "a merge cut by a deleted column shrinks, keeping its words, instead of joining"
     ],
     "suites": [
       "qa1"
@@ -22061,8 +22061,8 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "    def _grid_autofit_col(self, info, c):\n        def mutate(sep_cols, rows, aligns):\n            widths = self._grid_fit_widths(rows)\n",
-        "replace": "    def _grid_autofit_col(self, info, c):\n        def mutate(sep_cols, rows, aligns):\n            widths = core_tables.layout_widths(rows, aligns)\n"
+        "find": "            widths = self._grid_fit_widths(rows, sep_cols, {c})\n",
+        "replace": "            widths = dict(enumerate(core_tables.layout_widths(rows, aligns)))\n"
       }
     ],
     "must_fail": [
@@ -22079,8 +22079,8 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "            widths = self._grid_fit_widths(rows)\n            for c in range(c0, min(c1 + 1, len(sep_cols))):\n",
-        "replace": "            widths = core_tables.layout_widths(rows, aligns)\n            for c in range(c0, min(c1 + 1, len(sep_cols))):\n"
+        "find": "            widths = self._grid_fit_widths(\n                rows, sep_cols, range(c0, min(c1 + 1, len(sep_cols))))\n",
+        "replace": "            widths = {c: w for c, w in enumerate(core_tables.layout_widths(rows, aligns))\n                      if c0 <= c <= c1 and c < len(sep_cols)}\n"
       }
     ],
     "must_fail": [
@@ -22321,6 +22321,205 @@
     ],
     "must_fail": [
       "...and its words are drawn in its middle, not high with them"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD01",
+    "about": "A cell merged across columns is no column's own and gets no room: its words are cut short (the owner, 2026-12-25)",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        core_tables.share_span_room(col_w, self._grid_span_needs(rows, merges),\n                                    lambda c: c in natural)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a cell merged across columns has room for its words"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD02",
+    "about": "Autofit leaves a cell merged across columns out: its column shrinks to the other cells and the merged words are cut (the owner, 2026-12-25)",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        core_tables.share_span_room(full, self._grid_span_needs(rows, merges),\n                                    lambda c: c in fitting)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "Autofit beside a column set by hand gives the merged words their room"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD03",
+    "about": "A column put in inside a merged cell is left empty: the merge moves onto it and the words are left alone, cut short (the owner, 2026-12-25)",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            row.insert(min(at, len(row)), value)\n",
+        "replace": "            row.insert(min(at, len(row)), \"\")\n"
+      }
+    ],
+    "must_fail": [
+      "a column put in through a merged cell widens it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD04",
+    "about": "A row put in inside a merged cell is left empty: the merge below it jumps onto the new empty cell",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        blank = core_tables.format_table(\n            [core_tables.row_inserted(rows, at, ncols)])[0]\n",
+        "replace": "        blank = core_tables.blank_table(1, ncols)[0]\n"
+      }
+    ],
+    "must_fail": [
+      "a row put in through a merged cell lengthens it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD05",
+    "about": "Insert column right on a merged cell puts the column inside it, left of the column clicked (the owner, 2026-12-25)",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            command=lambda: self._grid_insert_col(info, c + cell[\"cs\"]))\n",
+        "replace": "            command=lambda: self._grid_insert_col(info, c + 1))\n"
+      }
+    ],
+    "must_fail": [
+      "Insert column right on a merged cell puts it after all of it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD06",
+    "about": "Insert row below on a cell merged down puts the row inside it",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            command=lambda: self._grid_insert_row(info, r + cell[\"rs\"]))\n",
+        "replace": "            command=lambda: self._grid_insert_row(info, r + 1))\n"
+      }
+    ],
+    "must_fail": [
+      "Insert row below on a merged cell puts it under all of it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD07",
+    "about": "A merged cell whose first row or column is deleted loses its words with it",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "        rows[at[0]][at[1]] = words\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a merged cell's first row deleted: its words stay, nothing merges up",
+      "a merged cell's first column deleted: its words stay, A swallows nothing"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD08",
+    "about": "A merged cell a delete cuts through is not written back: what is left of it comes apart",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "    del rows[r0:r1 + 1]\n    return _write_merges(rows, merges), moved\n",
+        "replace": "    del rows[r0:r1 + 1]\n    return rows, moved\n"
+      }
+    ],
+    "must_fail": [
+      "...a three-row one keeps two"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD09",
+    "about": "A merged cell's words moved by a delete leave their styles behind: its bold is gone",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "            source=lambda rr, c: moved.get(\n                (rr, c), (rr if rr < r0 else rr + k, c)))\n",
+        "replace": "            source=lambda rr, c: (rr if rr < r0 else rr + k, c))\n"
+      }
+    ],
+    "must_fail": [
+      "a merged cell's first row deleted: its words stay, bold"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD10",
+    "about": "A merged cell's missing room is given whole to each column it spans, not shared: its columns far wider than its words",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "            share, rest = divmod(short, len(grow))\n",
+        "replace": "            share, rest = short, 0\n"
+      }
+    ],
+    "must_fail": [
+      "a merged cell's missing room, shared evenly"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OD11",
+    "about": "A column with a set width grows for a merged cell's words, the width the person set ignored",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                                    lambda c: c in natural)\n",
+        "replace": "                                    lambda c: True)\n"
+      }
+    ],
+    "must_fail": [
+      "a column with a set width keeps it"
     ],
     "suites": [
       "qa1"
