@@ -173,7 +173,7 @@ The welcome note no longer shows red underlines on a Windows set to US English. 
 A smaller package that installs and updates quicker.
 ```
 
-For 1.2.0, from its section in the changelog, released with the phone's 1.3.0. Shorter from
+For 1.2.0, from its section in the changelog, released with the phone's 1.3.1. Shorter from
 here on, the owner's choice of 2026-12-23: people read a store's notes in seconds, and the
 changelog keeps the detail. Every change a person sees is still named, with any step it needs;
 what only decorates is left to the changelog.
@@ -182,6 +182,7 @@ what only decorates is left to the changelog.
 • Tables: drag a row taller to see all the words in a narrow column.
 • Tables: "|" now stays in a cell, also when pasted from Excel or a web page.
 • Turning off a colour or style in the middle of a word now works at once.
+• Tables: Autofit now makes a column as wide as its words.
 ```
 
 ### Search terms
