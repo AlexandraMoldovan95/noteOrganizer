@@ -146,6 +146,11 @@ cell stays a bar; and a style turned off mid-word stops at the next letter.*
   cell's lines side by side, the empty lines of a row dragged taller among them, and never
   went under eight characters. A column now fits its widest line, four characters at least,
   and changing one column of a table made on the phone no longer changes the others' widths.
+- **A merged cell is one cell.** The line it lost between its rows, or its columns, was still a
+  line to drag in the middle of it, the cursor turning to a resize arrow where none is drawn.
+  A merge of a row dragged taller put the row's empty lines between the words, and the merged
+  cell's first row stayed taller than any drag could make it again; a merge now keeps the words
+  alone, and a cell merged before this is drawn by its words alone too.
 
 ## [1.1.0] — 2026-12-18
 

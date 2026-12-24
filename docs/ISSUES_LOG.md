@@ -246,6 +246,7 @@ is in the table below as well.
 | [The tip that lived a third of a second](#the-tip-that-lived-a-third-of-a-second) | A rule that sorts windows by how they look catches every window that looks the same: ask which of them are there for another reason. | — |
 | [An off the next letter missed](#an-off-the-next-letter-missed) | Turning a style off is a choice to hold, not the absence of one; a check that calls a handler by hand walks a road no key takes. | — |
 | [A fit that counted what the file pads](#a-fit-that-counted-what-the-file-pads) | One count can serve two purposes: when the drawing learns a rule, ask what else works out the same width. | — |
+| [A merged cell that was still two](#a-merged-cell-that-was-still-two) | A merge promises the cells are one: when one sign of the old cells is found, look for the others in everything worked out per cell. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -7074,6 +7075,40 @@ fixed in the same change, by the same rule.
 **Takeaway:** one count can serve two purposes, how the file is padded and how wide the grid
 draws, and a function kept for one is a guess for the other. When the drawing learns a rule, ask
 what else works out the same width.
+
+### A merged cell that was still two
+
+**Symptom (the owner, 24 December 2026, on the phone's 1.3.1 from Internal testing):** a cell
+merged with the one under it still showed the old line between them, lit its lower part alone at
+a tap, and its bottom handle, in the middle of the cell, did not always stay where she left it.
+Merged, cells should be one new cell, until Split. The phone's story is in its own
+[issues log](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#a-merged-cell-that-was-still-two).
+The desktop draws a merged cell as one rectangle, but had two of the same mechanisms.
+
+**Root cause:** `_grid_merge_selection` joined its cells' values whole. A row dragged taller keeps
+its height as empty `<br>` lines at a cell's end, so "top" over "low", after a drag, came out
+"top", the empty lines, " low". In a merge down those lines are its first row's height, and
+`_grid_set_row_lines` leaves a cell merged down alone, so no drag reached them: the row stayed
+taller than its words. And the old edges were still rules: `_grid_boundary_at` and
+`_grid_row_boundary_at` asked only how near the pointer was to a column's x or a row's y, so in
+the middle of a merged cell the cursor turned to a resize arrow where no line is drawn, and a drag
+there resized the first of its rows or columns.
+
+**Fix:** `core_tables.merged_words` joins each cell's words alone (`cell_without_padding`); in
+one row the merged cell keeps the row as tall as it was, its empty lines after the words, and its
+pieces' styles are laid back by their words. A cell merged down is counted and drawn by its words
+alone, so one merged before this no longer holds its first row tall. A row's or a column's line
+is a rule only where no merged cell is drawn over it (`_grid_merge_over`). The phone was fixed in
+the same change.
+
+The fix's first run failed nine qa1 checks about "|" in a cell: the new helper was first named
+`cell_words`, a name `core/tables.py` already gave the function that keeps a "|" as "│", and the
+second definition replaced the first without a word. `tools/check_undefined_names.py` now fails
+on a function or class defined twice in one module or class body.
+
+**Takeaway:** a merge promises that the cells are one, and everything worked out per cell must
+keep it: what counts as a row's height, where an edge can be grabbed, not only the rectangle
+drawn. When one sign of the old cells is found, look for the others.
 
 ## Theming & performance
 

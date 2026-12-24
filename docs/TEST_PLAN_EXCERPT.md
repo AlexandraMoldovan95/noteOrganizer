@@ -1,7 +1,7 @@
 # How it's tested
 
 An excerpt from the manual test plan, a spreadsheet,
-[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,015 cases** on 23 December
+[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,019 cases** on 24 December
 2026. I walk it
 by hand on the packaged `.exe` before a release - a case I pass is one I've seen pass, and a
 pass that is the scripts' says so.
@@ -19,24 +19,25 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 23 December 2026: 1,015 cases, 1,014 walked and passed, 1 not yet
-walked: case 1122, whether a column fitted to its words reads well, left for
-my eye. Of the passes, 707 are mine, by hand, among them every
+Counted on 24 December 2026: 1,019 cases, 1,018 walked and passed, 1 not yet
+walked: case 1126, whether a merged cell reads as one cell, left for
+my eye. Of the passes, 708 are mine, by hand, among them every other
 case that needs my eye (case 1105, 📎 on the toolbar and a note's files
 above its text, judged on the documentation's photos; case 1108, how the two
 Turn off spelling in an underlined word's menu read, on the 1.1.0 .exe; case
 1116, a colour or Bold turned off where I am, run from the code on main;
 cases 1118 and 1119, a narrowed column's words on a row made taller and a
-"|" kept as a bar in a cell, run from the code of those changes), cases 1100 to 1102, added on 24 November for two fixes from
+"|" kept as a bar in a cell, run from the code of those changes; case 1122,
+a column fitted to its words, on 1.2.0 with Autofit fixed), cases 1100 to 1102, added on 24 November for two fixes from
 my own field test and a new way to delete and clear rows and columns, and
 four walked on the app installed from the Microsoft Store: case 686, the
 review button opening the app's page, on 1.0.0; case 704, every note kept
 through an uninstall and a reinstall on 1.0.0 and through the Store's
 update to 1.0.1; case 1103, 1.0.1 offered, installed and opened on
 Windows 11 23H2, the PC 1.0.0 had refused; and case 1113, the Store's
-update to 1.1.0, quicker than 1.0.1's, every note kept. 307 are the scripted suites':
+update to 1.1.0, quicker than 1.0.1's, every note kept. 310 are the scripted suites':
 294 run for the final audit on the source of 0.102.556 and marked
-*Claude (automated, final audit)*, and thirteen marked *Claude (automated)*,
+*Claude (automated, final audit)*, and sixteen marked *Claude (automated)*,
 each on its change's own code: case 1104, the calculator's keys, on 17
 December; cases 1106 and 1107, spelling turned off for one note or for
 all, cases 1109 and 1110, a note's files above its text, case 1111,
@@ -47,7 +48,10 @@ stopping at the next letter, case 1117, a narrowed column's words running
 onto a row dragged taller, and case 1095, a "|" in a cell kept as a bar
 that divides nothing, walked again for that change, on 22 December; cases
 1120 and 1121, Autofit making a column as wide as its words and a column
-changed on a phone's table leaving the others as they were, on 23 December: a pass
+changed on a phone's table leaving the others as they were, on 23 December;
+cases 1123 to 1125, a merge keeping the words alone, a merge in one row
+keeping the row's height, and no line to drag inside a merged cell, on 24
+December: a pass
 for what the suites walk, not a walk by hand like mine, with what they
 leave to the hand named in Actual Result.
 
@@ -56,8 +60,8 @@ leave to the hand named in Actual Result.
 | Priority | Cases |
 |---|---:|
 | High | 266 |
-| Medium | 472 |
-| Low | 277 |
+| Medium | 474 |
+| Low | 279 |
 
 ### The six largest areas
 
@@ -67,7 +71,7 @@ leave to the hand named in Actual Result.
 | Backup & Sharing | 108 |
 | Notes | 97 |
 | Recurrence | 88 |
-| Tables | 80 |
+| Tables | 84 |
 | Settings | 71 |
 
 ## The test case template, filled out four times
