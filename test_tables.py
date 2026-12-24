@@ -611,6 +611,22 @@ _long = [tables.glimpse(t, n) for t, n in (
 check(f"glimpse cuts through a word that holds more than half the room ({_long!r})",
       _long == ["Supercal…", "a https://ex…"])
 
+# --- a merge's words: without the empty lines a taller row left ------------
+# The owner, on the phone's 1.3.1 and the same on the desktop: a row dragged
+# taller, then merged, put its empty <br> lines between the words.
+_cw = [tables.cell_without_padding(v) for v in (
+    "top<br><br><br>", "Mon<br>early<br>", "<br><br>", "", "a b", "gym <br> ")]
+check(f"cell_without_padding drops only the empty lines at a cell's end ({_cw!r})",
+      _cw == ["top", "Mon<br>early", "", "", "a b", "gym"])
+check("a merge down joins the words alone, an empty piece left out",
+      tables.merged_words(["top<br><br><br>", "<br>", "low"]) == "top low")
+_row = tables.merged_words(["a<br><br>", "b"], one_row=True)
+check(f"a merge in one row keeps the row as tall as it was, words first ({_row!r})",
+      _row == "a b<br><br>")
+_tall = tables.merged_words(["a<br>b", "c"], one_row=True)
+check(f"...and adds no lines to words already that tall ({_tall!r})",
+      _tall == "a<br>b c")
+
 print()
 print(f"FAILURES: {fails if fails else 'none'}")
 

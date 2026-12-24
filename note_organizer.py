@@ -3573,6 +3573,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         """One cell's text as runs of equal style, one row of runs per
         display line, vertically centred in the cell. Returns the canvas
         item ids -- the caller keeps them to delete on redraw."""
+        if cell.get("rs", 1) > 1:
+            # Merged down, its words alone (the row it starts on counts
+            # them alone too): the empty lines at their end are a row's
+            # height, and centred with them the words sat high.
+            value = core_tables.cell_without_padding(value)
         state = core_tables.checkbox_state(value)
         if state is not None:
             # The cell IS a checkbox: drawn as a real box, not as text.
@@ -4100,22 +4105,46 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             return first + offsets[r]
         return first + r
 
-    def _grid_boundary_at(self, info, x):
-        """Which column's right edge sits within grabbing distance of x."""
+    def _grid_boundary_at(self, info, x, y=None):
+        """Which column's right edge sits within grabbing distance of x --
+        at height *y*, not where a merged cell is drawn over it: one cell
+        there, with no line to grab, the edge it lost moved its first
+        column (ISSUES_LOG "A merged cell that was still two")."""
         for c in range(1, len(info["col_x"])):
             if abs(x - info["col_x"][c]) <= 4:
+                if y is not None and self._grid_merge_over(
+                        info, info["col_x"][c], y, across=True):
+                    return None
                 return c - 1
         return None
 
-    def _grid_row_boundary_at(self, info, y):
+    def _grid_row_boundary_at(self, info, y, x=None):
         """Which row's bottom edge sits within grabbing distance of y --
         the vertical twin of the column rule, for dragging rows taller
-        or shorter."""
+        or shorter; at *x*, not inside a cell merged down over it."""
         row_y = info.get("row_y") or []
         for r in range(1, len(row_y)):
             if abs(y - row_y[r]) <= 4:
+                if x is not None and self._grid_merge_over(
+                        info, row_y[r], x, across=False):
+                    return None
                 return r - 1
         return None
+
+    def _grid_merge_over(self, info, edge, at, across):
+        """Whether a merged cell is drawn over the line at *edge* -- a
+        column's x when *across*, else a row's y -- where the pointer is
+        *at* along it."""
+        for cell in info["cells"].values():
+            if across:
+                inside = cell["x"] < edge < cell["x"] + cell["w"]
+                along = cell["y"] <= at < cell["y"] + cell["h"]
+            else:
+                inside = cell["y"] < edge < cell["y"] + cell["h"]
+                along = cell["x"] <= at < cell["x"] + cell["w"]
+            if inside and along:
+                return True
+        return False
 
     @_undo_atom
     def _grid_set_row_lines(self, info, r, lines):
@@ -4854,7 +4883,9 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         for width in col_w:
             col_x.append(col_x[-1] + width)
         natural = col_x[-1]
-        # A row is as tall as its tallest cell's line count.
+        # A row is as tall as its tallest cell's line count -- a cell merged
+        # down by its words alone: its empty lines held its first row taller
+        # than any drag reaches (ISSUES_LOG "A merged cell that was still two").
         row_lines = []
         for r, row in enumerate(rows):
             n = 1
@@ -4862,6 +4893,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 if (r, c) in covered or c in hidden_cols:
                     continue
                 value = row[c] if c < len(row) else ""
+                if merges.get((r, c), (1, 1))[0] > 1:
+                    value = core_tables.cell_without_padding(value)
                 n = max(n, len(core_tables.cell_display_lines(value)))
             row_lines.append(n)
         row_y = [0]
@@ -5042,9 +5075,10 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         press_x = info["canvas"].canvasx(event.x)
         press_y = info["canvas"].canvasy(event.y)
         # What the press grabs, read before the commit below can rebuild.
-        boundary = self._grid_boundary_at(info, press_x)
+        boundary = self._grid_boundary_at(info, press_x, press_y)
         row_boundary = (None if boundary is not None
-                        else self._grid_row_boundary_at(info, press_y))
+                        else self._grid_row_boundary_at(info, press_y,
+                                                        press_x))
         hit = (None if boundary is not None or row_boundary is not None
                else self._grid_cell_at_xy(info, press_x, press_y))
         cell = info["cells"].get(hit) if hit else None
@@ -6056,18 +6090,27 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                               f"{line_no}.{self._tk_col(line, pipes[c] + 1)}",
                               f"{line_no}.{self._tk_col(line, pipes[c + 1])}")
                 if not same:
+                    # Each piece by its words alone, as merged_words joins
+                    # them: a style past them, on a taller row's empty
+                    # lines, ends where the words end.
                     parts = [carried.get(k) for k in joined]
-                    if not (parts and all(parts) and line[s:e] == " ".join(
-                            p["value"] for p in parts)):
+                    if not (parts and all(parts)
+                            and core_tables.cell_without_padding(line[s:e])
+                            == core_tables.merged_words(
+                                p["value"] for p in parts)):
                         continue
                     offset = 0
                     for part in parts:
+                        own = len(core_tables.cell_without_padding(
+                            part["value"]))
                         for tag, a, z in part["runs"]:
+                            if a >= own:
+                                continue
                             lo = self._tk_col(line, s + offset + a)
-                            hi = self._tk_col(line, s + offset + z)
+                            hi = self._tk_col(line, s + offset + min(z, own))
                             b.tag_add(tag, f"{line_no}.{lo}",
                                       f"{line_no}.{hi}")
-                        offset += len(part["value"]) + 1
+                        offset += own + 1
                     continue
                 for tag, a, z in rec["runs"]:
                     b.tag_add(tag,
@@ -6491,7 +6534,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         into a double-click instead of a plain one, and without this a
         quick tick-untick only ticked."""
         canvas = info["canvas"]
-        boundary = self._grid_boundary_at(info, canvas.canvasx(event.x))
+        boundary = self._grid_boundary_at(info, canvas.canvasx(event.x),
+                                          canvas.canvasy(event.y))
         if boundary is not None:
             self._grid_resizing = None
             self._grid_autofit_col(info, boundary)
@@ -6507,10 +6551,10 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         """The cursor telegraphs a grabbable rule -- vertical or
         horizontal."""
         canvas = info["canvas"]
-        near = self._grid_boundary_at(info, canvas.canvasx(event.x))
+        x, y = canvas.canvasx(event.x), canvas.canvasy(event.y)
+        near = self._grid_boundary_at(info, x, y)
         near_row = (None if near is not None
-                    else self._grid_row_boundary_at(
-                        info, canvas.canvasy(event.y)))
+                    else self._grid_row_boundary_at(info, y, x))
         try:
             canvas.configure(cursor=(
                 "sb_h_double_arrow" if near is not None
@@ -6928,17 +6972,19 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                     for cc in range(ac, ac + cs):
                         if (rr, cc) != (ar, ac) and cc < len(rows[rr]):
                             rows[rr][cc] = ""
-        # Every swallowed cell's text moves into the merge, in reading order:
-        # an empty anchor lost its neighbour's "A".
-        pieces, piece_cells = [], []
+        # Every swallowed cell's text moves into the merge, in reading order
+        # (an empty anchor lost its neighbour's "A"), by its words alone
+        # (core_tables.merged_words; ISSUES_LOG "A merged cell that was still two").
+        values, piece_cells = [], []
         for r in range(r0, min(r1 + 1, len(rows))):
             for c in range(c0, min(c1 + 1, len(rows[r]))):
                 value = rows[r][c]
-                if value and value not in (core_tables.MERGE_LEFT,
-                                           core_tables.MERGE_UP):
-                    pieces.append(value)
+                if value in (core_tables.MERGE_LEFT, core_tables.MERGE_UP):
+                    continue
+                values.append(value)
+                if core_tables.cell_without_padding(value):
                     piece_cells.append((r, c))
-        rows[r0][c0] = " ".join(pieces)
+        rows[r0][c0] = core_tables.merged_words(values, one_row=(r0 == r1))
         for r in range(r0, min(r1 + 1, len(rows))):
             for c in range(c0, min(c1 + 1, len(rows[r]))):
                 if (r, c) == (r0, c0):

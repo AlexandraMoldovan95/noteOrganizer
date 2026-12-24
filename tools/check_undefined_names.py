@@ -21,6 +21,12 @@ Both were found by running the app, which is a slow and unreliable way to
 learn about it. This finds them by reading the source instead, before
 anything runs.
 
+Its twin, a name with two sources: a function or class defined a second
+time in the same module or class body replaces the first without a word.
+On 2026-12-24 a new `cell_words` in `core/tables.py` replaced the one that
+keeps a "|" typed in a cell, and only qa1 noticed (ISSUES_LOG "A merged
+cell that was still two"). A property's setter is not a second source.
+
 USAGE
 -----
     py tools/check_undefined_names.py note_organizer.py noteorganizer/core/*.py \
@@ -128,6 +134,35 @@ def missing_names(path):
     return sorted((n, ln) for n, ln in collector.used.items() if n not in known)
 
 
+def _second_source_allowed(node):
+    """A property's setter or deleter, an overload: defined again on purpose."""
+    for d in node.decorator_list:
+        text = ast.unparse(d)
+        if text.endswith((".setter", ".deleter", ".getter", ".register")) or "overload" in text:
+            return True
+    return False
+
+
+def defined_twice(path):
+    """Functions and classes defined twice in one module or class body.
+
+    Returns a sorted list of (where, first_line, second_line).
+    """
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+    bodies = [("", tree.body)] + [(n.name + ".", n.body) for n in ast.walk(tree)
+                                  if isinstance(n, ast.ClassDef)]
+    found = []
+    for owner, body in bodies:
+        seen = {}
+        for node in body:
+            if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                    and not _second_source_allowed(node)):
+                if node.name in seen:
+                    found.append((owner + node.name, seen[node.name], node.lineno))
+                seen[node.name] = node.lineno
+    return sorted(found)
+
+
 def main(argv):
     paths = argv[1:]
     if not paths:
@@ -138,19 +173,24 @@ def main(argv):
     failures = 0
     for path in paths:
         problems = missing_names(path)
+        twice = defined_twice(path)
         name = Path(path).name
-        if problems:
+        if problems or twice:
             failures += 1
             print(f"FAIL {name}")
             for n, line in problems:
                 print(f"       {n!r} used at line {line}, but never defined or imported")
+            for n, first, second in twice:
+                print(f"       {n!r} defined at line {first} and again at line {second}: "
+                      "the second replaces the first")
         else:
             print(f"ok   {name}")
 
     print()
     if failures:
-        print(f"{failures} file(s) reference names that do not exist.")
-        print("Most likely cause: code was moved and left an import behind.")
+        print(f"{failures} file(s) reference names that do not exist, or define one twice.")
+        print("Most likely cause: code was moved and left an import behind, "
+              "or a new name was already taken.")
         return 1
     print(f"All {len(paths)} file(s) resolve every name they use.")
     return 0

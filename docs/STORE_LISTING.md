@@ -183,6 +183,7 @@ what only decorates is left to the changelog.
 • Tables: "|" now stays in a cell, also when pasted from Excel or a web page.
 • Turning off a colour or style in the middle of a word now works at once.
 • Tables: Autofit now makes a column as wide as its words.
+• Tables: a merged cell acts as one cell, its words side by side.
 ```
 
 ### Search terms
