@@ -247,6 +247,7 @@ is in the table below as well.
 | [An off the next letter missed](#an-off-the-next-letter-missed) | Turning a style off is a choice to hold, not the absence of one; a check that calls a handler by hand walks a road no key takes. | — |
 | [A fit that counted what the file pads](#a-fit-that-counted-what-the-file-pads) | One count can serve two purposes: when the drawing learns a rule, ask what else works out the same width. | — |
 | [A merged cell that was still two](#a-merged-cell-that-was-still-two) | A merge promises the cells are one: when one sign of the old cells is found, look for the others in everything worked out per cell. | — |
+| [A merged cell with no room](#a-merged-cell-with-no-room) | A merged cell spans what other cells are measured by: every operation that counts per column or row must ask what it does to it. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -7109,6 +7110,44 @@ on a function or class defined twice in one module or class body.
 **Takeaway:** a merge promises that the cells are one, and everything worked out per cell must
 keep it: what counts as a row's height, where an edge can be grabbed, not only the rectangle
 drawn. When one sign of the old cells is found, look for the others.
+
+### A merged cell with no room
+
+**Symptom (the owner, 25 December 2026, on the desktop):** long words written in a cell merged
+across columns were cut short with "…"; Autofit on it made its column narrower, not wider, and
+again after she dragged it wider. Insert column right on the merged cell put every new column to
+the left of the column she had clicked. Two reviews of the tables, asked for afterwards, found
+the deletes' half on both apps: a merged cell's first row or column deleted, the cell before it
+swallowed the cell after it.
+
+**Root cause:** three places, one class: an operation worked out per column or row that a
+merged cell spans.
+- **Widths.** The grid's widths and Fit both leave a cell merged across columns out ("it would
+  stretch one column for text not in it"), and nothing gave it room after, so its words had only
+  what its columns' other cells needed.
+- **Inserts.** Insert column right asked for the clicked cell's column plus one, and a merged
+  cell's column is its first: the new column landed inside it. An empty cell put in there took
+  the merge's `<` after it as its own, so the merge moved onto the empty cell and the words were
+  left alone in a column of their own width. A row inside a merged cell did the same with `^`.
+- **Deletes.** A merged cell's first row deleted, the `^` under it moved up under the cell above,
+  which then swallowed the row: a plain cell, merged without a word. The desktop's column delete
+  took a merge apart, and its words with its first column; the phone's moved its `<` onto the
+  cell before.
+
+**Fix:** a merged cell across columns has the room its widest line needs: what its columns lack
+is shared evenly among those it spans that hold no set width (`core_tables.share_span_room`),
+when drawn and when fitted, Fit counting the columns it is not fitting as drawn. Columns set by
+hand keep their width, and when all of them are set the words are cut, as any cell's. Insert
+column right and Insert row below go after the whole merged cell, and a row or column put in
+through one widens it, as Excel's does (`column_inserted`, `row_inserted`). A row or column
+deleted through one shrinks it, and when its first goes its words stay in what is left of it,
+their styles with them (`delete_rows`, `delete_columns`): Excel loses them. The phone was fixed
+in the same change, by the same rules
+([its story](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#a-merged-cell-with-no-room)).
+
+**Takeaway:** a merged cell spans what other cells are measured by: their column, their row,
+their index. Every operation that counts per column or per row has to ask what it does to the
+cell spanning several, not only the drawing.
 
 ## Theming & performance
 

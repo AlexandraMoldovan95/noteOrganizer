@@ -151,6 +151,13 @@ cell stays a bar; and a style turned off mid-word stops at the next letter.*
   A merge of a row dragged taller put the row's empty lines between the words, and the merged
   cell's first row stayed taller than any drag could make it again; a merge now keeps the words
   alone, and a cell merged before this is drawn by its words alone too.
+- **A merged cell has room for its words, and rows and columns go through it as in Excel.** Long
+  words in a cell merged across columns were cut short, and Autofit made it narrower; it now
+  widens the columns it spans, never one whose width you set. Insert column right and Insert row
+  below on a merged cell put the column inside it, splitting it; they now go after it, and one
+  put in through a merged cell widens it. Deleting a merged cell's first row made the cell above
+  swallow the row under it, and deleting its first column lost its words; it now shrinks,
+  keeping them.
 
 ## [1.1.0] — 2026-12-18
 
