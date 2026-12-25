@@ -41,7 +41,7 @@ says how to move an action to a newer release.
 | Stories | Three scripts that press the buttons a person presses, restart the app and photograph it | On demand: by hand, or from the Actions tab | A screen that changed shape; a route nobody asked a check about |
 | Mutants | `tools/mutate.py` and its catalogue: the ones worth re-running, and 2 that test the runner | On demand, the same way. Most mutants were one-off runs while a fix was made, named in its commit | A check that stays green with its fix taken away |
 | Coverage | `tools/run_coverage.py` | Every pull request, with a floor of 80% | Code no test reaches |
-| The test plan | `NoteOrganizer_TestPlan.xlsx`, 1,019 cases on 24 December 2026 ([an excerpt](../docs/TEST_PLAN_EXCERPT.md)) | By a person, on the built `.exe` | What needs a person: how a screen reads, the built `.exe`, real hardware — each row says whether a script already walks it |
+| The test plan | `NoteOrganizer_TestPlan.xlsx`, 1,032 cases on 25 December 2026 ([an excerpt](../docs/TEST_PLAN_EXCERPT.md)) | By a person, on the built `.exe` | What needs a person: how a screen reads, the built `.exe`, real hardware — each row says whether a script already walks it |
 
 A fix lands with a check that fails when the fix is taken away, and a
 flaky check is treated as a bug in the check, never re-run until green
@@ -494,6 +494,17 @@ A new surface joins this list the moment it ships.
   what beats it: `_list_scrollbar_moved` clears `_list_restore_px`
   because "a deliberate drag beats a rebuild's still-pending restore",
   so a test that positions the view does the same.
+- **A note written behind the open editor is brought along, or the
+  editor's next save takes the change back.** The editor holds what it
+  loaded. A fixture that writes a field into `app.find_note(...)` while
+  that note is open leaves the two disagreeing, and whatever saves the
+  editor next writes the old value over the new one. qa5's series line
+  check wrote a long repeat rule that way and passed for two months;
+  on CI's windows-latest (2026-12-25) it read the line as "Every week
+  on Tue", one save in that moment having put the old rule back. The
+  app's own routes call `_editor_follows_external_change({id})` after
+  writing behind the editor, and a fixture does the same. A note that is
+  not open in the editor needs nothing.
 - **A fixture that does not do what its name says turns a
   measurement into a rumour.** A script studying the note checkboxes
   called `_toggle_note_selected` — which updates the set of selected ids

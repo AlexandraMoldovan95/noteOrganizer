@@ -573,15 +573,25 @@ _txtW = html_to_note(_doc, report=_cutW)[0]
 check(f"a pasted table with one 60,000-character cell over 3,500 rows stays "
       f"within the paste ceiling ({len(_txtW):,} chars)",
       len(_txtW) <= _CEIL)
-_doc = ("<table><tr><td>" + "x" * 240 + "</td><td>y</td></tr>"
-        + "<tr><td>a</td><td>b</td></tr>" * 400 + "</table>"
-        + "<p>" + "z" * 60000 + "</p>")
+# Its padding within MAX_TABLE_PADDING, about 16,500 spaces, so lined up, and
+# what it adds carries 88,000 characters past the ceiling.
+_doc = ("<table><tr><td>" + "x" * 1250 + "</td><td>" + "y" * 240 + "</td></tr>"
+        + ("<tr><td>" + "w" * 1250 + "</td><td>b</td></tr>") * 69 + "</table>")
 _cutP = {}
 _txtP = html_to_note(_doc, report=_cutP)[0]
 check(f"a paste that padding carries past the ceiling is cut before the "
       f"padding, and says so ({len(_txtP):,} chars, {_cutP})",
       len(_txtP) <= _CEIL and _cutP.get("text_cut") is True
-      and _txtP.startswith("| " + "x" * 240))
+      and _txtP.startswith("| " + "x" * 1250))
+# Cut where the ceiling fell inside a row, a table left ragged kept the
+# broken row and a "|" alone after it (the review of the tables, 2026-12-25).
+_cutC = {}
+_txtC = html_to_note("<table>" + '<tr><td style="text-align:center">a</td>'
+                     '<td style="text-align:center">b</td></tr>' * 20000 + "</table>",
+                     report=_cutC)[0]
+_badC = [l for l in _txtC.split("\n") if not l.endswith("|")]
+check(f"a table cut at the ceiling ends on a whole row ({_badC[:2]}, {_cutC})",
+      _cutC.get("text_cut") is True and not _badC and len(_txtC) <= _CEIL)
 
 # A note's lines on one line, kept apart: the card and the question about a
 # day off its schedule both read them so.
@@ -626,6 +636,95 @@ check(f"a merge in one row keeps the row as tall as it was, words first ({_row!r
 _tall = tables.merged_words(["a<br>b", "c"], one_row=True)
 check(f"...and adds no lines to words already that tall ({_tall!r})",
       _tall == "a<br>b c")
+
+# --- a merged cell's room, and rows and columns put in or taken out through it
+# The owner, 2026-12-25: a merged cell's long words cut short and Autofit
+# shrinking it; Insert column right on it landing inside it and splitting it.
+import copy as _copy
+_mr = [["Item", "Cost", "Note"], ["fuel", "long words", "<"], ["tolls", "45", "cash"]]
+check("a column put in inside a merged cell holds '<' there, nothing elsewhere",
+      tables.column_inserted(_mr, 2) == ["", "<", ""]
+      and tables.column_inserted(_mr, 1) == ["", "", ""]
+      and tables.column_inserted(_mr, 3) == ["", "", ""])
+_wide = _copy.deepcopy(_mr)
+for _r, _v in enumerate(tables.column_inserted(_mr, 2)):
+    _wide[_r].insert(2, _v)
+check("...and the merged cell widens over it",
+      tables.merge_map(_wide)[0] == {(1, 1): (1, 3)})
+_down = [["A", "x"], ["M", "y"], ["^", "z"], ["B", "w"]]
+_block = [["h", "h2", "h3"], ["M", "<", "c"], ["^", "<", "d"], ["e", "f", "g"]]
+check("a row put in inside a merged cell: '^' under its first column, '<' under the rest",
+      tables.row_inserted(_down, 2, 2) == ["^", ""]
+      and tables.row_inserted(_down, 3, 2) == ["", ""]
+      and tables.row_inserted(_block, 2, 3) == ["^", "<", ""])
+_grown = _copy.deepcopy(_block)
+_grown.insert(2, tables.row_inserted(_block, 2, 3))
+check("...and a 2x2 merged cell grows to three rows",
+      tables.merge_map(_grown)[0] == {(1, 0): (3, 2)})
+_got, _moved = tables.delete_rows(_copy.deepcopy(_down), 1, 1)
+check(f"a merged cell's first row deleted: its words stay, nothing merges up ({_got})",
+      _got == [["A", "x"], ["M", "z"], ["B", "w"]] and tables.merge_map(_got)[0] == {}
+      and _moved == {(1, 0): (1, 0)})
+_three = [["A", "x"], ["M", "y"], ["^", "z"], ["^", "q"], ["B", "w"]]
+_got, _moved = tables.delete_rows(_copy.deepcopy(_three), 1, 1)
+check(f"...a three-row one keeps two ({_got})",
+      _got == [["A", "x"], ["M", "z"], ["^", "q"], ["B", "w"]]
+      and tables.merge_map(_got)[0] == {(1, 0): (2, 1)})
+_got, _moved = tables.delete_rows(_copy.deepcopy(_down), 2, 2)
+check("a merged cell's second row deleted: it shrinks, its words in place",
+      _got == [["A", "x"], ["M", "y"], ["B", "w"]] and _moved == {})
+_got, _moved = tables.delete_columns([["A", "M", "<", "D"], ["e", "f", "g", "h"]], [1])
+check(f"a merged cell's first column deleted: its words stay, A swallows nothing ({_got})",
+      _got == [["A", "M", "D"], ["e", "g", "h"]] and tables.merge_map(_got)[0] == {}
+      and _moved == {(0, 1): (0, 1)})
+_got, _moved = tables.delete_columns([["A", "M", "<", "<", "D"]], [2])
+check("a merged cell's middle column deleted: it shrinks",
+      _got == [["A", "M", "<", "D"]] and tables.merge_map(_got)[0] == {(0, 1): (1, 2)})
+_got, _moved = tables.delete_columns(_copy.deepcopy(_block), [0])
+check(f"a 2x2 merged cell's first column deleted: one column, two rows ({_got})",
+      _got == [["h2", "h3"], ["M", "c"], ["^", "d"], ["f", "g"]]
+      and tables.merge_map(_got)[0] == {(1, 0): (2, 1)})
+_got, _moved = tables.delete_columns(_copy.deepcopy(_block), [0, 1])
+check("both its columns deleted: it goes with them",
+      _got == [["h3"], ["c"], ["d"], ["g"]] and tables.merge_map(_got)[0] == {})
+_w = [72, 56, 72]
+tables.share_span_room(_w, [(1, 2, 300)], lambda c: True)
+check(f"a merged cell's missing room, shared evenly ({_w})", _w == [72, 142, 158])
+_w = [72, 56, 72]
+tables.share_span_room(_w, [(1, 2, 301)], lambda c: c != 2)
+check(f"...a column with a set width keeping its own ({_w})", _w == [72, 229, 72])
+_w = [8, 8]
+tables.share_span_room(_w, [(0, 1, 60)], lambda c: True, cap=26)
+check(f"...none past the cap ({_w})", _w == [26, 26])
+_w = [100, 100]
+tables.share_span_room(_w, [(0, 1, 150)], lambda c: True)
+check("...and nothing given where the room is there", _w == [100, 100])
+
+# --- what a review of the tables found (2026-12-25) --------------------------
+# A hidden column kept no width: "~" alone, so Unhide gave it its own back.
+_hc = tables.parse_separator("| ------------------------------ | :--: |")
+_hc[0]["hidden"] = _hc[1]["hidden"] = True
+_hl = "| " + " | ".join(tables.make_separator(_hc)) + " |"
+_hb = tables.parse_separator(_hl)
+check(f"a hidden column keeps its width and side after the marker ({_hl})",
+      tables.is_separator_row(_hl) and _hb[0] == {"width": 30, "align": None, "hidden": True}
+      and _hb[1] == {"width": 4, "align": "center", "hidden": True})
+_hb[0]["hidden"] = False
+check("...so Unhide gives the width back",
+      tables.make_separator(_hb)[0] == "-" * 30)
+check("a hidden column with no width is '~' alone, as every version wrote it",
+      tables.make_separator([{"width": None, "align": None, "hidden": True}]) == ["~"]
+      and tables.parse_separator("| ~ | --- |")[0] == {"width": None, "align": None, "hidden": True})
+check("a cell that is not dashes after the marker is no separator",
+      not tables.is_separator_row("| ~x | --- |") and not tables.is_separator_row("| ~~ | --- |"))
+check("boxes merged keep one box, the first, as Excel keeps the first cell's",
+      tables.merged_words(["[ ]", "[x]"]) == "[ ]"
+      and tables.merged_words(["", "[x]", "[ ]"]) == "[x]"
+      and tables.merged_words(["[x]", "milk"]) == "[x] milk")
+check(f"a table pads no more than {tables.MAX_TABLE_PADDING:,} spaces: a long cell "
+      f"over thirty rows leaves it ragged",
+      tables.MAX_TABLE_PADDING == 20_000
+      and len("\n".join(tables.format_table([["x" * 3000, "y"]] + [["a", "b"]] * 30))) < 3000 + 31 * 20)
 
 print()
 print(f"FAILURES: {fails if fails else 'none'}")

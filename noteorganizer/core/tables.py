@@ -115,7 +115,12 @@ def merged_words(values, one_row=False):
     In *one_row* the merged cell is one of its row's cells and keeps the row
     as tall as its tallest piece made it, its empty lines after the words."""
     values = list(values)
-    words = " ".join(w for w in (cell_without_padding(v) for v in values) if w)
+    pieces = [w for w in (cell_without_padding(v) for v in values) if w]
+    # Boxes alone keep one, the first, as Excel keeps the first cell's: joined,
+    # "[ ] [x]" was words, no box (ISSUES_LOG "What a review of the tables found").
+    if pieces and all(checkbox_state(p) is not None for p in pieces):
+        pieces = pieces[:1]
+    words = " ".join(pieces)
     if one_row:
         tallest = max([len(cell_display_lines(v)) for v in values] or [1])
         words += LINE_BREAK * max(0, tallest - len(cell_display_lines(words)))
@@ -283,10 +288,10 @@ def format_row(cells, widths, aligns=None):
     return CELL + CELL.join(padded) + CELL
 
 
-# Padding is the widest cell times the rows; past this many spaces (the paste
-# ceiling's number) a table is left ragged, and the drawn grid looks the same.
-# ISSUES_LOG: "Limits that held at the door but not after it".
-MAX_TABLE_PADDING = 100_000
+# Padding is the widest cell times the rows; past this many spaces a table is
+# left ragged, and the drawn grid looks the same. ISSUES_LOG: "Limits that held
+# at the door but not after it", and "What a review of the tables found".
+MAX_TABLE_PADDING = 20_000
 
 
 def _padding_fits(rows, widths):
@@ -416,12 +421,25 @@ def pipe_positions(line):
     return [i for i, ch in enumerate(raw) if ch == CELL]
 
 
+# A hidden column's separator cell: "~" alone, or before the cell it is when
+# shown, so Unhide gives its width and side back ("~----------"; they were
+# dropped until 2026-12-25: ISSUES_LOG "What a review of the tables found").
 SEPARATOR_HIDDEN = "~"
+
+
+def _dashes(cell):
+    """Whether *cell* is a separator's dashes, an alignment colon at either end."""
+    body = cell
+    if body.startswith(":"):
+        body = body[1:]
+    if body.endswith(":"):
+        body = body[:-1]
+    return bool(body) and not body.strip("-")
 
 
 def is_separator_row(line):
     """True for a markdown-style separator row: every cell is dashes with
-    optional alignment colons, or the hidden marker."""
+    optional alignment colons, or the hidden marker, alone or before them."""
     if not is_table_row(line):
         return False
     cells = split_row(line)
@@ -430,12 +448,9 @@ def is_separator_row(line):
     for cell in cells:
         if cell == SEPARATOR_HIDDEN:
             continue
-        body = cell
-        if body.startswith(":"):
-            body = body[1:]
-        if body.endswith(":"):
-            body = body[:-1]
-        if not body or body.strip("-"):
+        if cell.startswith(SEPARATOR_HIDDEN):
+            cell = cell[len(SEPARATOR_HIDDEN):]
+        if not _dashes(cell):
             return False
     return True
 
@@ -450,7 +465,10 @@ def parse_separator(line):
     """
     columns = []
     for cell in split_row(line):
-        if cell == SEPARATOR_HIDDEN:
+        hidden = cell.startswith(SEPARATOR_HIDDEN)
+        if hidden:
+            cell = cell[len(SEPARATOR_HIDDEN):]
+        if not cell:
             columns.append({"width": None, "align": None, "hidden": True})
             continue
         left = cell.startswith(":")
@@ -462,7 +480,7 @@ def parse_separator(line):
         # not a size: honoured, it clipped the column under its own text. Longer
         # pasted ones are spelled at the minimum as they come in (forget_widths).
         width = len(cell) if len(cell) > 3 else None
-        columns.append({"width": width, "align": align, "hidden": False})
+        columns.append({"width": width, "align": align, "hidden": hidden})
     return columns
 
 
@@ -474,19 +492,22 @@ def make_separator(columns):
     """
     cells = []
     for column in columns:
-        if column.get("hidden"):
-            cells.append(SEPARATOR_HIDDEN)
-            continue
         width = max(3, column.get("width") or 3)
         align = column.get("align")
         if align == ALIGN_CENTER:
-            cells.append(":" + "-" * max(1, width - 2) + ":")
+            cell = ":" + "-" * max(1, width - 2) + ":"
         elif align == ALIGN_RIGHT:
-            cells.append("-" * max(1, width - 1) + ":")
+            cell = "-" * max(1, width - 1) + ":"
         elif align == ALIGN_LEFT:
-            cells.append(":" + "-" * max(1, width - 1))
+            cell = ":" + "-" * max(1, width - 1)
         else:
-            cells.append("-" * width)
+            cell = "-" * width
+        if column.get("hidden"):
+            # Its width and side after the marker, for Unhide; "~" alone
+            # when it has neither, as every version before writes it.
+            cell = (SEPARATOR_HIDDEN + cell if column.get("width") or align
+                    else SEPARATOR_HIDDEN)
+        cells.append(cell)
     return cells
 
 
@@ -527,6 +548,122 @@ def merge_map(rows):
         rs, cs = spans.get((ar, ac), (1, 1))
         spans[(ar, ac)] = (max(rs, r - ar + 1), max(cs, c - ac + 1))
     return spans, set(anchor_of)
+
+
+def share_span_room(widths, spans, flexible, cap=None):
+    """Room for each cell merged across columns, in place: where *need*
+    is more than its columns' *widths* add up to, the difference is shared
+    evenly among those *flexible* allows, the first taking what does not
+    divide, none past *cap*. *spans* holds (first column, last column,
+    need); the narrower settle first. A merged cell was no column's own,
+    its words cut short (ISSUES_LOG "A merged cell with no room")."""
+    for first, last, need in sorted(spans, key=lambda s: s[1] - s[0]):
+        cols = [c for c in range(first, last + 1) if c < len(widths)]
+        short = need - sum(widths[c] for c in cols)
+        grow = [c for c in cols if flexible(c)
+                and (cap is None or widths[c] < cap)]
+        while short > 0 and grow:
+            share, rest = divmod(short, len(grow))
+            for i, c in enumerate(grow):
+                add = share + (1 if i < rest else 0)
+                if cap is not None:
+                    add = min(add, cap - widths[c])
+                widths[c] += add
+                short -= add
+            grow = [c for c in grow if cap is None or widths[c] < cap]
+    return widths
+
+
+def column_inserted(rows, at):
+    """What a column put in at *at* holds in each row: ``<`` where it falls
+    inside a merged cell, which widens over it as Excel's does, else empty.
+    Left empty, it split the merge and took its place (ISSUES_LOG "A merged
+    cell with no room")."""
+    spans, _covered = merge_map(rows)
+    inside = set()
+    for (r, c), (rs, cs) in spans.items():
+        if c < at < c + cs:
+            inside.update(range(r, r + rs))
+    return [MERGE_LEFT if r in inside else "" for r in range(len(rows))]
+
+
+def row_inserted(rows, at, width):
+    """The cells of a row put in at *at*: inside a merged cell, ``^`` under
+    its first column and ``<`` under the rest, so it grows over the row;
+    elsewhere empty."""
+    spans, _covered = merge_map(rows)
+    cells = [""] * width
+    for (r, c), (rs, cs) in spans.items():
+        if r < at < r + rs:
+            for cc in range(c, min(c + cs, width)):
+                cells[cc] = MERGE_UP if cc == c else MERGE_LEFT
+    return cells
+
+
+def _write_merges(rows, merges):
+    """Each merge, [row, column, rowspan, colspan], written over *rows* as
+    a merge writes it: ``<`` along its first row and in every column but its
+    first below it, ``^`` down its first column."""
+    for r, c, rs, cs in merges:
+        if rs == 1 and cs == 1:
+            continue
+        for rr in range(r, min(r + rs, len(rows))):
+            for cc in range(c, min(c + cs, len(rows[rr]))):
+                if (rr, cc) != (r, c):
+                    rows[rr][cc] = (MERGE_UP if cc == c and rr > r
+                                    else MERGE_LEFT)
+    return rows
+
+
+def _cut_merges(rows, gone, axis):
+    """The merges *gone* rows (axis 0) or columns (axis 1) cut through,
+    shrunk: [row, column, rowspan, colspan] counted after the cut, each
+    one's words moved to its first cell left, and every cell it covered
+    emptied. Returns (merges, moved), *moved* a new first cell -> the cell,
+    before the cut, whose words it holds."""
+    spans, _covered = merge_map(rows)
+    gone = set(gone)
+    merges, moved = [], {}
+    for (r, c), (rs, cs) in sorted(spans.items()):
+        start, size = (r, rs) if axis == 0 else (c, cs)
+        left = [x for x in range(start, start + size) if x not in gone]
+        words = rows[r][c]
+        for rr in range(r, r + rs):
+            for cc in range(c, c + cs):
+                if cc < len(rows[rr]):
+                    rows[rr][cc] = ""
+        if not left:
+            continue
+        at = (left[0], c) if axis == 0 else (r, left[0])
+        rows[at[0]][at[1]] = words
+        shift = sum(1 for g in gone if g < left[0])
+        new = (left[0] - shift, c) if axis == 0 else (r, left[0] - shift)
+        merges.append([new[0], new[1], len(left), cs] if axis == 0
+                      else [new[0], new[1], rs, len(left)])
+        if left[0] != start:
+            moved[new] = (r, c)
+    return merges, moved
+
+
+def delete_rows(rows, r0, r1):
+    """Rows *r0* to *r1* taken out of *rows*, in place. A merged cell they
+    cut through shrinks, as Excel's does, and keeps its words in its first
+    row left; the row under its first one, moved up, merged with the cell
+    above instead (ISSUES_LOG "A merged cell with no room"). Returns
+    (rows, moved), as _cut_merges."""
+    merges, moved = _cut_merges(rows, range(r0, r1 + 1), 0)
+    del rows[r0:r1 + 1]
+    return _write_merges(rows, merges), moved
+
+
+def delete_columns(rows, cols):
+    """The columns *cols* taken out of *rows*, in place: delete_rows, across."""
+    merges, moved = _cut_merges(rows, cols, 1)
+    for c in sorted(set(cols), reverse=True):
+        for row in rows:
+            if c < len(row):
+                del row[c]
+    return _write_merges(rows, merges), moved
 
 
 def find_blocks(text):

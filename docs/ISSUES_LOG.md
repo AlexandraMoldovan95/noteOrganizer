@@ -247,6 +247,8 @@ is in the table below as well.
 | [An off the next letter missed](#an-off-the-next-letter-missed) | Turning a style off is a choice to hold, not the absence of one; a check that calls a handler by hand walks a road no key takes. | — |
 | [A fit that counted what the file pads](#a-fit-that-counted-what-the-file-pads) | One count can serve two purposes: when the drawing learns a rule, ask what else works out the same width. | — |
 | [A merged cell that was still two](#a-merged-cell-that-was-still-two) | A merge promises the cells are one: when one sign of the old cells is found, look for the others in everything worked out per cell. | — |
+| [A merged cell with no room](#a-merged-cell-with-no-room) | A merged cell spans what other cells are measured by: every operation that counts per column or row must ask what it does to it. | — |
+| [What a review of the tables found](#what-a-review-of-the-tables-found) | A review against the spreadsheet everyone knows finds the operations nobody tried with a merged or hidden cell: check each, then fix it everywhere. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -7109,6 +7111,86 @@ on a function or class defined twice in one module or class body.
 **Takeaway:** a merge promises that the cells are one, and everything worked out per cell must
 keep it: what counts as a row's height, where an edge can be grabbed, not only the rectangle
 drawn. When one sign of the old cells is found, look for the others.
+
+### A merged cell with no room
+
+**Symptom (the owner, 25 December 2026, on the desktop):** long words written in a cell merged
+across columns were cut short with "…"; Autofit on it made its column narrower, not wider, and
+again after she dragged it wider. Insert column right on the merged cell put every new column to
+the left of the column she had clicked. Two reviews of the tables, asked for afterwards, found
+the deletes' half on both apps: a merged cell's first row or column deleted, the cell before it
+swallowed the cell after it.
+
+**Root cause:** three places, one class: an operation worked out per column or row that a
+merged cell spans.
+- **Widths.** The grid's widths and Fit both leave a cell merged across columns out ("it would
+  stretch one column for text not in it"), and nothing gave it room after, so its words had only
+  what its columns' other cells needed.
+- **Inserts.** Insert column right asked for the clicked cell's column plus one, and a merged
+  cell's column is its first: the new column landed inside it. An empty cell put in there took
+  the merge's `<` after it as its own, so the merge moved onto the empty cell and the words were
+  left alone in a column of their own width. A row inside a merged cell did the same with `^`.
+- **Deletes.** A merged cell's first row deleted, the `^` under it moved up under the cell above,
+  which then swallowed the row: a plain cell, merged without a word. The desktop's column delete
+  took a merge apart, and its words with its first column; the phone's moved its `<` onto the
+  cell before.
+
+**Fix:** a merged cell across columns has the room its widest line needs: what its columns lack
+is shared evenly among those it spans that hold no set width (`core_tables.share_span_room`),
+when drawn and when fitted, Fit counting the columns it is not fitting as drawn. Columns set by
+hand keep their width, and when all of them are set the words are cut, as any cell's. Insert
+column right and Insert row below go after the whole merged cell, and a row or column put in
+through one widens it, as Excel's does (`column_inserted`, `row_inserted`). A row or column
+deleted through one shrinks it, and when its first goes its words stay in what is left of it,
+their styles with them (`delete_rows`, `delete_columns`): Excel loses them. The phone was fixed
+in the same change, by the same rules
+([its story](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#a-merged-cell-with-no-room)).
+
+**Takeaway:** a merged cell spans what other cells are measured by: their column, their row,
+their index. Every operation that counts per column or per row has to ask what it does to the
+cell spanning several, not only the drawing.
+
+### What a review of the tables found
+
+**Symptom (two reviews of the tables, 25 December 2026, one for each app, asked for by the
+owner after the story above):** besides the deletes in that story, seven things, each checked
+here before it was fixed, on the pure module or on the real app:
+- a column hidden, then shown again, came back at its automatic width, the one dragged lost;
+- two checkboxes merged became the words "[ ] [x]", no box;
+- a paste over part of a merged cell left the rest of the merge joined to a pasted cell;
+- Hide on a column a merged cell crosses hid both columns, the selection grown to the merged
+  cell; and its first column hidden, a merged cell's words were gone, from the grid and from
+  the export;
+- a cell merged down holding more lines than its rows was a line taller than its words;
+- a swallowed cell's colour came back after Split, on an empty cell;
+- one very long cell padded every row of its table, up to 100,000 spaces in the file.
+
+**Root cause:** each was a question asked of one cell's column or line where a merged cell, or
+a hidden one, answers otherwise. A hidden column was written as `~` alone, its width and side
+dropped. A merge joined boxes as words. A paste laid its cells over markers without asking
+whose they were. Hide took the selection's box, which grows to whole merged cells, and the grid,
+the export and the copy's HTML skipped a hidden column's cell even when it was the first of a
+merged cell. A merged cell's lines all went to its first row. A merge carried every swallowed
+cell's styles onto its marker.
+
+**Fix:** a hidden column is `~` before the cell it is when shown, `~----------` for one ten
+wide, `~` alone when it has no width or side (read as before by every version; an older one
+shows such a separator as a row of dashes until it is updated, which the owner accepted).
+Boxes alone keep the first, as Excel keeps the first cell's. A paste takes apart every merged
+cell it lands on part of, the words in its first cell, and a marker on the pasted block's edge
+is emptied. Hide hides the columns asked for; a merged cell whose first column is hidden is
+drawn, exported and copied on its columns still shown. A merged cell's lines are shared by its
+rows, what they lack on its last. A merge drops the swallowed cells' styles. A table pads at
+most 20,000 spaces; past that each cell keeps its own, and the grid looks the same. That last
+one brought out an older fault: a paste cut at its ceiling inside a table row left the broken
+row and a "|" alone after it, hidden until then because a table lined up was cut again to whole
+rows; a ragged one was not. A cut now drops the broken row's pieces. The phone
+was fixed in the same change, by the same rules
+([its story](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#what-a-review-of-the-tables-found)).
+
+**Takeaway:** a review asked to compare with the spreadsheet everyone knows finds what no field
+report has: the operations nobody tried with a merged or a hidden cell. Check each finding
+before fixing it; then fix it everywhere the same question is asked.
 
 ## Theming & performance
 

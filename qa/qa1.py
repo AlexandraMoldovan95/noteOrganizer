@@ -3460,7 +3460,9 @@ try:
           f'not padded to it ({len(body()):,} chars)',
           len(body()) < len(_tsv_wide) * 2 and _cut_told == []
           and core_tables.split_row(body().split(chr(10))[1])[0] == 'x' * 5000)
-    _tsv_padded = 'x' * 240 + '\ty\n' + 'a\tb\n' * 400
+    # Its padding within MAX_TABLE_PADDING, so lined up, carrying 88,000
+    # characters past the ceiling.
+    _tsv_padded = 'x' * 1250 + '\t' + 'y' * 240 + '\n' + ('w' * 1250 + '\tb\n') * 69
     _stub_clipboard(html=None, text=_tsv_padded)
     set_body('before ')
     app.body_text.mark_set('insert', 'end-1c')
@@ -4423,8 +4425,9 @@ check(f'Clear row from a cell\'s menu empties that row, its hidden cell kept '
       _md_pressed and _md_rows()[3:] == [['', '', 'c2', '', '']])
 
 # A merge a deleted column cuts through, in a row the selection never
-# reached, comes apart: its covered cell must not join the column left of
-# the cut.
+# reached, shrinks: its covered cell must not join the column left of the
+# cut, and its words, its first column gone, stay in what is left of it
+# (they went with that column until 2026-12-25).
 _md_setup()
 app._grid_merge_with(app._grid_at_line(1), 3, 4, 'left')
 app.update()
@@ -4432,10 +4435,11 @@ _mdm = _md_menu((1, 2), (1, 3))
 _md_pressed = bool(_mdm) and _menu_invoke(_mdm, 'Delete 2 columns')
 app.update()
 _md_after = app._grid_at_line(1)
-check(f'a merge cut by a deleted column comes apart instead of joining '
-      f'the cell to its left ({_md_rows()})',
-      _md_pressed and _md_rows()[3] == ['c0', 'c1', '']
-      and _md_after is not None and _md_after['cells'][(3, 1)]['cs'] == 1)
+check(f'a merge cut by a deleted column shrinks, keeping its words, instead '
+      f'of joining the cell to its left ({_md_rows()})',
+      _md_pressed and _md_rows()[3] == ['c0', 'c1', 'c3 c4']
+      and _md_after is not None and _md_after['cells'][(3, 1)]['cs'] == 1
+      and _md_after['cells'][(3, 2)]['cs'] == 1)
 set_body('')
 
 # ---- MERGE AND INSERT FROM A CELL'S MENU, PRESSED AS A PERSON DOES ----
@@ -7159,6 +7163,232 @@ check(f"a merge down of a row dragged taller joins the words alone, the bold "
       f"still on its word ({_gJ['cells'][(1, 1)]['value']!r}, {_stJ})",
       _gJ['cells'][(1, 1)]['value'] == 'top low'
       and _gJ['cells'][(1, 1)]['rs'] == 2 and _stJ == [('bold', 'low')])
+set_body('')
+
+# ---- A MERGED CELL'S ROOM, AND ROWS AND COLUMNS THROUGH IT ----
+# The owner, 2026-12-25: long words in a cell merged across were cut short,
+# Autofit shrank its column, and again after a drag; Insert column right on
+# it put the column inside it, the merge moving onto the empty cell. The
+# reviews found the deletes' half: a merged cell's first row deleted, the
+# cell above swallowed the row under it.
+_rmL = 'a long text written in one merged cell'
+
+
+def _rm_menu_press(info, rc, label, dx=12):
+    """The cell menu of *rc*, posted *dx* in from its left, *label* pressed."""
+    app._grid_sel = None
+    posted = []
+    real_popup = NO.tk.Menu.tk_popup
+    NO.tk.Menu.tk_popup = lambda _m, *x, **k: posted.append(_m)
+    try:
+        cell = info['cells'][rc]
+        app._grid_menu(info, type('E', (), {
+            'x': int(cell['x'] + dx), 'y': int(cell['y'] + 6),
+            'x_root': 0, 'y_root': 0})())
+    finally:
+        NO.tk.Menu.tk_popup = real_popup
+    pressed = bool(posted) and _menu_invoke(posted[-1], label)
+    app.update()
+    return pressed
+
+
+def _rm_words_room(info, rc):
+    """How much wider the cell is than its widest line and padding."""
+    _hf, _cf = app._grid_fonts()
+    cell = info['cells'][rc]
+    font = _hf if rc[0] == 0 else _cf
+    need = max(app._measure_text(font, seg)
+               for seg in core_tables.cell_display_lines(cell['value']))
+    return cell['w'] - need - 2 * app._GRID_PAD_X
+
+
+_rmB = '| Item | Cost | Note |\n| --- | --- | --- |\n| fuel | %s | < |\n| tolls | 45 | cash |' % _rmL
+set_body(_rmB)
+app._render_table_grids()
+app.update()
+_gR1 = app._grid_at_line(1)
+check(f"a cell merged across columns has room for its words "
+      f"({_rm_words_room(_gR1, (1, 1))}px to spare)",
+      _rm_words_room(_gR1, (1, 1)) >= 0)
+_rmP1 = _rm_menu_press(_gR1, (1, 1), 'Autofit column width')
+_gR2 = app._grid_at_line(1)
+_rmSpare = _rm_words_room(_gR2, (1, 1))
+check(f"Autofit on it keeps its words whole, no wider than a letter more "
+      f"({_rmSpare}px to spare)",
+      _rmP1 and 0 <= _rmSpare < app._grid_fonts()[1].measure('0') + 2)
+app._grid_set_col_width(_gR2, 1, 60)
+app.update()
+_rm_menu_press(app._grid_at_line(1), (1, 1), 'Autofit column width')
+_gR3 = app._grid_at_line(1)
+_rmSpare3 = _rm_words_room(_gR3, (1, 1))
+check(f"...and after a drag wider, Autofit again fits it back, not narrower "
+      f"({_rmSpare3}px to spare)",
+      0 <= _rmSpare3 < app._grid_fonts()[1].measure('0') + 2)
+set_body('| Item | Cost | Note |\n| --- | --- | ---------- |\n| fuel | %s | < |\n| tolls | 45 | cash |' % _rmL)
+app._render_table_grids()
+app.update()
+_gR4 = app._grid_at_line(1)
+_note_w = _gR4['col_x'][3] - _gR4['col_x'][2]
+check('a column with a set width keeps it; the others in the merge take the room',
+      _rm_words_room(_gR4, (1, 1)) >= 0
+      and _note_w == app._grid_fonts()[1].measure('0') * 10 + 2 * app._GRID_PAD_X)
+# Autofit beside a column set by hand: the drawing cannot share the room
+# with it, so Autofit has to give the merged words theirs.
+_rmP8 = _rm_menu_press(_gR4, (1, 1), 'Autofit column width')
+_gR4b = app._grid_at_line(1)
+_rmSpare4 = _rm_words_room(_gR4b, (1, 1))
+check(f"Autofit beside a column set by hand gives the merged words their room "
+      f"({_rmSpare4}px to spare)",
+      _rmP8 and 0 <= _rmSpare4 < app._grid_fonts()[1].measure('0') + 2)
+set_body('| Item | Cost | Note |\n| ---- | ---- | ---- |\n| fuel | %s | < |\n| tolls | 45 | cash |' % _rmL)
+app._render_table_grids()
+app.update()
+_gR5 = app._grid_at_line(1)
+check('every column of it set narrow by hand: its words are cut, as any cell\'s',
+      _rm_words_room(_gR5, (1, 1)) < 0)
+set_body(_rmB)
+app._render_table_grids()
+app.update()
+_gR6 = app._grid_at_line(1)
+_rmP2 = _rm_menu_press(_gR6, (1, 1), 'Insert column right',
+                       dx=_gR6['cells'][(1, 1)]['w'] - 8)
+check(f"Insert column right on a merged cell puts it after all of it "
+      f"({_md_rows()})",
+      _rmP2 and _md_rows() == [['Item', 'Cost', 'Note', ''],
+                               ['fuel', _rmL, '<', ''],
+                               ['tolls', '45', 'cash', '']])
+set_body(_rmB)
+app._render_table_grids()
+app.update()
+_rmP3 = _rm_menu_press(app._grid_at_line(1), (0, 1), 'Insert column right')
+_gR7 = app._grid_at_line(1)
+check(f"a column put in through a merged cell widens it, as Excel's "
+      f"({_md_rows()})",
+      _rmP3 and _gR7['cells'][(1, 1)]['cs'] == 3
+      and _gR7['cells'][(1, 1)]['value'] == _rmL
+      and _md_rows()[2] == ['tolls', '45', '', 'cash'])
+_rmD = '| Head | Two |\n| --- | --- |\n| A | x |\n| M | y |\n| ^ | z |\n| B | w |'
+set_body(_rmD)
+app._apply_formatting(app.body_text, [
+    {'start': _rmD.index('| M ') + 2, 'end': _rmD.index('| M ') + 3, 'style': 'bold'}])
+app._render_table_grids()
+app.update()
+_rmP4 = _rm_menu_press(app._grid_at_line(1), (2, 0), 'Insert row below')
+_gR8 = app._grid_at_line(1)
+check(f"Insert row below on a merged cell puts it under all of it ({_md_rows()})",
+      _rmP4 and _gR8['cells'][(2, 0)]['rs'] == 2
+      and _md_rows()[4] == ['', ''] and _md_rows()[5] == ['B', 'w'])
+set_body(_rmD)
+app._apply_formatting(app.body_text, [
+    {'start': _rmD.index('| M ') + 2, 'end': _rmD.index('| M ') + 3, 'style': 'bold'}])
+app._render_table_grids()
+app.update()
+_rmP5 = _rm_menu_press(app._grid_at_line(1), (2, 1), 'Insert row below')
+_gR9 = app._grid_at_line(1)
+check(f"a row put in through a merged cell lengthens it ({_md_rows()})",
+      _rmP5 and _gR9['cells'][(2, 0)]['rs'] == 3
+      and _md_rows()[3] == ['^', ''] and _md_rows()[5] == ['B', 'w'])
+set_body(_rmD)
+app._apply_formatting(app.body_text, [
+    {'start': _rmD.index('| M ') + 2, 'end': _rmD.index('| M ') + 3, 'style': 'bold'}])
+app._render_table_grids()
+app.update()
+_rmBefore = body()
+_rmP6 = _rm_menu_press(app._grid_at_line(1), (2, 0), 'Delete row')
+_gR10 = app._grid_at_line(1)
+check(f"a merged cell's first row deleted: its words stay, bold, and the cell "
+      f"above swallows nothing ({_md_rows()}; bold {_md_bold()})",
+      _rmP6 and _md_rows() == [['Head', 'Two'], ['A', 'x'], ['M', 'z'], ['B', 'w']]
+      and all(c['rs'] == 1 for c in _gR10['cells'].values())
+      and _md_bold() == ['M'])
+app._body_undo_redo('undo')
+app.update()
+check('...and one Ctrl+Z gives the merged cell back', body() == _rmBefore)
+set_body('| H | I | J | K |\n| --- | --- | --- | --- |\n| A | M | < | D |\n| e | f | g | h |')
+app._render_table_grids()
+app.update()
+_rmP7 = _rm_menu_press(app._grid_at_line(1), (1, 1), 'Delete column')
+check(f"a merged cell's first column deleted: its words stay and A swallows "
+      f"nothing ({_md_rows()})",
+      _rmP7 and _md_rows() == [['H', 'J', 'K'], ['A', 'M', 'D'], ['e', 'g', 'h']]
+      and all(c['cs'] == 1 for c in app._grid_at_line(1)['cells'].values()))
+set_body('')
+
+# ---- WHAT A REVIEW OF THE TABLES FOUND (2026-12-25) ----
+# A hidden column forgot its width; boxes merged became words; a paste over
+# part of a merged cell gave the merge to a pasted cell; Hide on a column a
+# merged cell crosses hid both, and its first column hidden, its words went;
+# a cell merged down was a line taller than its words; a swallowed cell's
+# colour came back after Split.
+set_body('| A | B | C |\n| --- | --- | --- |\n| a | b | c |\n| d | e | f |')
+app._render_table_grids()
+app.update()
+app._grid_set_col_width(app._grid_at_line(1), 2, 20)
+app.update()
+app._grid_hide_col(app._grid_at_line(1), 2)
+app.update()
+_rvHid = lines_now()[1]
+app._grid_unhide_all(app._grid_at_line(1))
+app.update()
+_gRv = app._grid_at_line(1)
+check(f"a column hidden then shown again keeps the width it was set to ({_rvHid!r})",
+      core_tables.split_row(_rvHid)[2] == '~' + '-' * 20
+      and _gRv['col_x'][3] - _gRv['col_x'][2]
+      == app._grid_fonts()[1].measure('0') * 20 + 2 * app._GRID_PAD_X)
+set_body('| A | B |\n| --- | --- |\n| [ ] | [x] |\n| x | y |')
+app._render_table_grids()
+app.update()
+app._grid_merge_selection({'info': app._grid_at_line(1), 'box': (1, 0, 1, 1)})
+app.update()
+check(f"two boxes merged keep one box, the first ({_md_rows()[1]})",
+      _md_rows()[1] == ['[ ]', '<']
+      and core_tables.checkbox_state(app._grid_at_line(1)['cells'][(1, 0)]['value']) is False)
+set_body('| H | I | J | K |\n| --- | --- | --- | --- |\n| a | M | < | < |\n| p | q | r | s |')
+app._render_table_grids()
+app.update()
+app._grid_cell_clip = None
+app.clipboard_clear()
+app.clipboard_append('P\tQ')
+app._grid_paste_cells(app._grid_at_line(1), 1, 1)
+app.update()
+check(f"a paste over part of a merged cell takes it apart, no pasted cell "
+      f"merged with what is left ({_md_rows()[1]})",
+      _md_rows()[1] == ['a', 'P', 'Q', '']
+      and all(c['cs'] == 1 for c in app._grid_at_line(1)['cells'].values()))
+set_body('| A | B | C |\n| --- | --- | --- |\n| wide | < | x |\n| p | q | r |')
+app._render_table_grids()
+app.update()
+_rvM = _md_menu((0, 0), (2, 0))
+_rvHidden = bool(_rvM) and _menu_invoke(_rvM, 'Hide column')
+app.update()
+_gRh = app._grid_at_line(1)
+_rvCell = _gRh['cells'].get((1, 0)) if _gRh else None
+check(f"Hide on a column a merged cell crosses hides that column alone "
+      f"({lines_now()[1]!r})",
+      _rvHidden and [c['hidden'] for c in core_tables.parse_separator(lines_now()[1])]
+      == [True, False, False])
+check("...and the merged cell is drawn on the column still shown, its words with it",
+      _rvCell is not None and _rvCell['x'] == _gRh['col_x'][1]
+      and bool(_rvCell['texts']))
+set_body('| A | B |\n| --- | --- |\n| one<br>two<br>three | x |\n| ^ | y |\n| s | t |')
+app._render_table_grids()
+app.update()
+_gRe = app._grid_at_line(1)
+check(f"a cell merged down is as tall as its words, what its rows lack on its last "
+      f"({_gRe['row_y']}, a line {_gRe['row_h']})",
+      _gRe['cells'][(1, 0)]['h'] == 3 * _gRe['row_h']
+      and _gRe['row_y'][2] - _gRe['row_y'][1] == _gRe['row_h'])
+set_body('| A | B |\n| --- | --- |\n| x | y |\n| p | q |')
+app._render_table_grids()
+app.update()
+app._grid_apply_style(app._grid_at_line(1), (1, 1, 1, 1), 'highlight', '#ffd166')
+app.update()
+app._grid_merge_selection({'info': app._grid_at_line(1), 'box': (1, 0, 1, 1)})
+app.update()
+app._grid_split(app._grid_at_line(1), 1, 0)
+app.update()
+check("a merged cell split: the colour its swallowed cell had does not come back",
+      app._grid_cell_paint(app._grid_at_line(1), 1, 1)['bg'] is None)
 set_body('')
 
 # ---- A NARROWED COLUMN'S WORDS RUN ONTO A ROW MADE TALLER ----

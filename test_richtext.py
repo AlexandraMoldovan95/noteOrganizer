@@ -1297,6 +1297,16 @@ check(f"...and sorts its merges into rows once, not once per row "
       f"({_long_walks} walks for 200 rows)",
       _long_walks <= 4 and _long_html.count('colspan="2"') == 200)
 
+# A merged cell its first column hidden (the review of the tables, 2026-12-25):
+# skipped with the column, its words were not in the export.
+_hid_html = _rtx.note_to_html(
+    "| A | B | C |\n| ~ | --- | --- |\n| wide words | < | < |\n| p | q | r |",
+    inline_tables=True)
+_hid_two = 'colspan="2"' in _hid_html
+check(f"a merged cell, its first column hidden, is exported on its others "
+      f"({_hid_html.count('wide words')} times, colspan 2: {_hid_two})",
+      "wide words" in _hid_html and _hid_two and ">p<" not in _hid_html)
+
 print()
 print(f"FAILURES: {fails if fails else 'none'}")
 

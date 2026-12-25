@@ -1,7 +1,7 @@
 # How it's tested
 
 An excerpt from the manual test plan, a spreadsheet,
-[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,019 cases** on 24 December
+[`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx): **1,032 cases** on 25 December
 2026. I walk it
 by hand on the packaged `.exe` before a release - a case I pass is one I've seen pass, and a
 pass that is the scripts' says so.
@@ -19,9 +19,11 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 24 December 2026: 1,019 cases, 1,018 walked and passed, 1 not yet
-walked: case 1126, whether a merged cell reads as one cell, left for
-my eye. Of the passes, 708 are mine, by hand, among them every other
+Counted on 25 December 2026: 1,032 cases, 1,029 walked and passed, 3 not yet
+walked: case 1126, whether a merged cell reads as one cell, case 1131,
+whether a merged cell's room and the rows and columns put in or taken out
+through it feel as Excel's, and case 1139, whether hidden columns, merged
+checkboxes and pastes over merged cells feel right, left for my eye. Of the passes, 708 are mine, by hand, among them every other
 case that needs my eye (case 1105, 📎 on the toolbar and a note's files
 above its text, judged on the documentation's photos; case 1108, how the two
 Turn off spelling in an underlined word's menu read, on the 1.1.0 .exe; case
@@ -35,9 +37,9 @@ review button opening the app's page, on 1.0.0; case 704, every note kept
 through an uninstall and a reinstall on 1.0.0 and through the Store's
 update to 1.0.1; case 1103, 1.0.1 offered, installed and opened on
 Windows 11 23H2, the PC 1.0.0 had refused; and case 1113, the Store's
-update to 1.1.0, quicker than 1.0.1's, every note kept. 310 are the scripted suites':
+update to 1.1.0, quicker than 1.0.1's, every note kept. 321 are the scripted suites':
 294 run for the final audit on the source of 0.102.556 and marked
-*Claude (automated, final audit)*, and sixteen marked *Claude (automated)*,
+*Claude (automated, final audit)*, and twenty-seven marked *Claude (automated)*,
 each on its change's own code: case 1104, the calculator's keys, on 17
 December; cases 1106 and 1107, spelling turned off for one note or for
 all, cases 1109 and 1110, a note's files above its text, case 1111,
@@ -51,7 +53,10 @@ that divides nothing, walked again for that change, on 22 December; cases
 changed on a phone's table leaving the others as they were, on 23 December;
 cases 1123 to 1125, a merge keeping the words alone, a merge in one row
 keeping the row's height, and no line to drag inside a merged cell, on 24
-December: a pass
+December; cases 1127 to 1130, a merged cell's room, Autofit on it, rows and
+columns put in after and through it, and its first row or column deleted,
+and cases 1132 to 1138, what a review of the tables found, on 25 December:
+a pass
 for what the suites walk, not a walk by hand like mine, with what they
 leave to the hand named in Actual Result.
 
@@ -60,8 +65,8 @@ leave to the hand named in Actual Result.
 | Priority | Cases |
 |---|---:|
 | High | 266 |
-| Medium | 474 |
-| Low | 279 |
+| Medium | 481 |
+| Low | 285 |
 
 ### The six largest areas
 
@@ -70,8 +75,8 @@ leave to the hand named in Actual Result.
 | Editor | 109 |
 | Backup & Sharing | 108 |
 | Notes | 97 |
+| Tables | 97 |
 | Recurrence | 88 |
-| Tables | 84 |
 | Settings | 71 |
 
 ## The test case template, filled out four times

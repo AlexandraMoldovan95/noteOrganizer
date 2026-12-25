@@ -382,10 +382,15 @@ A table works the way a spreadsheet has taught your hands to expect:
   (with an `…`) — the text itself is never cut. Drag that row taller and the words run onto its
   new lines, the `…` only where they still do not fit; the phone draws it the same way.
 - **Hide a column** by selecting it top to bottom and right-clicking — it shrinks to a thin
-  sliver, and right-clicking the sliver brings it back. Hiding only ever works on a fully selected
-  column, so it is always clear what is about to disappear. A hidden column stays hidden in the
-  exported page and in cells copied to Word, too — the data itself never leaves the note, so
-  unhiding brings it straight back.
+  sliver, and right-clicking the sliver brings it back, as wide as it was. Hiding only ever works
+  on a fully selected column, so it is always clear what is about to disappear; only the columns
+  you selected hide, and a merged cell that reaches past them stays in sight with its words. A
+  hidden column stays hidden in the exported page and in cells copied to Word, too — the data
+  itself never leaves the note, so unhiding brings it straight back.
+- **A merged cell acts as one cell.** Its words get the room they need, in the columns it spans
+  that you have not set a width for. A row or column inserted through it widens it; one deleted
+  through it shrinks it, its words kept. Two checkboxes merged stay one checkbox, the first, and a
+  paste over part of a merged cell takes the merge apart first.
 - **Ctrl+Z understands tables**: one undo takes back one whole operation — a cell edit, a resize,
   a fill, a dropped checkbox — never half of one, and the drawn table follows the text every step.
   The table comes back exactly as it was, its bold, colours and highlights included.

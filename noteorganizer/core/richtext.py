@@ -543,6 +543,15 @@ def html_to_note(fragment, report=None):
     joined, moved, line_moved = _unframe_lone_cells("".join(reader.text),
                                                     reader.lone_cells)
     text = joined.strip("\n")
+    if reader.text_cut:
+        # Cut where the ceiling fell, a table's last row was left broken, a
+        # "|" alone after it; its pieces go (ISSUES_LOG "What a review of the
+        # tables found": the lined-up cut below had hidden them).
+        lines = text.split("\n")
+        while (lines and lines[-1].lstrip().startswith(tables.CELL)
+               and not tables.is_table_row(lines[-1])):
+            lines.pop()
+        text = "\n".join(lines)
     dropped = len(joined) - len(joined.lstrip("\n"))
     spans = [dict(s, start=max(0, moved(s["start"]) - dropped),
                   end=max(0, moved(s["end"]) - dropped)) for s in reader.spans]
@@ -845,12 +854,13 @@ def note_to_html(text, formatting=None, paragraphs=None,
             pipes = tables.pipe_positions(line)
             cells = []
             for c, (start, end) in enumerate(row):
-                if c in row_covered or c in row_hidden:
-                    continue
                 rs, cs = row_spans.get(c, (1, 1))
                 # A merge reaching across a hidden column narrows by the
-                # columns the page will not show.
-                cs -= len([h for h in row_hidden if c < h < c + cs])
+                # columns the page will not show; its first one hidden, it is
+                # on the page still, its words with it.
+                cs -= len([h for h in row_hidden if c <= h < c + cs])
+                if c in row_covered or cs < 1:
+                    continue
                 attr = ""
                 if cs > 1:
                     attr += f' colspan="{cs}"'
