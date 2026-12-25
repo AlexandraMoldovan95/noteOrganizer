@@ -249,6 +249,7 @@ is in the table below as well.
 | [A merged cell that was still two](#a-merged-cell-that-was-still-two) | A merge promises the cells are one: when one sign of the old cells is found, look for the others in everything worked out per cell. | — |
 | [A merged cell with no room](#a-merged-cell-with-no-room) | A merged cell spans what other cells are measured by: every operation that counts per column or row must ask what it does to it. | — |
 | [What a review of the tables found](#what-a-review-of-the-tables-found) | A review against the spreadsheet everyone knows finds the operations nobody tried with a merged or hidden cell: check each, then fix it everywhere. | — |
+| [Pictures of a version already gone](#pictures-of-a-version-already-gone) | A rule that only asks waits for the day nobody remembers it: make the tool that does the work refuse what breaks it, and take the judgement out of the step that failed. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -7191,6 +7192,32 @@ was fixed in the same change, by the same rules
 **Takeaway:** a review asked to compare with the spreadsheet everyone knows finds what no field
 report has: the operations nobody tried with a merged or a hidden cell. Check each finding
 before fixing it; then fix it everywhere the same question is asked.
+
+### Pictures of a version already gone
+
+**Symptom (25 December 2026):** the phone's 1.3.2 was sent to Google Play's review with the
+listing's pictures of 0.15.2, which showed menus 1.2.0 had replaced; it was found after the
+release was in review. This app's Store pictures were checked the same day, only once the owner
+was in Partner Center: they were 1.1.0's, the same but for a date, by luck rather than by any step.
+
+**Cause:** the rule to retake the pictures on every version was written in both listings and
+asked by no step of either release; whether a version changed its screens was a judgement, and
+on the phone it failed.
+
+**Fix:** the judgement is taken out (the owner's choice): the pictures are taken on every
+version. The `store` scene of `tools/doc_screenshots.py` writes down the version it photographed
+and each picture's SHA-256; `tools/msix/store_pictures.py` puts the set in `dist/store/`, names
+the pictures that differ from the set before, the only ones to upload, and draws each beside its
+old self; `build_msix.py` packs nothing with the Store's identity while `dist/store` holds
+pictures of another version. Pixels are compared a few short of the frame, since the window's
+rounded corners take the colour of whatever lies behind it: every picture of that day differed
+there, and the Settings picture at its date besides. `tools/check_store_pictures.py` holds the
+refusals, the comparison and the wiring, in CI; its nine mutants each fail it. The phone's
+`keep_release.py` refuses the same
+([its story](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#pictures-of-a-version-already-gone)).
+
+**Takeaway:** a rule that only asks waits for the day nobody remembers it. Make the tool that
+does the work refuse what breaks the rule, and take the judgement out of the step that failed.
 
 ## Theming & performance
 

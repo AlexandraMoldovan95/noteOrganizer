@@ -77,9 +77,19 @@ Two tools in `tools/msix/`, both needing the Windows SDK (its signing tools, the
 tools and the App Certification Kit) and, for the proof, Windows Sandbox:
 
 ```powershell
+py tools/msix/store_pictures.py <shots> # dist/store: the Store's pictures, taken on this version
 py tools/msix/build_msix.py --update    # dist/msix: the package, and one a build higher
 py tools/msix/make_sandbox_test.py      # dist/msix: a .wsb file for each of three proofs
 ```
+
+The Store's pictures come first, before the owner is asked to release, never after (her rule,
+2026-12-25, the day the phone's 1.3.2 reached Google Play's review with 0.15.2's pictures). The
+`store` scene of `tools/doc_screenshots.py` takes them on every version, whether or not its
+screens changed, and writes down the version they show; `store_pictures.py` puts them in
+`dist/store/` and names the ones that differ from the set before, the only ones to upload, each
+drawn beside its old self in `dist/store-changed/` so a date that only moved is told from a
+changed screen. `build_msix.py` packs nothing with the Store's identity while `dist/store` holds
+pictures of another version; `tools/check_store_pictures.py` holds that in CI.
 
 `make_sandbox_test.py` refuses while `dist/msix` holds any package but that pair: the first proof
 installs the lowest package there and updates to the highest, and with an older release's

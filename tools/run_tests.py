@@ -147,6 +147,11 @@ STATIC = [
     # its mutant, or why it has none.
     ("every fix names its mutant",
      [sys.executable, os.path.join("tools", "check_fix_mutants.py")]),
+    # The fifteenth, added 2026-12-25: no package for the Store with its
+    # pictures of another version (the phone's 1.3.2 reached review with
+    # 0.15.2's).
+    ("the Store's pictures are this version's",
+     [sys.executable, os.path.join("tools", "check_store_pictures.py")]),
 ]
 
 

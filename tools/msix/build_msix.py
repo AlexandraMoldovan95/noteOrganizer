@@ -11,7 +11,8 @@ Center on 2026-11-25 (docs/STORE_LISTING.md); --name NoteOrganizer.Test
 signs what it publishes, and a package is signed for testing inside Windows
 Sandbox (make_sandbox_test.py), so this machine's certificate stores are
 never touched. The Store also wants a Major of 1 or more: 0.x.y.0 is for
-Sandbox only.
+Sandbox only. A package with the Store's identity is refused while
+dist/store holds the Store's pictures of another version (store_pictures.py).
 
 MinVersion is Windows 11, version 21H2 (build 22000): every Windows 11. Below
 it the Store does not offer the app. It asked for 24H2 (build 26100) until
@@ -30,8 +31,11 @@ import time
 
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
 DIST = os.path.join(ROOT, "dist", "NoteOrganizer")
+# The Store's identity, reserved in Partner Center on 2026-11-25.
+STORE_NAME = "AlexandraMoldovan.NoteOrganizer"
 OUT = os.path.join(ROOT, "dist", "msix")
 ICON = os.path.join(ROOT, "assets", "icon_256.png")
 
@@ -181,7 +185,7 @@ def pack(version, args, makeappx):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--name", default="AlexandraMoldovan.NoteOrganizer")
+    parser.add_argument("--name", default=STORE_NAME)
     parser.add_argument("--publisher", default="CN=64AA2E20-9F7F-4AD8-B932-ABAFCE65CBA2")
     parser.add_argument("--publisher-display", default="Alexandra Moldovan")
     parser.add_argument("--update", action="store_true",
@@ -208,6 +212,19 @@ def main():
         # build, packed then, would have shipped the old app under it.
         sys.exit("dist/NoteOrganizer/NoteOrganizer.exe was built before %s last changed: "
                  "build the app again (NoteOrganizer.spec) before packing it" % changed)
+    # The Store's pictures of this very version, before a package for the
+    # Store is made: 1.3.2 on the phone reached review with 0.15.2's
+    # (store_pictures.py says why). A test identity, or a 0.x package for
+    # Sandbox alone, goes to no listing.
+    if args.name == STORE_NAME and major >= 1:
+        sys.path.insert(0, HERE)
+        import store_pictures
+        wrong = store_pictures.problems("%d.%d.%d" % (major, minor, build))
+        if wrong:
+            sys.exit("the Store's pictures in dist/store are not this version's:\n   - "
+                     + "\n   - ".join(wrong)
+                     + "\ntake them on it (doc_screenshots.py store), then "
+                       "py tools/msix/store_pictures.py <its shots folder>")
     makeappx = sdk_tool("makeappx.exe")
     os.makedirs(OUT, exist_ok=True)
     versions = ["%d.%d.%d.0" % (major, minor, build)]

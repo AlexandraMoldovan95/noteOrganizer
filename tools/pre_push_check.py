@@ -50,7 +50,9 @@ WHAT IT RUNS
    repository's rights.
 12. ``check_fix_mutants`` -- every commit that changes the app's code
    names its mutant, or why it has none.
-13. ``compile()`` over every tracked ``.py`` in the repo -- tests and qa
+13. ``check_store_pictures`` -- build_msix.py packs nothing for the Store
+   with the Store's pictures of another version.
+14. ``compile()`` over every tracked ``.py`` in the repo -- tests and qa
    scripts included, because a syntax error in a TEST file is exactly
    what the remote runner would otherwise find first (a locally-valid
    PEP 701 f-string once died only on CI's older Python; the interpreter
@@ -155,6 +157,9 @@ def main():
     # A change to the app's code names its mutant, or why it has none.
     _run_gate("every fix names its mutant",
               [os.path.join("tools", "check_fix_mutants.py")])
+    # No package for the Store with its pictures of another version.
+    _run_gate("the Store's pictures are this version's",
+              [os.path.join("tools", "check_store_pictures.py")])
 
     print("== every tracked .py compiles", flush=True)
     listed = subprocess.run(["git", "ls-files", "*.py"], cwd=ROOT,

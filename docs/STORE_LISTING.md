@@ -10,7 +10,10 @@ made public on 2026-11-27; 1.0.1, offered on every Windows 11, was submitted and
 Store the same day, certified in under an hour. 1.1.0 was submitted and published on
 2026-12-18, to everyone at once: the owner's call for that release, not the gradual rollout
 [RELEASE_WINDOWS](RELEASE_WINDOWS.md#rolling-out-and-stopping-a-release) describes, the update
-having been proved in Sandbox and the Store's audience still small. Every claim was checked
+having been proved in Sandbox and the Store's audience still small. 1.2.0 was submitted and
+published on 2026-12-25, the same day as the phone's 1.3.2 reached Google Play, to everyone at
+once for the same reasons, not a mandatory update, its pictures unchanged from 1.1.0's but for a
+date. Every claim was checked
 against the [user guide](USER_GUIDE.md), the [README](../README.md) and the
 [privacy policy](PRIVACY.md) at 0.103.558. What follows is what the submissions hold, page by
 page, in the order Partner Center asks for it.
@@ -231,7 +234,11 @@ on the version released by the `store` scene of `tools/doc_screenshots.py`, the 
 takes the repository's pictures ([how](screenshots/README.md)), so they show what people
 install. Each is the whole window: some of the guide's pictures are crops, lower than the
 Store's 768. They are uploaded from `dist/store/`, beside the package, and not kept in the
-repository. The set, in order, with the caption each one carries:
+repository. `tools/msix/store_pictures.py` puts each retaken set there and names the pictures
+that differ from the set before, the only ones to upload, and `build_msix.py` packs nothing for
+the Store while the pictures there are of another version
+([how](RELEASE_WINDOWS.md#packing-it-and-proving-it-in-windows-sandbox)). The set, in order,
+with the caption each one carries:
 
 | # | Picture | Caption |
 |---|---|---|
