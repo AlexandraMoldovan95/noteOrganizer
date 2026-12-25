@@ -4745,12 +4745,17 @@ app.geometry(_os_geo); app.update()
 app.find_note(1)['recurrence'] = NO.normalize_recurrence(
     {'freq': 'weekly', 'weekdays': [0, 1, 2, 3, 4], 'end': '2026-12-31'})
 app.save_notes()
-# The note is open already, so opening it again draws nothing anew: the line
-# is asked for again, as every route that changes a series asks for it.
+# Brought along, as every route that writes a note behind the editor brings
+# it: left holding the old rule, the editor's next save put it back. One in
+# that moment, on CI's windows-latest (2026-12-25), left the line "on Tue".
+app._editor_follows_external_change({1})
+# The line is asked for again too, as every route that changes a series
+# asks for it.
 app._update_occurrence_banner(); app.update()
 _os_line = app.occurrence_banner
 check(f'the series line wraps within its width rather than cutting its words '
-      f'({_os_line.winfo_reqwidth()} of {_os_line.winfo_width()})',
+      f'({_os_line.winfo_reqwidth()} of {_os_line.winfo_width()}; '
+      f'{_rn_banner()[21:70]!r})',
       'Mon, Tue, Wed, Thu, Fri' in _rn_banner()
       and _os_line.winfo_reqwidth() <= _os_line.winfo_width() + 1)
 

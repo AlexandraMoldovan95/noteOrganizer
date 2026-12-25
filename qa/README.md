@@ -494,6 +494,17 @@ A new surface joins this list the moment it ships.
   what beats it: `_list_scrollbar_moved` clears `_list_restore_px`
   because "a deliberate drag beats a rebuild's still-pending restore",
   so a test that positions the view does the same.
+- **A note written behind the open editor is brought along, or the
+  editor's next save takes the change back.** The editor holds what it
+  loaded. A fixture that writes a field into `app.find_note(...)` while
+  that note is open leaves the two disagreeing, and whatever saves the
+  editor next writes the old value over the new one. qa5's series line
+  check wrote a long repeat rule that way and passed for two months;
+  on CI's windows-latest (2026-12-25) it read the line as "Every week
+  on Tue", one save in that moment having put the old rule back. The
+  app's own routes call `_editor_follows_external_change({id})` after
+  writing behind the editor, and a fixture does the same. A note that is
+  not open in the editor needs nothing.
 - **A fixture that does not do what its name says turns a
   measurement into a rumour.** A script studying the note checkboxes
   called `_toggle_note_selected` — which updates the set of selected ids
