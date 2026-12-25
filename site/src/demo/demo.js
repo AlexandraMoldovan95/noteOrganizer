@@ -2178,8 +2178,11 @@
     function table(t) {
       var rows = Array.prototype.filter.call(t.querySelectorAll("tr"), function (r) { return r.closest("table") === t; });
       rows.forEach(function (r, i) {
+        // A "|" in a cell is kept as "│", which looks the same and is not
+        // the line between two cells, as both apps keep it
+        // (noteorganizer/core/tables.py's PIPE_IN_CELL).
         var cells = Array.prototype.map.call(r.children, function (c) {
-          return (c.textContent || "").replace(/\s+/g, " ").trim().replace(/\|/g, "/");
+          return (c.textContent || "").replace(/\s+/g, " ").trim().replace(/\|/g, "\u2502");
         });
         emit("| " + cells.join(" | ") + " |\n", {});
         if (i === 0) emit("| " + cells.map(function () { return "---"; }).join(" | ") + " |\n", {});

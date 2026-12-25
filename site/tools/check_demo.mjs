@@ -785,6 +785,13 @@ try {
     for (const n of S.notes) out[n.title] = await __demo.encodeShareCode([n]);
     return out;
   })()`);
+  // A "|" in a cell, as a person types it: verify_share_codes.py asks the
+  // app's reader that it stays a bar and the row keeps its two cells.
+  codes["A bar in a cell"] = await js(`(async () => {
+    const plain = __demo.state().notes.find(n => !(n.recurrence && n.recurrence.freq));
+    return __demo.encodeShareCode([Object.assign({}, plain, { title: "A bar in a cell", checklist: [],
+      html: "<table><tbody><tr><th>Item</th><th>With</th></tr><tr><td>tea</td><td>milk | sugar</td></tr></tbody></table>" })]);
+  })()`);
   fs.writeFileSync(path.join(OUT, "share_codes_from_demo.json"), JSON.stringify(codes, null, 1));
   const back = await js(`(async () => {
     const S = __demo.state();
@@ -962,6 +969,29 @@ try {
       return (!p || !p.textContent.includes('1500')) && c.textContent.includes('1 table'); })()`));
   check("...and it leaves the desktop demo's notebook alone",
     await js("JSON.parse(localStorage.getItem('noteorganizer-demo-v1') || '{\"notes\":[]}').notes.some(n => n.title === 'Shopping list')"));
+  // The list as 1.2.0 made it: no ⋮ above it, Group by category and Import
+  // a code in a row of their own under Sort and Show.
+  const pill = (words) => `[...document.querySelectorAll('.chips .chip')].find(b => b.textContent.includes(${JSON.stringify(words)}))`;
+  check("the list has no ⋮: what it held is under Sort and Show",
+    await js("!document.querySelector('.top-row .icon-btn')") && await js(`!!${pill("Group by category")} && !!${pill("Import a code")}`));
+  await js(`${pill("Group by category")}.click()`);
+  await sleep(150);
+  const heads = await js("[...document.querySelectorAll('.group-head')].map(h => h.textContent)");
+  check("Group by category puts each category's notes under its name and count",
+    heads.length >= 2 && heads.every(h => /\(\d+\)$/.test(h))
+    && await js(`${pill("Group by category")}.getAttribute('aria-pressed')`) === "true"
+    && await js("document.querySelectorAll('.card').length") === 5, JSON.stringify(heads));
+  await shot("android-phone-grouped");
+  await js(`${pill("Group by category")}.click()`);
+  await sleep(150);
+  check("...and off again, the list is one", await js("document.querySelectorAll('.group-head').length") === 0);
+  await js(`${pill("Import a code")}.click()`);
+  await sleep(150);
+  check("Import a code opens the box to paste a code in, over the list, as the phone does",
+    await js("(document.querySelector('.sheet h3') || {}).textContent") === "Import a code"
+    && await js("!!document.querySelector('.sheet textarea.code-area') && !!document.querySelector('.cards')"));
+  await js("document.querySelector('.scrim').click()");
+  await sleep(150);
   await typeInto("#search", "boat");
   check("search narrows the cards to the one that says it, an untitled note by its first line",
     await js("document.querySelectorAll('.card').length") === 1 && await js(`!!${cardWith("boat trip")}`));
@@ -983,11 +1013,31 @@ try {
   await page("Input.insertText", { text: " for Sunday" });
   await sleep(1100);
   check("typing saves itself, and says so", await js("document.getElementById('ed-status').textContent") === "Auto-saved");
-  await js("[...document.querySelectorAll('.ed-top .icon-btn')].find(b => b.getAttribute('aria-label') === 'More').click()");
+  // The note's bar as 1.2.0 made it: Undo apart from Back, and one ≡ for
+  // the note's details and all it can do, where ⓘ and ⋮ were two.
+  const bar = await js(`(() => { const by = (l) => [...document.querySelectorAll('.ed-top .icon-btn')].find(b => b.getAttribute('aria-label') === l);
+    return { labels: [...document.querySelectorAll('.ed-top .icon-btn')].map(b => b.getAttribute('aria-label')),
+             gap: by('Undo').getBoundingClientRect().left - by('Back to the notes').getBoundingClientRect().right }; })()`);
+  check("the note's bar: Back, then Undo apart from it, Redo, Share and one ≡",
+    JSON.stringify(bar.labels) === JSON.stringify(["Back to the notes", "Undo", "Redo", "Share", "Note menu"]) && bar.gap >= 24,
+    JSON.stringify(bar));
+  await js("[...document.querySelectorAll('.ed-top .icon-btn')].find(b => b.getAttribute('aria-label') === 'Note menu').click()");
   await sleep(150);
+  check("≡ opens the note's details, then what can be added and done",
+    await js("(document.querySelector('.sheet h3') || {}).textContent") === "Note details"
+    && await js("document.querySelector('.sheet').textContent.includes('Created')")
+    && await js("[...document.querySelectorAll('.sheet .sheet-head')].map(h => h.textContent).join('|')") === "Add|This note",
+    await js("document.querySelector('.sheet') && document.querySelector('.sheet').textContent.slice(0, 200)"));
+  // The sheet rises for .2s where motion is not reduced: photographed at
+  // 150 ms it was three quarters drawn, the note showing through it. The
+  // photograph waits for the rise to end, not for a time.
+  await js("Promise.all(document.getAnimations().map(a => a.finished)).then(() => true)");
+  await shot("android-phone-note-menu");
+  const menuSaid = await js(arrowsSaid);
+  check("android demo note menu: no link or button says a drawn arrow", menuSaid.length === 0, JSON.stringify(menuSaid));
   await js("[...document.querySelectorAll('.menu-item')].find(b => b.textContent.includes('Add comments')).click()");
   await sleep(150);
-  check("⋮ adds comments under the note", await js("!!document.getElementById('ed-comments')"));
+  check("≡ adds comments under the note", await js("!!document.getElementById('ed-comments')"));
   await go("/android-demo/index.html");
   check("after a reload the note is open again, its title as typed",
     await js("document.getElementById('ed-title') && document.getElementById('ed-title').value") === "Home-made bread for Sunday");

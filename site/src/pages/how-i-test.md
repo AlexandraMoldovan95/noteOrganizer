@@ -49,7 +49,8 @@ turned up in merged table cells.
 
 Google asks for all of this in a form before an app can go out: how the testers were found, how
 much they used the app and what they said. I wrote mine from their answers, Google approved the
-app, and what they asked for is what the next updates are made of.
+app, and what they asked for went into the updates that followed: a short guide, icons in
+Settings, one menu for a note's options, and merged table cells that work as one.
 
 ## Two test cases
 

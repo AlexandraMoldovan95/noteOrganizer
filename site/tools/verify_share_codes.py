@@ -65,7 +65,7 @@ def run(out):
     from noteorganizer.core.model import normalize_note
     from noteorganizer.core.formatting import (normalize_formatting, normalize_paragraphs,
                                                parse_list_marker)
-    from noteorganizer.core.tables import is_table_row, is_separator_row
+    from noteorganizer.core.tables import is_table_row, is_separator_row, split_row, PIPE_IN_CELL
     from noteorganizer.core.welcome import build_welcome_note, TITLE
 
     failures = []
@@ -136,6 +136,8 @@ def run(out):
         return 0 if not failures else 1
     with open(path, encoding="utf-8") as f:
         demo_codes = json.load(f)
+    check("the demo made its code with a bar in a cell", "A bar in a cell" in demo_codes,
+          "check_demo.mjs wrote no such code")
     for title, code in demo_codes.items():
         try:
             shared = decode_share_code(code)
@@ -181,6 +183,14 @@ def run(out):
             seps = [l for l in lines if is_separator_row(l)]
             check("  the table is a table to the app", len(rows) >= 2 and len(seps) == 1,
                   "%d rows, %d separators" % (len(rows), len(seps)))
+        # Made by tools/check_demo.mjs: a "|" typed in a cell arrives as the
+        # apps keep it, a bar the row is not split on (it was "/" until
+        # 2026-12-25, after both apps had stopped turning it into one).
+        if title == "A bar in a cell":
+            rows = [split_row(l) for l in lines if is_table_row(l) and not is_separator_row(l)]
+            check("  a bar in a cell stays a bar, and the row keeps its two cells",
+                  rows and all(len(r) == 2 for r in rows) and ("milk %s sugar" % PIPE_IN_CELL) in note["body"],
+                  repr(rows))
         if title == "Team stand-up":
             check("  weekly on Monday", note["recurrence"]["freq"] == "weekly" and note["recurrence"]["weekdays"] == [0],
                   repr(note["recurrence"]))

@@ -250,6 +250,10 @@ button { cursor: pointer; }
 .card .c-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 600; color: var(--subtext); }
 .card .c-cat { color: var(--catlabel, var(--accent-text)); }
 .empty { padding: 32px 24px; text-align: center; color: var(--subtext); }
+/* A category's name and count, over its notes, with Group by category on. */
+.group-head { margin: 6px 4px -4px; font-size: 13px; font-weight: 700; letter-spacing: .06em;
+  color: var(--subtext); text-transform: uppercase; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 .fab {
   position: absolute;
@@ -280,6 +284,8 @@ button { cursor: pointer; }
   background: var(--bg);
 }
 .ed-top .spacer { flex: 1; }
+/* Undo apart from Back, as on the phone (24 dp there). */
+.ed-top .undo-gap { flex: none; width: 24px; }
 .ed-status { font-size: 13px; color: var(--subtext); padding: 0 4px; white-space: nowrap; }
 .ed { padding: 4px 20px 140px; }
 .ed-title {
@@ -442,6 +448,8 @@ button { cursor: pointer; }
 .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 10px; }
 .sheet h3 { margin: 4px 20px 8px; font-size: 18px; }
 .sheet p { margin: 0 20px 12px; color: var(--subtext); }
+/* The ≡ menu's headings: Add, This note. */
+.sheet .sheet-head { margin: 16px 20px 6px; }
 .sheet .sheet-body { padding: 0 20px; }
 .menu-item {
   display: flex;

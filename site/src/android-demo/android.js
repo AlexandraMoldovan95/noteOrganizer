@@ -40,8 +40,7 @@
     redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3",
     share: "M18 8a3 3 0 1 0 0-6a3 3 0 1 0 0 6M6 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6M18 22a3 3 0 1 0 0-6" +
            "a3 3 0 1 0 0 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
-    info: "M12 22a10 10 0 1 0 0-20a10 10 0 1 0 0 20M12 11v6M12 7.5v.5",
-    more: "M12 5v.5M12 12v.5M12 19v.5",
+    menu: "M4 7h16M4 12h16M4 17h16",
     search: "M11 18a7 7 0 1 0 0-14a7 7 0 1 0 0 14M21 21l-5-5",
     close: "M6 6l12 12M18 6L6 18",
     prev: "M15 6l-6 6 6 6",
@@ -51,7 +50,7 @@
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg");
     [["viewBox", "0 0 24 24"], ["width", size || 22], ["height", size || 22], ["aria-hidden", "true"],
-     ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", name === "more" ? "3" : "1.8"],
+     ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "1.8"],
      ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]
       .forEach(function (a) { svg.setAttribute(a[0], a[1]); });
     var path = document.createElementNS(ns, "path");
@@ -98,11 +97,11 @@
         "installing anything. What you write here stays in this browser.</div><div><br></div>" +
         "<div><b>\u{1F4DD} Write</b></div><ul><li>The <b>+</b> button starts a note. Give it a " +
         "title and write; it saves itself as you go.</li><li>The bar under the note shapes your " +
-        "words: bold, italic, lists and alignment.</li><li><b>⋮</b> at the top of a note adds " +
-        "a checklist for to-dos and comments.</li></ul>" +
+        "words: bold, italic, lists and alignment.</li><li><b>≡</b> at the top of a note shows its " +
+        "details, and adds a checklist for to-dos and comments.</li></ul>" +
         "<div><b>\u{1F5C2} Organise</b></div><ul><li><b>Search</b> at the top looks through all " +
-        "your notes at once.</li><li><b>Sort</b> and <b>Show</b> arrange the list. Categories give " +
-        "notes a colour.</li></ul>" +
+        "your notes at once.</li><li><b>Sort</b>, <b>Show</b> and <b>Group by category</b> arrange " +
+        "the list. Categories give notes a colour.</li></ul>" +
         "<div><b>\u{1F512} Share and keep safe</b></div><ul><li><b>Share</b> turns a note into a " +
         "code: paste it into the desktop demo's Import code, and it opens there.</li><li>Deleted " +
         "notes wait in <b>Settings → Trash</b>, so a slip can be undone.</li></ul>" +
@@ -337,7 +336,45 @@
       box.appendChild(el("p", { class: "empty", text: query ? "No notes match your search." : "No notes here yet. Tap + to write one." }));
       return;
     }
-    list.forEach(function (n) { box.appendChild(cardFor(n)); });
+    if (!S.ui.group) {
+      list.forEach(function (n) { box.appendChild(cardFor(n)); });
+      return;
+    }
+    // Group by category, as the phone's pill under Sort and Show does: each
+    // category holding notes under its name and count, in Settings' order.
+    S.categories.forEach(function (c) {
+      var inCat = list.filter(function (n) { return n.category === c.name; });
+      if (!inCat.length) return;
+      box.appendChild(el("p", { class: "group-head", role: "heading", "aria-level": "2",
+        text: c.name + " (" + inCat.length + ")" }));
+      inCat.forEach(function (n) { box.appendChild(cardFor(n)); });
+    });
+  }
+
+  // The box a share code is pasted into: Settings' Import page, and the
+  // sheet Import a code opens over the list, where the phone opens it too.
+  function importForm(boxClass, done) {
+    var area = el("textarea", { class: "code-area", "aria-label": "Share code",
+      placeholder: "Paste a code that starts with NOTE1:" });
+    var msg = el("p", { class: "msg", role: "status" });
+    return el("div", { class: boxClass },
+      el("p", { text: "A share code from the desktop demo, the desktop app or the phone app brings its note here, " +
+        "formatting, checklist and repeat included. One you already have is updated here; " +
+        "the app asks first, Update or Add as a new note." }),
+      area, el("div", { class: "sheet-actions" },
+        el("button", { type: "button", class: "btn primary", text: "Import", onclick: function () {
+          if (!window.DecompressionStream) { msg.className = "msg bad"; msg.textContent = "This browser cannot read share codes."; return; }
+          D.decodeShareCode(area.value).then(function (shared) {
+            var said = D.importShared(shared, S);
+            persist();
+            if (done) done();
+            toast(said);
+            render();
+          }, function (e) {
+            msg.className = "msg bad";
+            msg.textContent = e.message;
+          });
+        } })), msg);
   }
 
   function choose(title, options, currentValue, pick) {
@@ -348,13 +385,9 @@
 
   function renderNotes() {
     var t = iso(D.today());
+    // No ⋮, as on the phone: what it held is in a row under Sort and Show.
     screen.appendChild(el("div", { class: "top-row" },
-      el("h1", { class: "greeting", text: S.name ? "Hi " + S.name + "," : "Note Organizer" }),
-      iconBtn("more", "More", function () {
-        sheet("Notes", el("div", null,
-          menuItem("\u{1F4E5} Import a share code", function () { S.ui.tab = "settings"; S.ui.page = "import"; render(); }),
-          menuItem("⚙ Settings", function () { S.ui.tab = "settings"; S.ui.page = null; render(); })));
-      })));
+      el("h1", { class: "greeting", text: S.name ? "Hi " + S.name + "," : "Note Organizer" })));
     var due = dueToday();
     if (due && S.reminderShown !== t) {
       var bar = el("div", { class: "reminder", role: "status" },
@@ -379,6 +412,13 @@
       el("button", { type: "button", class: "chip", onclick: function () {
         choose("Show", shows, S.ui.show, function (o) { S.ui.show = o; persist(); render(); });
       } }, "Show: " + S.ui.show, el("span", { "aria-hidden": "true", text: " ▾" }))));
+    screen.appendChild(el("div", { class: "chips" },
+      el("button", { type: "button", class: "chip", "aria-pressed": S.ui.group ? "true" : "false", onclick: function () {
+        S.ui.group = !S.ui.group; persist(); render();
+      } }, "Group by category"),
+      el("button", { type: "button", class: "chip", onclick: function () {
+        sheet("Import a code", importForm("sheet-body", closeSheet));
+      } }, el("span", { "aria-hidden": "true", text: "⇩ " }), "Import a code")));
     fillCards(cards);
     screen.appendChild(cards);
     screen.appendChild(el("button", { type: "button", class: "fab", "aria-label": "New note", title: "New note",
@@ -460,15 +500,18 @@
   document.addEventListener("selectionchange", updateFmt);
 
   function renderEditor(n) {
+    // Undo stands apart from Back, so a tap meant for one does not land on
+    // the other; the note's details and its menu are one ≡ beside Share,
+    // as on the phone.
     var top = el("div", { class: "ed-top" },
       iconBtn("back", "Back to the notes", closeNote),
+      el("span", { class: "undo-gap", "aria-hidden": "true" }),
       iconBtn("undo", "Undo", function () { var b = document.getElementById("ed-body"); if (b) b.focus(); document.execCommand("undo"); touched(); }),
       iconBtn("redo", "Redo", function () { var b = document.getElementById("ed-body"); if (b) b.focus(); document.execCommand("redo"); touched(); }),
       el("span", { class: "spacer" }),
       el("span", { class: "ed-status", id: "ed-status", "aria-live": "polite" }),
       iconBtn("share", "Share", function () { flush(false); shareSheet(n); }),
-      iconBtn("info", "Details", function () { flush(false); detailsSheet(n); }),
-      iconBtn("more", "More", function () { flush(false); noteMenu(n); }));
+      iconBtn("menu", "Note menu", function () { flush(false); noteSheet(n); }));
     screen.appendChild(top);
 
     var cat = category(n.category);
@@ -569,19 +612,35 @@
     return box;
   }
 
-  function noteMenu(n) {
-    sheet(n.title.trim() || "This note", el("div", null,
-      !n.checklist.length && S.ui.checklistOpen !== n.id ?
-        menuItem("☑ Add a checklist", function () { S.ui.checklistOpen = n.id; render(); var f = document.querySelector(".cl-add input"); if (f) f.focus(); }) : null,
-      !n.comments && S.ui.commentsOpen !== n.id ?
-        menuItem("\u{1F4AC} Add comments", function () { S.ui.commentsOpen = n.id; render(); var c = document.getElementById("ed-comments"); if (c) c.focus(); }) : null,
-      menuItem(n.pinned ? "\u{1F4CC} Unpin" : "\u{1F4CC} Pin", function () {
+  // The note's one menu, ≡, as on the phone: its details first,
+  // then what can be added to it and what can be done with it. The phone's
+  // Tools (find, the calculator, templates) are not in this page.
+  function noteSheet(n) {
+    var text = D.plainText(n.html);
+    var words = (text.match(/\S+/g) || []).length;
+    function when(ms) { var d = new Date(ms); return D.showDate(iso(d)) + ", " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    var canChecklist = !n.checklist.length && S.ui.checklistOpen !== n.id;
+    var canComments = !n.comments && S.ui.commentsOpen !== n.id;
+    sheet("Note details", el("div", null,
+      menuItem(el("span", null, "Category: " + n.category, el("span", { "aria-hidden": "true", text: " ▾" })),
+        function () { categorySheet(n); }),
+      menuItem("\u{1F4CC} Pin to top", function () {
         n.pinned = !n.pinned;
         n.updated = Date.now();
         persist();
         toast(n.pinned ? "Pinned to the top of the list." : "Unpinned.");
-      }),
-      menuItem("\u{1F5D1} Delete", function () { deleteNote(n); }, { class: "menu-item danger" })));
+      }, { role: "switch", "aria-checked": n.pinned ? "true" : "false" }),
+      el("div", { class: "sheet-body" },
+        el("p", { text: "Created " + when(n.created) }),
+        el("p", { text: "Last updated " + when(n.updated) }),
+        el("p", { text: plural(words, "word") + " · " + plural(Array.from(text).length, "character") })),
+      canChecklist || canComments ? el("p", { class: "section-label sheet-head", text: "Add" }) : null,
+      canChecklist ?
+        menuItem("☑ Add a checklist", function () { S.ui.checklistOpen = n.id; render(); var f = document.querySelector(".cl-add input"); if (f) f.focus(); }) : null,
+      canComments ?
+        menuItem("\u{1F4AC} Add comments", function () { S.ui.commentsOpen = n.id; render(); var c = document.getElementById("ed-comments"); if (c) c.focus(); }) : null,
+      el("p", { class: "section-label sheet-head", text: "This note" }),
+      menuItem("\u{1F5D1} Move to Trash", function () { deleteNote(n); }, { class: "menu-item danger" })));
   }
 
   function deleteNote(n) {
@@ -678,16 +737,6 @@
     sheet("Share", body, "On the phone, Share hands a note to any app: as a PDF of its page, a web page, " +
       "its words, or a share code. Here it makes the share code: text that brings the note, its " +
       "formatting, checklist and repeat into another copy of the app.");
-  }
-
-  function detailsSheet(n) {
-    var text = D.plainText(n.html);
-    var words = (text.match(/\S+/g) || []).length;
-    function when(ms) { var d = new Date(ms); return D.showDate(iso(d)) + ", " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
-    sheet("Details", el("div", { class: "sheet-body" },
-      el("p", { text: "Created " + when(n.created) }),
-      el("p", { text: "Last updated " + when(n.updated) }),
-      el("p", { text: plural(words, "word") + " · " + plural(Array.from(text).length, "character") })));
   }
 
   // ------------------------------------------------------------------
@@ -836,26 +885,7 @@
     },
     "import": function () {
       screen.appendChild(pageHead("Import a share code"));
-      var area = el("textarea", { class: "code-area", "aria-label": "Share code",
-        placeholder: "Paste a code that starts with NOTE1:" });
-      var msg = el("p", { class: "msg", role: "status" });
-      screen.appendChild(el("div", { class: "page-pad" },
-        el("p", { text: "A share code from the desktop demo, the desktop app or the phone app brings its note here, " +
-          "formatting, checklist and repeat included. One you already have is updated here; " +
-          "the app asks first, Update or Add as a new note." }),
-        area, el("div", { class: "sheet-actions" },
-          el("button", { type: "button", class: "btn primary", text: "Import", onclick: function () {
-            if (!window.DecompressionStream) { msg.className = "msg bad"; msg.textContent = "This browser cannot read share codes."; return; }
-            D.decodeShareCode(area.value).then(function (shared) {
-              var said = D.importShared(shared, S);
-              persist();
-              toast(said);
-              render();
-            }, function (e) {
-              msg.className = "msg bad";
-              msg.textContent = e.message;
-            });
-          } })), msg));
+      screen.appendChild(importForm("page-pad"));
     },
     about: function () {
       screen.appendChild(pageHead("About"));
