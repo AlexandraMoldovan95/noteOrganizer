@@ -20,8 +20,24 @@ New-Item -ItemType Directory -Force C:\out\look | Out-Null
 Remove-Item C:\out\look\look-*.png -Force -ErrorAction SilentlyContinue
 $log = 'C:\out\look\look.txt'
 $utf8 = New-Object System.Text.UTF8Encoding $false
-[IO.File]::WriteAllText($log, '', $utf8)
-function Log($m) { [IO.File]::AppendAllText($log, ((Get-Date -Format 'HH:mm:ss') + '  ' + $m + "`r`n"), $utf8) }
+# The log is read from outside while it is written (the computer watching for
+# "== done", an editor, Defender), and a write that met it open failed: inside
+# the install's try, as the install's failure (2026-12-25). Each write is tried
+# again for up to five seconds; one that still cannot be written stops the run.
+function Write-SharedLog($text, [switch]$Append) {
+    for ($try = 1; ; $try++) {
+        try {
+            if ($Append) { [IO.File]::AppendAllText($log, $text, $utf8) }
+            else { [IO.File]::WriteAllText($log, $text, $utf8) }
+            return
+        } catch {
+            if ($try -ge 50) { throw }
+            Start-Sleep -Milliseconds 100
+        }
+    }
+}
+Write-SharedLog ''
+function Log($m) { Write-SharedLog ((Get-Date -Format 'HH:mm:ss') + '  ' + $m + "`r`n") -Append }
 
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName PresentationFramework
@@ -105,8 +121,10 @@ $v = @(Get-ChildItem C:\pkg\NoteOrganizer_*.msix |
 Copy-Item "C:\pkg\NoteOrganizer_$v.msix" C:\work\
 $out = & C:\sdk\signtool.exe sign /fd SHA256 /sha1 $cert.Thumbprint "C:\work\NoteOrganizer_$v.msix" 2>&1
 Log "signed $v : exit $LASTEXITCODE"
-try { Add-AppxPackage -Path "C:\work\NoteOrganizer_$v.msix" -ErrorAction Stop; Log "installed $v" }
+# Only the install inside the try: the line saying so is the log's own write.
+try { Add-AppxPackage -Path "C:\work\NoteOrganizer_$v.msix" -ErrorAction Stop }
 catch { Log "INSTALL FAILED $v : $($_.Exception.Message)"; Log '== done.'; exit 1 }
+Log "installed $v"
 $pkg = Get-AppxPackage -Name $identity.Name
 
 # The notebook, where the packaged app keeps it: the profile's Note Organizer.
