@@ -158,6 +158,12 @@ cell stays a bar; and a style turned off mid-word stops at the next letter.*
   put in through a merged cell widens it. Deleting a merged cell's first row made the cell above
   swallow the row under it, and deleting its first column lost its words; it now shrinks,
   keeping them.
+- **Tables keep what you set.** A column hidden and shown again keeps the width you gave it. Two
+  checkboxes merged stay a checkbox, the first. A paste over part of a merged cell takes the
+  merge apart instead of joining a pasted cell to the rest. Hide hides only the columns you
+  chose, and a merged cell whose first column is hidden keeps its words, on the screen and in
+  the export. A cell merged down is no taller than its words; a merged cell split no longer
+  brings back a colour it swallowed; and one very long cell no longer fills the file with spaces.
 
 ## [1.1.0] — 2026-12-18
 

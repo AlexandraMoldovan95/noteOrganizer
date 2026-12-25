@@ -47,6 +47,19 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
   report from one is the reason to draw the titles so their start no longer depends on the icon's
   width; until then the welcome note stays as it is.
 
+- **Tables closer to Excel** (the owner's call, 2026-12-25, after a review of both apps' tables
+  whose problems were all fixed in desktop 1.2.0 and the phone's 1.3.2). Ideas, to choose from
+  later, each its own change and walked against the rest of the app:
+  - **Desktop: moving between cells from the keyboard** — the arrows, Tab and Enter, and a
+    range chosen with Shift and a click or the arrows, as a spreadsheet does. Enter makes a new
+    line in a cell today, on purpose, so the keys that would move need their own decision.
+  - **Phone: the keyboard's Next going to the next cell**, so a row is filled without tapping
+    each cell twice.
+  - **Phone: several cells chosen and merged at once.** A block of two by two takes three
+    merges today, each with one neighbour.
+  - **Phone: the header row on or off.** The first row is always drawn as the header, so a row
+    added above it becomes the header.
+
 - **On Android, a note as an infinite board** (the owner's call, 2026-12-21, kept out of the
   phone's 1.2.0). A note drawn as one large board, in the manner of a whiteboard app: words, lists
   and tables placed anywhere on it, the board moved and zoomed with two fingers. Zooming an

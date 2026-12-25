@@ -248,6 +248,7 @@ is in the table below as well.
 | [A fit that counted what the file pads](#a-fit-that-counted-what-the-file-pads) | One count can serve two purposes: when the drawing learns a rule, ask what else works out the same width. | — |
 | [A merged cell that was still two](#a-merged-cell-that-was-still-two) | A merge promises the cells are one: when one sign of the old cells is found, look for the others in everything worked out per cell. | — |
 | [A merged cell with no room](#a-merged-cell-with-no-room) | A merged cell spans what other cells are measured by: every operation that counts per column or row must ask what it does to it. | — |
+| [What a review of the tables found](#what-a-review-of-the-tables-found) | A review against the spreadsheet everyone knows finds the operations nobody tried with a merged or hidden cell: check each, then fix it everywhere. | — |
 
 Smaller lessons, each once a long comment in the code, are collected
 [at the end](#smaller-lessons-moved-out-of-the-code), by the name the code points with.
@@ -7148,6 +7149,45 @@ in the same change, by the same rules
 **Takeaway:** a merged cell spans what other cells are measured by: their column, their row,
 their index. Every operation that counts per column or per row has to ask what it does to the
 cell spanning several, not only the drawing.
+
+### What a review of the tables found
+
+**Symptom (two reviews of the tables, 25 December 2026, one for each app, asked for by the
+owner after the story above):** besides the deletes in that story, seven things, each checked
+here before it was fixed, on the pure module or on the real app:
+- a column hidden, then shown again, came back at its automatic width, the one dragged lost;
+- two checkboxes merged became the words "[ ] [x]", no box;
+- a paste over part of a merged cell left the rest of the merge joined to a pasted cell;
+- Hide on a column a merged cell crosses hid both columns, the selection grown to the merged
+  cell; and its first column hidden, a merged cell's words were gone, from the grid and from
+  the export;
+- a cell merged down holding more lines than its rows was a line taller than its words;
+- a swallowed cell's colour came back after Split, on an empty cell;
+- one very long cell padded every row of its table, up to 100,000 spaces in the file.
+
+**Root cause:** each was a question asked of one cell's column or line where a merged cell, or
+a hidden one, answers otherwise. A hidden column was written as `~` alone, its width and side
+dropped. A merge joined boxes as words. A paste laid its cells over markers without asking
+whose they were. Hide took the selection's box, which grows to whole merged cells, and the grid,
+the export and the copy's HTML skipped a hidden column's cell even when it was the first of a
+merged cell. A merged cell's lines all went to its first row. A merge carried every swallowed
+cell's styles onto its marker.
+
+**Fix:** a hidden column is `~` before the cell it is when shown, `~----------` for one ten
+wide, `~` alone when it has no width or side (read as before by every version; an older one
+shows such a separator as a row of dashes until it is updated, which the owner accepted).
+Boxes alone keep the first, as Excel keeps the first cell's. A paste takes apart every merged
+cell it lands on part of, the words in its first cell, and a marker on the pasted block's edge
+is emptied. Hide hides the columns asked for; a merged cell whose first column is hidden is
+drawn, exported and copied on its columns still shown. A merged cell's lines are shared by its
+rows, what they lack on its last. A merge drops the swallowed cells' styles. A table pads at
+most 20,000 spaces; past that each cell keeps its own, and the grid looks the same. The phone
+was fixed in the same change, by the same rules
+([its story](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#what-a-review-of-the-tables-found)).
+
+**Takeaway:** a review asked to compare with the spreadsheet everyone knows finds what no field
+report has: the operations nobody tried with a merged or a hidden cell. Check each finding
+before fixing it; then fix it everywhere the same question is asked.
 
 ## Theming & performance
 

@@ -1093,8 +1093,10 @@ table. And the second row — `| :---: | --- |` — is not decoration: the dash 
 column's hand-dragged width (with one reading nuance since 0.71.134: a minimum-width cell of
 three characters or fewer is markdown's conventional spelling, not an authored size, so it
 parses as "no width opinion" and the column sizes to its content — authored widths floor at 4
-so they always round-trip as authored), and a `~` marks a hidden column, so even *layout*
-survives every trip through plain text. The colons are kept as they came, and written back; a
+so they always round-trip as authored), and a `~` marks a hidden column — before the dashes it
+has when shown since 2026-12-25 (`~----------`), so Unhide gives its width back; `~` alone when
+it has none, as before, and an older version shows the longer one as a row until updated — so
+even *layout* survives every trip through plain text. The colons are kept as they came, and written back; a
 cell's alignment is drawn from its own padding, never from them.
 
 Markdown from elsewhere writes longer separators than that minimum — `---:` and `:---:` for an

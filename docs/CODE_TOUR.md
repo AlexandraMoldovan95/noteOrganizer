@@ -766,7 +766,8 @@ export like everything else, and `richtext.py` turns them into
 mechanics, not data: the dash count is the column's display width (a
 hand-dragged resize is remembered as more or fewer dashes), the colons
 are kept as they came (a cell's alignment is its padding), and `~` is a
-hidden column. `parse_separator()` reads
+hidden column, before the dashes it has when shown (`~-----`) or alone
+when it has no width. `parse_separator()` reads
 those into plain dicts — with one deliberate waiver since 0.71.134: a
 minimum-width cell (three characters or fewer, the bare `---` markdown
 writes regardless of content) carries no width opinion and parses as
