@@ -115,6 +115,16 @@ How the numbers themselves are counted is the
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **A template open in its editor follows its category's new name.** A category renamed or
+  deleted while a template was open in its editor stayed under its old name in the editor's
+  box, and Save wrote that name, no longer a category, back into the template. No click reaches
+  it today, since a click outside closes the editor or asks first; the editor follows the name
+  anyway, as the saved templates and the note's editor already did.
+
 ## [1.2.0] — 2026-12-22
 
 *Highlights: a narrowed table column's words run onto a row dragged taller; a "|" typed in a
