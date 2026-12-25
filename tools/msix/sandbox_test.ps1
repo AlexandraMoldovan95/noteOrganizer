@@ -24,8 +24,24 @@ if ($env:USERNAME -ne 'WDAGUtilityAccount' -or $PSCommandPath -ne 'C:\pkg\sandbo
 $ErrorActionPreference = 'Continue'
 $log = 'C:\out\result.txt'
 $utf8 = New-Object System.Text.UTF8Encoding $false
-[IO.File]::WriteAllText($log, '', $utf8)
-function Log($m) { [IO.File]::AppendAllText($log, ((Get-Date -Format 'HH:mm:ss') + '  ' + $m + "`r`n"), $utf8) }
+# The log is read from outside while it is written (the computer watching for
+# "== done", an editor, Defender), and a write that met it open failed: inside
+# the install's try, as the install's failure (2026-12-25). Each write is tried
+# again for up to five seconds; one that still cannot be written stops the run.
+function Write-SharedLog($text, [switch]$Append) {
+    for ($try = 1; ; $try++) {
+        try {
+            if ($Append) { [IO.File]::AppendAllText($log, $text, $utf8) }
+            else { [IO.File]::WriteAllText($log, $text, $utf8) }
+            return
+        } catch {
+            if ($try -ge 50) { throw }
+            Start-Sleep -Milliseconds 100
+        }
+    }
+}
+Write-SharedLog ''
+function Log($m) { Write-SharedLog ((Get-Date -Format 'HH:mm:ss') + '  ' + $m + "`r`n") -Append }
 function WriteJson($path, $text) { [IO.File]::WriteAllText($path, $text, $utf8) }
 
 New-Item -ItemType Directory -Force C:\work | Out-Null
@@ -112,8 +128,10 @@ function Install($v) {
     # Timed, so a package's install and update can be compared across builds:
     # Windows unpacks every file and Defender scans each one.
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    try { Add-AppxPackage -Path "C:\work\NoteOrganizer_$v.msix" -ErrorAction Stop; Log ("installed $v in {0:N1} s" -f $clock.Elapsed.TotalSeconds) }
+    # Only the install inside the try: the line saying so is the log's own write.
+    try { Add-AppxPackage -Path "C:\work\NoteOrganizer_$v.msix" -ErrorAction Stop }
     catch { Log "INSTALL FAILED $v : $($_.Exception.Message)"; return }
+    Log ("installed $v in {0:N1} s" -f $clock.Elapsed.TotalSeconds)
     # The licenses About opens, where the app looks for them (sys._MEIPASS).
     $pkg = Get-AppxPackage -Name $identity.Name
     $notices = Join-Path $pkg.InstallLocation '_internal\THIRD_PARTY_NOTICES.txt'
