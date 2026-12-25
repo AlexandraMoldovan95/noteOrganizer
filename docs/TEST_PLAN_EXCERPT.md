@@ -19,12 +19,12 @@ pass that is the scripts' says so.
 
 ## The plan in numbers
 
-Counted on 25 December 2026: 1,032 cases, 1,029 walked and passed, 3 not yet
-walked: case 1126, whether a merged cell reads as one cell, case 1131,
-whether a merged cell's room and the rows and columns put in or taken out
-through it feel as Excel's, and case 1139, whether hidden columns, merged
-checkboxes and pastes over merged cells feel right, left for my eye. Of the passes, 708 are mine, by hand, among them every other
-case that needs my eye (case 1105, 📎 on the toolbar and a note's files
+Counted on 25 December 2026: 1,032 cases, 1,032 walked and passed, 0 not yet
+walked. Of the passes, 711 are mine, by hand, among them every case that needs my eye
+(cases 1126, 1131 and 1139, whether a merged cell reads as one cell, whether
+its room and the rows and columns put in or taken out through it feel as
+Excel's, and whether hidden columns, merged checkboxes and pastes over merged
+cells feel right, run from the code of 1.2.0 on main; case 1105, 📎 on the toolbar and a note's files
 above its text, judged on the documentation's photos; case 1108, how the two
 Turn off spelling in an underlined word's menu read, on the 1.1.0 .exe; case
 1116, a colour or Bold turned off where I am, run from the code on main;
