@@ -25,10 +25,14 @@ the project tree, then::
     py doc_screenshots.py calendar-view   # just one
 
 PNGs land in ``./shots``; copy the ones you want into
-``docs/screenshots/``. Windows only, like ``visual_scenes.py``, for the
-same reason: ImageGrab needs real win32 windows. guest.py gives the run
-its turn and its memory ceiling before the app is built; _qa_support's
-shutter takes every picture (a picture holds only the app's pixels).
+``docs/screenshots/``. The ``store`` scene also needs
+``tools/msix/store_pictures.py`` beside it: it writes down the version the
+Microsoft Store's set shows, and ``py tools/msix/store_pictures.py shots``
+puts the set into ``dist/store/``, naming the pictures that changed.
+Windows only, like ``visual_scenes.py``, for the same reason: ImageGrab
+needs real win32 windows. guest.py gives the run its turn and its memory
+ceiling before the app is built; _qa_support's shutter takes every picture
+(a picture holds only the app's pixels).
 """
 
 # THE TURN, THE CEILING AND THE SEED FIRST -- this builds the whole app, on the
@@ -913,12 +917,21 @@ def store_set():
         _september()
         _open_day('2026-09-14')
 
+    # The set is written down with the version it shows, for build_msix.py
+    # (tools/msix/store_pictures.py, copied beside this script, says why);
+    # asked for first, before a minute of photographs that would be refused.
+    try:
+        import store_pictures
+    except ImportError:
+        sys.exit('the store scene writes down what it took with store_pictures.py: '
+                 'copy tools/msix/store_pictures.py beside this script')
+    stages = (('store-1-main', main), ('store-2-light', light),
+              ('store-3-calendar', calendar), ('store-4-repeat', _weekly_note),
+              ('store-5-checklist', _checklist_scene),
+              ('store-6-search', _search_scene),
+              ('store-7-templates', _templates_scene))
     was = app.theme_name
-    for name, stage in (('store-1-main', main), ('store-2-light', light),
-                        ('store-3-calendar', calendar), ('store-4-repeat', _weekly_note),
-                        ('store-5-checklist', _checklist_scene),
-                        ('store-6-search', _search_scene),
-                        ('store-7-templates', _templates_scene)):
+    for name, stage in stages:
         clean()
         try:
             stage()
@@ -934,6 +947,8 @@ def store_set():
             pump()
     clean()
     _settings_overview('store-8-settings')
+    store_pictures.stamp(OUT, NO.APP_VERSION,
+                         [name + '.png' for name, _stage in stages] + ['store-8-settings.png'])
 
 
 @scene('trash-panel')
