@@ -35,11 +35,15 @@ scramble (2026-11-12).
    Google Play makes from the `.aab`, which are not the APK the emulator walked; the closed test
    that new accounts need (12 people, 14 days) is that trial at length. The testing tracks'
    pre-launch report runs the app on real devices of several Android versions.
-2. **An update goes out as a staged rollout**: a share of people first, raised after a few quiet
-   days, while Android vitals (crashes, "isn't responding") are watched. The first release cannot:
-   Google Play stages updates only, so 1.0.0 reached every country at once on 2026-12-17
+2. **An update goes out as a staged rollout, unless the owner chooses otherwise**: a share of
+   people first, raised after a few quiet days, while Android vitals (crashes, "isn't
+   responding") are watched. The first release cannot: Google Play stages updates only, so 1.0.0
+   reached every country at once on 2026-12-17
    ([help](https://support.google.com/googleplay/android-developer/answer/6346149)), the build the
-   closed test had used for two weeks.
+   closed test had used for two weeks. 1.1.0 went to a fifth first; 1.3.2 was sent to everyone at
+   once on 2026-12-25, her call, with 13 installs on active devices, of which a fifth would have
+   been two or three phones (the Android repository's
+   [PLAY_LISTING](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/PLAY_LISTING.md#production)).
 3. **When something is wrong, the rollout is halted first**, in the Play Console: nobody new
    receives the version while the fix is made. Android never puts an older version back over a
    newer one; the way out is a newer version, its `versionCode` higher.

@@ -265,8 +265,11 @@ scramble (2026-11-12).
 1. **The first release goes to a few people first.** Partner Center can publish to a private
    audience before the listing is public, and the package installed from the Store is the one
    worth trying: the Store signs it again, so the Sandbox's package is close to it, not the same.
-2. **An update goes out gradually.** Partner Center's gradual package rollout offers it to a
-   share of people first; the share grows only after a few quiet days.
+2. **An update goes out gradually, unless the owner chooses otherwise.** Partner Center's
+   gradual package rollout offers it to a share of people first; the share grows only after a
+   few quiet days. 1.1.0 (2026-12-18) and 1.2.0 (2026-12-25) went to everyone at once, her call
+   both times: the Store's audience was still small, so a share of it would have said little,
+   and each update had been proved in Sandbox first ([the listing](STORE_LISTING.md)).
 3. **When something is wrong, the rollout is halted first**, in Partner Center, before anything
    is fixed: nobody new receives the package while the fix is made. An installed version cannot
    be taken back; the way out is a newer version.
