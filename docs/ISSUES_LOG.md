@@ -7181,7 +7181,10 @@ cell it lands on part of, the words in its first cell, and a marker on the paste
 is emptied. Hide hides the columns asked for; a merged cell whose first column is hidden is
 drawn, exported and copied on its columns still shown. A merged cell's lines are shared by its
 rows, what they lack on its last. A merge drops the swallowed cells' styles. A table pads at
-most 20,000 spaces; past that each cell keeps its own, and the grid looks the same. The phone
+most 20,000 spaces; past that each cell keeps its own, and the grid looks the same. That last
+one brought out an older fault: a paste cut at its ceiling inside a table row left the broken
+row and a "|" alone after it, hidden until then because a table lined up was cut again to whole
+rows; a ragged one was not. A cut now drops the broken row's pieces. The phone
 was fixed in the same change, by the same rules
 ([its story](https://github.com/AlexandraMoldovan95/noteOrganizerForAndroid/blob/main/docs/ISSUES_LOG.md#what-a-review-of-the-tables-found)).
 

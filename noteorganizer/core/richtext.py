@@ -543,6 +543,15 @@ def html_to_note(fragment, report=None):
     joined, moved, line_moved = _unframe_lone_cells("".join(reader.text),
                                                     reader.lone_cells)
     text = joined.strip("\n")
+    if reader.text_cut:
+        # Cut where the ceiling fell, a table's last row was left broken, a
+        # "|" alone after it; its pieces go (ISSUES_LOG "What a review of the
+        # tables found": the lined-up cut below had hidden them).
+        lines = text.split("\n")
+        while (lines and lines[-1].lstrip().startswith(tables.CELL)
+               and not tables.is_table_row(lines[-1])):
+            lines.pop()
+        text = "\n".join(lines)
     dropped = len(joined) - len(joined.lstrip("\n"))
     spans = [dict(s, start=max(0, moved(s["start"]) - dropped),
                   end=max(0, moved(s["end"]) - dropped)) for s in reader.spans]

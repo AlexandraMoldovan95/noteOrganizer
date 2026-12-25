@@ -583,6 +583,15 @@ check(f"a paste that padding carries past the ceiling is cut before the "
       f"padding, and says so ({len(_txtP):,} chars, {_cutP})",
       len(_txtP) <= _CEIL and _cutP.get("text_cut") is True
       and _txtP.startswith("| " + "x" * 1250))
+# Cut where the ceiling fell inside a row, a table left ragged kept the
+# broken row and a "|" alone after it (the review of the tables, 2026-12-25).
+_cutC = {}
+_txtC = html_to_note("<table>" + '<tr><td style="text-align:center">a</td>'
+                     '<td style="text-align:center">b</td></tr>' * 20000 + "</table>",
+                     report=_cutC)[0]
+_badC = [l for l in _txtC.split("\n") if not l.endswith("|")]
+check(f"a table cut at the ceiling ends on a whole row ({_badC[:2]}, {_cutC})",
+      _cutC.get("text_cut") is True and not _badC and len(_txtC) <= _CEIL)
 
 # A note's lines on one line, kept apart: the card and the question about a
 # day off its schedule both read them so.

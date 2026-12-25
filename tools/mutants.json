@@ -22705,5 +22705,23 @@
       "test_tables"
     ],
     "expect": "killed"
+  },
+  {
+    "id": "OE11",
+    "about": "A table cut where the paste ceiling fell keeps its broken last row, and a '|' alone after it",
+    "edits": [
+      {
+        "file": "noteorganizer/core/richtext.py",
+        "find": "        while (lines and lines[-1].lstrip().startswith(tables.CELL)\n               and not tables.is_table_row(lines[-1])):\n            lines.pop()\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a table cut at the ceiling ends on a whole row"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
   }
 ]
