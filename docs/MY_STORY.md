@@ -223,7 +223,7 @@ decision to work where I can test.
 
 Three of the phone's design decisions:
 
-- **The checklist, the comments and the calculator are added from the ⋮ menu at the top
+- **The checklist, the comments and the calculator are added from the ≡ menu at the top
   right.** We built the options; each user takes what a note needs. If a note doesn't need a
   checklist, there is no reason to show one in it and weigh the page down.
 - **The table is as adjustable as I could make it.** There is no mouse on a phone, so its cells
@@ -312,7 +312,7 @@ Now I know how to organise my work better, and what approach to take for the nex
 It is hard to judge my own app objectively. I plan to keep improving it as I gain experience; I
 don't intend to leave it. There are always details to consider; some I can't see yet, but I'm
 sure I will. The Android app now follows the desktop, so your notes can come with you, by share code or backup.
-With the Windows app in the Microsoft Store and the Android app in its closed test on Google Play,
+With the Windows app in the Microsoft Store and the Android app on Google Play,
 I will ask for feedback, from colour-blind readers too, and improve them from there.
 
 I left for after the launch what changes much of what a user sees, or touches the code in many
@@ -326,8 +326,8 @@ Before the launch, one person tried the app, mostly out of curiosity. They notic
 is, how easy to use, and how handy it can be for anyone. On the minus side, it still had small
 bugs at the time, since the final checks were not finished yet; they did not look at it in depth,
 and found nothing serious to correct. Since then, the Windows app has been published in the
-Microsoft Store, and the Android app is being tested by at least twelve people in a closed test on
-Google Play.
+Microsoft Store, and the Android app on Google Play, after a closed test with at least twelve
+people.
 
 ---
 
