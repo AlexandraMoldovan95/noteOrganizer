@@ -31,6 +31,18 @@ def text(*parts):
         return fh.read()
 
 
+def uses_imagemath():
+    """The app's own files that name Pillow's ImageMath. Dependabot's alert
+    #1 (ImageMath's division and modulo, no fix yet) was dismissed on
+    2026-12-25 as code the app never uses, on the owner's condition that it
+    is reopened the day the app does."""
+    shipped = [os.path.join(ROOT, "note_organizer.py")]
+    for folder, _dirs, files in os.walk(os.path.join(ROOT, "noteorganizer")):
+        shipped += [os.path.join(folder, f) for f in files if f.endswith(".py")]
+    return sorted(os.path.relpath(p, ROOT) for p in shipped
+                  if "ImageMath" in text(os.path.relpath(p, ROOT)))
+
+
 def main():
     pin = re.search(r"^Pillow==(\S+)$", text("requirements.txt"), re.M)
     pillow = pin.group(1) if pin else None
@@ -38,6 +50,7 @@ def main():
     # (docs.yml) and in the image, which runs every gate.
     pin = re.search(r"pip install openpyxl==(\S+)$", text(".github", "workflows", "docs.yml"), re.M)
     openpyxl = pin.group(1) if pin else None
+    imagemath = uses_imagemath()
     checks = [
         ("requirements.txt pins Pillow to one version", pillow is not None),
         ("the Linux image installs the pinned Pillow (%s)" % pillow,
@@ -54,10 +67,15 @@ def main():
          re.search(r"UNUSED_TCL = \('_tcl_data/tzdata/', '_tcl_data/msgs/', '_tk_data/msgs/'\)",
                    text("NoteOrganizer.spec")) is not None
          and "\na.datas = _leave_out_unused_tcl(a.datas)\n" in text("NoteOrganizer.spec")),
+        ("the app uses no ImageMath, so Dependabot's alert #1 stays dismissed",
+         not imagemath),
     ]
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:
         print("  %s  %s" % ("ok  " if ok else "FAIL", name))
+    if imagemath:
+        print("ImageMath is in %s: reopen Dependabot's alert #1 (Security, Dependabot, Closed), "
+              "and update Pillow once a release fixes it." % ", ".join(imagemath))
     if failed:
         print("%d of %d failed: the steps are in docs/RELEASE_WINDOWS.md, "
               "\"Updating Pillow\"." % (len(failed), len(checks)))
