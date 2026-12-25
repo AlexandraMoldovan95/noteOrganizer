@@ -845,12 +845,13 @@ def note_to_html(text, formatting=None, paragraphs=None,
             pipes = tables.pipe_positions(line)
             cells = []
             for c, (start, end) in enumerate(row):
-                if c in row_covered or c in row_hidden:
-                    continue
                 rs, cs = row_spans.get(c, (1, 1))
                 # A merge reaching across a hidden column narrows by the
-                # columns the page will not show.
-                cs -= len([h for h in row_hidden if c < h < c + cs])
+                # columns the page will not show; its first one hidden, it is
+                # on the page still, its words with it.
+                cs -= len([h for h in row_hidden if c <= h < c + cs])
+                if c in row_covered or cs < 1:
+                    continue
                 attr = ""
                 if cs > 1:
                     attr += f' colspan="{cs}"'

@@ -3667,7 +3667,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 if paint["bg"] else surface))
         except tk.TclError:
             pass
-        if c in info.get("hidden_cols", ()):
+        hidden = info.get("hidden_cols", ())
+        if all(cc in hidden for cc in range(c, c + cell.get("cs", 1))):
             return
         for item in cell.get("texts", ()):
             try:
@@ -4913,20 +4914,27 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         for width in col_w:
             col_x.append(col_x[-1] + width)
         natural = col_x[-1]
-        # A row is as tall as its tallest cell's line count -- a cell merged
-        # down by its words alone: its empty lines held its first row taller
-        # than any drag reaches (ISSUES_LOG "A merged cell that was still two").
-        row_lines = []
+        # A row is as tall as its tallest cell's line count; a cell merged down
+        # by its words alone, what its rows lack on its last (ISSUES_LOG "A merged
+        # cell that was still two", "What a review of the tables found").
+        row_lines, downs = [], []
         for r, row in enumerate(rows):
             n = 1
             for c in range(len(widths)):
-                if (r, c) in covered or c in hidden_cols:
+                rs, cs = merges.get((r, c), (1, 1))
+                if (r, c) in covered or all(cc in hidden_cols
+                                            for cc in range(c, c + cs)):
                     continue
                 value = row[c] if c < len(row) else ""
-                if merges.get((r, c), (1, 1))[0] > 1:
-                    value = core_tables.cell_without_padding(value)
+                if rs > 1:
+                    downs.append((r, min(r + rs, len(rows)) - 1, len(
+                        core_tables.cell_display_lines(
+                            core_tables.cell_without_padding(value)))))
+                    continue
                 n = max(n, len(core_tables.cell_display_lines(value)))
             row_lines.append(n)
+        for top, bottom, need in downs:
+            row_lines[bottom] += max(0, need - sum(row_lines[top:bottom + 1]))
         row_y = [0]
         for n in row_lines:
             row_y.append(row_y[-1] + n * row_h)
@@ -4976,9 +4984,18 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 surface = (inset_surface(self.colors) if r == 0
                            else self.colors["card"])
                 if c in hidden_cols:
+                    shown = [cc for cc in range(c, min(c + col_span, len(col_w)))
+                             if cc not in hidden_cols]
+                    sliver_w = w if not shown else col_x[c + 1] - x
                     slivers.append((canvas.create_rectangle(
-                        x, y, x + w, y + h, fill=surface, outline=rule), r))
-                    continue
+                        x, y, x + sliver_w, y + h, fill=surface, outline=rule), r))
+                    if not shown:
+                        continue
+                    # A merged cell its first column hidden is drawn on the
+                    # columns still shown, its words with it: drawn as the
+                    # sliver, they were gone.
+                    x = col_x[shown[0]]
+                    w = col_x[min(c + col_span, len(col_w))] - x
                 line_no = first + row_off[r]
                 line = block[row_off[r]]
                 # Base 0: read before this grid's window lands at column 0,
@@ -5094,8 +5111,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                                              width=2)
             except tk.TclError:
                 pass
+        # The columns asked for, before a merged cell grew the box: Hide
+        # hides those, not every column a merged cell crosses.
         self._grid_sel = {"info": info, "cells": chosen,
-                          "box": (r0, c0, r1, c1)}
+                          "box": (r0, c0, r1, c1),
+                          "asked": tuple(sorted((a[1], b[1])))}
 
     def _grid_press(self, info, event):
         # Canvas coordinates are read while the canvas is certainly alive:
@@ -6805,10 +6825,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         for ri, mrow in enumerate(matrix):
             cells = []
             for ci, v in enumerate(mrow):
-                if (ri, ci) in m_covered or ci in hidden:
-                    continue
                 rs, cs = m_spans.get((ri, ci), (1, 1))
-                cs -= len([h for h in hidden if ci < h < ci + cs])
+                # Its first column hidden, a merged cell goes on its others.
+                cs -= len([h for h in hidden if ci <= h < ci + cs])
+                if (ri, ci) in m_covered or cs < 1:
+                    continue
                 attr = ((f' colspan="{cs}"' if cs > 1 else "")
                         + (f' rowspan="{rs}"' if rs > 1 else ""))
                 # The cell as the file export writes it: its styles inside,
@@ -6860,6 +6881,8 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         alone, when given (Clear column: the box's hidden ones stay)."""
         info = sel["info"]
         r0, c0, r1, c1 = sel["box"]
+        # A merged cell drawn on its shown columns, its first hidden, is shown.
+        drawn = set(info.get("cells", ()))
         # The rewrite keeps every other cell exactly as it was and a
         # filled cell's colour -- a CELL-level highlight describes the
         # cell, not the text (see _grid_lay_cell_styles).
@@ -6870,7 +6893,7 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
         rows, aligns, sep_cols, _sep_at = self._grid_block_parts(first, nrows)
         for r in range(r0, min(r1 + 1, len(rows))):
             for c in range(c0, min(c1 + 1, len(rows[r]))):
-                if cols is not None and c not in cols:
+                if cols is not None and c not in cols and (r, c) not in drawn:
                     continue
                 if rows[r][c] not in (core_tables.MERGE_LEFT,
                                       core_tables.MERGE_UP):
@@ -7028,6 +7051,10 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 values.append(value)
                 if core_tables.cell_without_padding(value):
                     piece_cells.append((r, c))
+        # Boxes alone keep the first (merged_words), and its styles alone.
+        if piece_cells and all(core_tables.checkbox_state(rows[r][c]) is not None
+                               for r, c in piece_cells):
+            piece_cells = piece_cells[:1]
         rows[r0][c0] = core_tables.merged_words(values, one_row=(r0 == r1))
         for r in range(r0, min(r1 + 1, len(rows))):
             for c in range(c0, min(c1 + 1, len(rows[r]))):
@@ -7036,13 +7063,15 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 rows[r][c] = (core_tables.MERGE_LEFT if r == r0
                               else (core_tables.MERGE_UP if c == c0
                                     else core_tables.MERGE_LEFT))
-        # Nor their styles: the merged cell names the cells it joined, so
-        # each piece's bold and colours land on that piece inside it (see
-        # _grid_lay_cell_styles). A merged cell used to come out plain.
+        # Nor their styles: each piece's land on it inside the merged cell
+        # (_grid_lay_cell_styles); a swallowed cell's own colour goes, or Split
+        # brought it back on an empty cell.
         merged = ((r0, c0), tuple(piece_cells))
         self._grid_replace_block(
             first, nrows, rows, aligns, sep_cols,
-            source=lambda r, c: merged if (r, c) == (r0, c0) else (r, c))
+            source=lambda r, c: (merged if (r, c) == (r0, c0)
+                                 else None if r0 <= r <= r1 and c0 <= c <= c1
+                                 else (r, c)))
         self._grid_after_op(first)
 
     @_undo_atom
@@ -7126,11 +7155,29 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             while r + len(block) > len(rows):
                 rows.append([""] * width)
                 aligns.append([core_tables.ALIGN_LEFT] * width)
+            # A merged cell the block lands on part of comes apart first, its
+            # words in its first cell, or its marker past the block took a pasted
+            # cell as its own (ISSUES_LOG "What a review of the tables found").
+            bottom = r + len(block) - 1
+            right = c + max((len(line) for line in block), default=1) - 1
+            spans, _covered = core_tables.merge_map(rows)
+            for (ar, ac), (rs, cs) in spans.items():
+                if ar <= bottom and ar + rs > r and ac <= right and ac + cs > c:
+                    for rr in range(ar, ar + rs):
+                        for cc in range(ac, min(ac + cs, len(rows[rr]))):
+                            if (rr, cc) != (ar, ac):
+                                rows[rr][cc] = ""
             extra = {}
             for dr, source_row in enumerate(block):
                 for dc, value in enumerate(source_row):
                     if c + dc < len(rows[r + dr]):
-                        rows[r + dr][c + dc] = core_tables.cell_words(value).strip()
+                        value = core_tables.cell_words(value).strip()
+                        # A marker on the block's edge would join a cell
+                        # outside it.
+                        if ((value == core_tables.MERGE_LEFT and dc == 0)
+                                or (value == core_tables.MERGE_UP and dr == 0)):
+                            value = ""
+                        rows[r + dr][c + dc] = value
                         if c + dc < len(aligns[r + dr]):
                             aligns[r + dr][c + dc] = (
                                 clip_aligns[dr][dc] if dr < len(clip_aligns)
@@ -7723,11 +7770,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
             # the option stays away, on purpose.
             if (sel["box"][0] == 0
                     and sel["box"][2] >= info["data_rows"] - 1):
+                asked = sel.get("asked", (sel["box"][1], sel["box"][3]))
                 menu.add_command(
-                    label=("Hide column" if sel["box"][1] == sel["box"][3]
+                    label=("Hide column" if asked[0] == asked[1]
                            else "Hide columns"),
-                    command=lambda: self._grid_hide_span(
-                        info, sel["box"][1], sel["box"][3]))
+                    command=lambda: self._grid_hide_span(info, *asked))
                 span_cols = sel["box"][3] - sel["box"][1] + 1
                 menu.add_command(
                     label=("Copy column to the end" if span_cols == 1

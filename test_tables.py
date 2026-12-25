@@ -573,15 +573,16 @@ _txtW = html_to_note(_doc, report=_cutW)[0]
 check(f"a pasted table with one 60,000-character cell over 3,500 rows stays "
       f"within the paste ceiling ({len(_txtW):,} chars)",
       len(_txtW) <= _CEIL)
-_doc = ("<table><tr><td>" + "x" * 240 + "</td><td>y</td></tr>"
-        + "<tr><td>a</td><td>b</td></tr>" * 400 + "</table>"
-        + "<p>" + "z" * 60000 + "</p>")
+# Its padding within MAX_TABLE_PADDING, about 16,500 spaces, so lined up, and
+# what it adds carries 88,000 characters past the ceiling.
+_doc = ("<table><tr><td>" + "x" * 1250 + "</td><td>" + "y" * 240 + "</td></tr>"
+        + ("<tr><td>" + "w" * 1250 + "</td><td>b</td></tr>") * 69 + "</table>")
 _cutP = {}
 _txtP = html_to_note(_doc, report=_cutP)[0]
 check(f"a paste that padding carries past the ceiling is cut before the "
       f"padding, and says so ({len(_txtP):,} chars, {_cutP})",
       len(_txtP) <= _CEIL and _cutP.get("text_cut") is True
-      and _txtP.startswith("| " + "x" * 240))
+      and _txtP.startswith("| " + "x" * 1250))
 
 # A note's lines on one line, kept apart: the card and the question about a
 # day off its schedule both read them so.
@@ -689,6 +690,32 @@ check(f"...none past the cap ({_w})", _w == [26, 26])
 _w = [100, 100]
 tables.share_span_room(_w, [(0, 1, 150)], lambda c: True)
 check("...and nothing given where the room is there", _w == [100, 100])
+
+# --- what a review of the tables found (2026-12-25) --------------------------
+# A hidden column kept no width: "~" alone, so Unhide gave it its own back.
+_hc = tables.parse_separator("| ------------------------------ | :--: |")
+_hc[0]["hidden"] = _hc[1]["hidden"] = True
+_hl = "| " + " | ".join(tables.make_separator(_hc)) + " |"
+_hb = tables.parse_separator(_hl)
+check(f"a hidden column keeps its width and side after the marker ({_hl})",
+      tables.is_separator_row(_hl) and _hb[0] == {"width": 30, "align": None, "hidden": True}
+      and _hb[1] == {"width": 4, "align": "center", "hidden": True})
+_hb[0]["hidden"] = False
+check("...so Unhide gives the width back",
+      tables.make_separator(_hb)[0] == "-" * 30)
+check("a hidden column with no width is '~' alone, as every version wrote it",
+      tables.make_separator([{"width": None, "align": None, "hidden": True}]) == ["~"]
+      and tables.parse_separator("| ~ | --- |")[0] == {"width": None, "align": None, "hidden": True})
+check("a cell that is not dashes after the marker is no separator",
+      not tables.is_separator_row("| ~x | --- |") and not tables.is_separator_row("| ~~ | --- |"))
+check("boxes merged keep one box, the first, as Excel keeps the first cell's",
+      tables.merged_words(["[ ]", "[x]"]) == "[ ]"
+      and tables.merged_words(["", "[x]", "[ ]"]) == "[x]"
+      and tables.merged_words(["[x]", "milk"]) == "[x] milk")
+check(f"a table pads no more than {tables.MAX_TABLE_PADDING:,} spaces: a long cell "
+      f"over thirty rows leaves it ragged",
+      tables.MAX_TABLE_PADDING == 20_000
+      and len("\n".join(tables.format_table([["x" * 3000, "y"]] + [["a", "b"]] * 30))) < 3000 + 31 * 20)
 
 print()
 print(f"FAILURES: {fails if fails else 'none'}")

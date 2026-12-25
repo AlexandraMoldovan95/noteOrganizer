@@ -3460,7 +3460,9 @@ try:
           f'not padded to it ({len(body()):,} chars)',
           len(body()) < len(_tsv_wide) * 2 and _cut_told == []
           and core_tables.split_row(body().split(chr(10))[1])[0] == 'x' * 5000)
-    _tsv_padded = 'x' * 240 + '\ty\n' + 'a\tb\n' * 400
+    # Its padding within MAX_TABLE_PADDING, so lined up, carrying 88,000
+    # characters past the ceiling.
+    _tsv_padded = 'x' * 1250 + '\t' + 'y' * 240 + '\n' + ('w' * 1250 + '\tb\n') * 69
     _stub_clipboard(html=None, text=_tsv_padded)
     set_body('before ')
     app.body_text.mark_set('insert', 'end-1c')
@@ -7310,6 +7312,83 @@ check(f"a merged cell's first column deleted: its words stay and A swallows "
       f"nothing ({_md_rows()})",
       _rmP7 and _md_rows() == [['H', 'J', 'K'], ['A', 'M', 'D'], ['e', 'g', 'h']]
       and all(c['cs'] == 1 for c in app._grid_at_line(1)['cells'].values()))
+set_body('')
+
+# ---- WHAT A REVIEW OF THE TABLES FOUND (2026-12-25) ----
+# A hidden column forgot its width; boxes merged became words; a paste over
+# part of a merged cell gave the merge to a pasted cell; Hide on a column a
+# merged cell crosses hid both, and its first column hidden, its words went;
+# a cell merged down was a line taller than its words; a swallowed cell's
+# colour came back after Split.
+set_body('| A | B | C |\n| --- | --- | --- |\n| a | b | c |\n| d | e | f |')
+app._render_table_grids()
+app.update()
+app._grid_set_col_width(app._grid_at_line(1), 2, 20)
+app.update()
+app._grid_hide_col(app._grid_at_line(1), 2)
+app.update()
+_rvHid = lines_now()[1]
+app._grid_unhide_all(app._grid_at_line(1))
+app.update()
+_gRv = app._grid_at_line(1)
+check(f"a column hidden then shown again keeps the width it was set to ({_rvHid!r})",
+      core_tables.split_row(_rvHid)[2] == '~' + '-' * 20
+      and _gRv['col_x'][3] - _gRv['col_x'][2]
+      == app._grid_fonts()[1].measure('0') * 20 + 2 * app._GRID_PAD_X)
+set_body('| A | B |\n| --- | --- |\n| [ ] | [x] |\n| x | y |')
+app._render_table_grids()
+app.update()
+app._grid_merge_selection({'info': app._grid_at_line(1), 'box': (1, 0, 1, 1)})
+app.update()
+check(f"two boxes merged keep one box, the first ({_md_rows()[1]})",
+      _md_rows()[1] == ['[ ]', '<']
+      and core_tables.checkbox_state(app._grid_at_line(1)['cells'][(1, 0)]['value']) is False)
+set_body('| H | I | J | K |\n| --- | --- | --- | --- |\n| a | M | < | < |\n| p | q | r | s |')
+app._render_table_grids()
+app.update()
+app._grid_cell_clip = None
+app.clipboard_clear()
+app.clipboard_append('P\tQ')
+app._grid_paste_cells(app._grid_at_line(1), 1, 1)
+app.update()
+check(f"a paste over part of a merged cell takes it apart, no pasted cell "
+      f"merged with what is left ({_md_rows()[1]})",
+      _md_rows()[1] == ['a', 'P', 'Q', '']
+      and all(c['cs'] == 1 for c in app._grid_at_line(1)['cells'].values()))
+set_body('| A | B | C |\n| --- | --- | --- |\n| wide | < | x |\n| p | q | r |')
+app._render_table_grids()
+app.update()
+_rvM = _md_menu((0, 0), (2, 0))
+_rvHidden = bool(_rvM) and _menu_invoke(_rvM, 'Hide column')
+app.update()
+_gRh = app._grid_at_line(1)
+_rvCell = _gRh['cells'].get((1, 0)) if _gRh else None
+check(f"Hide on a column a merged cell crosses hides that column alone "
+      f"({lines_now()[1]!r})",
+      _rvHidden and [c['hidden'] for c in core_tables.parse_separator(lines_now()[1])]
+      == [True, False, False])
+check("...and the merged cell is drawn on the column still shown, its words with it",
+      _rvCell is not None and _rvCell['x'] == _gRh['col_x'][1]
+      and bool(_rvCell['texts']))
+set_body('| A | B |\n| --- | --- |\n| one<br>two<br>three | x |\n| ^ | y |\n| s | t |')
+app._render_table_grids()
+app.update()
+_gRe = app._grid_at_line(1)
+check(f"a cell merged down is as tall as its words, what its rows lack on its last "
+      f"({_gRe['row_y']}, a line {_gRe['row_h']})",
+      _gRe['cells'][(1, 0)]['h'] == 3 * _gRe['row_h']
+      and _gRe['row_y'][2] - _gRe['row_y'][1] == _gRe['row_h'])
+set_body('| A | B |\n| --- | --- |\n| x | y |\n| p | q |')
+app._render_table_grids()
+app.update()
+app._grid_apply_style(app._grid_at_line(1), (1, 1, 1, 1), 'highlight', '#ffd166')
+app.update()
+app._grid_merge_selection({'info': app._grid_at_line(1), 'box': (1, 0, 1, 1)})
+app.update()
+app._grid_split(app._grid_at_line(1), 1, 0)
+app.update()
+check("a merged cell split: the colour its swallowed cell had does not come back",
+      app._grid_cell_paint(app._grid_at_line(1), 1, 1)['bg'] is None)
 set_body('')
 
 # ---- A NARROWED COLUMN'S WORDS RUN ONTO A ROW MADE TALLER ----

@@ -774,15 +774,25 @@ class SettingsPageMixin:
                     longest = max(longest,
                                   font.measure("0") * column["width"])
                 widths.append(min(longest + 2 * pad_x, self.px(160)))
-            # A cell can hold <br> line breaks; its row grows to fit.
-            row_lines = []
-            for row in rows:
+            # A cell can hold <br> line breaks; its row grows to fit. A cell
+            # merged down needs its words' lines from all its rows, what
+            # they lack on its last, as the editor's grid draws it.
+            row_lines, downs = [], []
+            for r, row in enumerate(rows):
                 n = 1
-                for v in row:
-                    if v not in (core_tables.MERGE_LEFT,
-                                 core_tables.MERGE_UP):
-                        n = max(n, len(core_tables.cell_display_lines(v)))
+                for c, v in enumerate(row):
+                    if (r, c) in covered:
+                        continue
+                    rs = spans.get((r, c), (1, 1))[0]
+                    if rs > 1:
+                        downs.append((r, min(r + rs, len(rows)) - 1, len(
+                            core_tables.cell_display_lines(
+                                core_tables.cell_without_padding(v)))))
+                        continue
+                    n = max(n, len(core_tables.cell_display_lines(v)))
                 row_lines.append(n)
+            for top, bottom, need in downs:
+                row_lines[bottom] += max(0, need - sum(row_lines[top:bottom + 1]))
             row_ys = [y]
             for n in row_lines:
                 row_ys.append(row_ys[-1] + n * row_h)
@@ -803,6 +813,8 @@ class SettingsPageMixin:
                               else self.colors["card"]),
                         outline=rule)
                     value = row[c] if c < len(row) else ""
+                    if rs > 1:
+                        value = core_tables.cell_without_padding(value)
                     hidden = (sep_cols and c < len(sep_cols)
                               and sep_cols[c].get("hidden"))
                     if value and not hidden:

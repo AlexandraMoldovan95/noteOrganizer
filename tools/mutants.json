@@ -21239,8 +21239,8 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "                        rows[r + dr][c + dc] = core_tables.cell_words(value).strip()\n",
-        "replace": "                        rows[r + dr][c + dc] = value.replace(core_tables.CELL, \"/\").strip()\n"
+        "find": "                        value = core_tables.cell_words(value).strip()\n",
+        "replace": "                        value = value.replace(core_tables.CELL, \"/\").strip()\n"
       }
     ],
     "must_fail": [
@@ -21731,7 +21731,7 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "                if cols is not None and c not in cols:\n                    continue\n",
+        "find": "                if cols is not None and c not in cols and (r, c) not in drawn:\n                    continue\n",
         "replace": ""
       }
     ],
@@ -22243,8 +22243,8 @@
     "edits": [
       {
         "file": "note_organizer.py",
-        "find": "                if merges.get((r, c), (1, 1))[0] > 1:\n                    value = core_tables.cell_without_padding(value)\n                n = max(n, len(core_tables.cell_display_lines(value)))\n",
-        "replace": "                n = max(n, len(core_tables.cell_display_lines(value)))\n"
+        "find": "                            core_tables.cell_without_padding(value)))))\n",
+        "replace": "                            value))))\n"
       }
     ],
     "must_fail": [
@@ -22523,6 +22523,186 @@
     ],
     "suites": [
       "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE01",
+    "about": "A hidden column is written as '~' alone again: shown again, it forgets the width it was set to (the review of the tables)",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "            cell = (SEPARATOR_HIDDEN + cell if column.get(\"width\") or align\n                    else SEPARATOR_HIDDEN)\n",
+        "replace": "            cell = SEPARATOR_HIDDEN\n"
+      }
+    ],
+    "must_fail": [
+      "a hidden column keeps its width and side after the marker"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE02",
+    "about": "A hidden column's '~' before its width is not read as a separator: the table's widths line becomes a row",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "        if cell.startswith(SEPARATOR_HIDDEN):\n            cell = cell[len(SEPARATOR_HIDDEN):]\n        if not _dashes(cell):\n",
+        "replace": "        if not _dashes(cell):\n"
+      }
+    ],
+    "must_fail": [
+      "a hidden column keeps its width and side after the marker"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE03",
+    "about": "Two boxes merged are joined as words, '[ ] [x]', no box (the review of the tables)",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "    if pieces and all(checkbox_state(p) is not None for p in pieces):\n        pieces = pieces[:1]\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "boxes merged keep one box, the first"
+    ],
+    "suites": [
+      "test_tables"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE04",
+    "about": "A paste over part of a merged cell leaves the rest of the merge joined to a pasted cell",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                if ar <= bottom and ar + rs > r and ac <= right and ac + cs > c:\n",
+        "replace": "                if False:\n"
+      }
+    ],
+    "must_fail": [
+      "a paste over part of a merged cell takes it apart"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE05",
+    "about": "Hide on a column a merged cell crosses hides every column of the merged cell, the selection grown to it",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                    command=lambda: self._grid_hide_span(info, *asked))\n",
+        "replace": "                    command=lambda: self._grid_hide_span(\n                        info, sel[\"box\"][1], sel[\"box\"][3]))\n"
+      }
+    ],
+    "must_fail": [
+      "Hide on a column a merged cell crosses hides that column alone"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE06",
+    "about": "A merged cell whose first column is hidden is drawn as that column's sliver: its words are gone",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                    if not shown:\n                        continue\n",
+        "replace": "                    continue\n"
+      }
+    ],
+    "must_fail": [
+      "...and the merged cell is drawn on the column still shown, its words with it"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE07",
+    "about": "The export skips a merged cell whose first column is hidden, its words with it",
+    "edits": [
+      {
+        "file": "noteorganizer/core/richtext.py",
+        "find": "                cs -= len([h for h in row_hidden if c <= h < c + cs])\n                if c in row_covered or cs < 1:\n",
+        "replace": "                cs -= len([h for h in row_hidden if c < h < c + cs])\n                if c in row_covered or c in row_hidden:\n"
+      }
+    ],
+    "must_fail": [
+      "a merged cell, its first column hidden, is exported on its others"
+    ],
+    "suites": [
+      "test_richtext"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE08",
+    "about": "A cell merged down puts all its lines in its first row: a line taller than its words",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        for top, bottom, need in downs:\n            row_lines[bottom] += max(0, need - sum(row_lines[top:bottom + 1]))\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a cell merged down is as tall as its words"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE09",
+    "about": "A merge keeps a swallowed cell's colour on its marker: Split brings it back on an empty cell",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "                                 else None if r0 <= r <= r1 and c0 <= c <= c1\n",
+        "replace": "                                 else (r, c) if r0 <= r <= r1 and c0 <= c <= c1\n"
+      }
+    ],
+    "must_fail": [
+      "a merged cell split: the colour its swallowed cell had does not come back"
+    ],
+    "suites": [
+      "qa1"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "OE10",
+    "about": "A table pads up to 100,000 spaces: one long cell over thirty rows fills the file with them",
+    "edits": [
+      {
+        "file": "noteorganizer/core/tables.py",
+        "find": "MAX_TABLE_PADDING = 20_000\n",
+        "replace": "MAX_TABLE_PADDING = 100_000\n"
+      }
+    ],
+    "must_fail": [
+      "a table pads no more than"
+    ],
+    "suites": [
+      "test_tables"
     ],
     "expect": "killed"
   }

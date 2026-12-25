@@ -115,7 +115,12 @@ def merged_words(values, one_row=False):
     In *one_row* the merged cell is one of its row's cells and keeps the row
     as tall as its tallest piece made it, its empty lines after the words."""
     values = list(values)
-    words = " ".join(w for w in (cell_without_padding(v) for v in values) if w)
+    pieces = [w for w in (cell_without_padding(v) for v in values) if w]
+    # Boxes alone keep one, the first, as Excel keeps the first cell's: joined,
+    # "[ ] [x]" was words, no box (ISSUES_LOG "What a review of the tables found").
+    if pieces and all(checkbox_state(p) is not None for p in pieces):
+        pieces = pieces[:1]
+    words = " ".join(pieces)
     if one_row:
         tallest = max([len(cell_display_lines(v)) for v in values] or [1])
         words += LINE_BREAK * max(0, tallest - len(cell_display_lines(words)))
@@ -283,10 +288,10 @@ def format_row(cells, widths, aligns=None):
     return CELL + CELL.join(padded) + CELL
 
 
-# Padding is the widest cell times the rows; past this many spaces (the paste
-# ceiling's number) a table is left ragged, and the drawn grid looks the same.
-# ISSUES_LOG: "Limits that held at the door but not after it".
-MAX_TABLE_PADDING = 100_000
+# Padding is the widest cell times the rows; past this many spaces a table is
+# left ragged, and the drawn grid looks the same. ISSUES_LOG: "Limits that held
+# at the door but not after it", and "What a review of the tables found".
+MAX_TABLE_PADDING = 20_000
 
 
 def _padding_fits(rows, widths):
@@ -416,12 +421,25 @@ def pipe_positions(line):
     return [i for i, ch in enumerate(raw) if ch == CELL]
 
 
+# A hidden column's separator cell: "~" alone, or before the cell it is when
+# shown, so Unhide gives its width and side back ("~----------"; they were
+# dropped until 2026-12-25: ISSUES_LOG "What a review of the tables found").
 SEPARATOR_HIDDEN = "~"
+
+
+def _dashes(cell):
+    """Whether *cell* is a separator's dashes, an alignment colon at either end."""
+    body = cell
+    if body.startswith(":"):
+        body = body[1:]
+    if body.endswith(":"):
+        body = body[:-1]
+    return bool(body) and not body.strip("-")
 
 
 def is_separator_row(line):
     """True for a markdown-style separator row: every cell is dashes with
-    optional alignment colons, or the hidden marker."""
+    optional alignment colons, or the hidden marker, alone or before them."""
     if not is_table_row(line):
         return False
     cells = split_row(line)
@@ -430,12 +448,9 @@ def is_separator_row(line):
     for cell in cells:
         if cell == SEPARATOR_HIDDEN:
             continue
-        body = cell
-        if body.startswith(":"):
-            body = body[1:]
-        if body.endswith(":"):
-            body = body[:-1]
-        if not body or body.strip("-"):
+        if cell.startswith(SEPARATOR_HIDDEN):
+            cell = cell[len(SEPARATOR_HIDDEN):]
+        if not _dashes(cell):
             return False
     return True
 
@@ -450,7 +465,10 @@ def parse_separator(line):
     """
     columns = []
     for cell in split_row(line):
-        if cell == SEPARATOR_HIDDEN:
+        hidden = cell.startswith(SEPARATOR_HIDDEN)
+        if hidden:
+            cell = cell[len(SEPARATOR_HIDDEN):]
+        if not cell:
             columns.append({"width": None, "align": None, "hidden": True})
             continue
         left = cell.startswith(":")
@@ -462,7 +480,7 @@ def parse_separator(line):
         # not a size: honoured, it clipped the column under its own text. Longer
         # pasted ones are spelled at the minimum as they come in (forget_widths).
         width = len(cell) if len(cell) > 3 else None
-        columns.append({"width": width, "align": align, "hidden": False})
+        columns.append({"width": width, "align": align, "hidden": hidden})
     return columns
 
 
@@ -474,19 +492,22 @@ def make_separator(columns):
     """
     cells = []
     for column in columns:
-        if column.get("hidden"):
-            cells.append(SEPARATOR_HIDDEN)
-            continue
         width = max(3, column.get("width") or 3)
         align = column.get("align")
         if align == ALIGN_CENTER:
-            cells.append(":" + "-" * max(1, width - 2) + ":")
+            cell = ":" + "-" * max(1, width - 2) + ":"
         elif align == ALIGN_RIGHT:
-            cells.append("-" * max(1, width - 1) + ":")
+            cell = "-" * max(1, width - 1) + ":"
         elif align == ALIGN_LEFT:
-            cells.append(":" + "-" * max(1, width - 1))
+            cell = ":" + "-" * max(1, width - 1)
         else:
-            cells.append("-" * width)
+            cell = "-" * width
+        if column.get("hidden"):
+            # Its width and side after the marker, for Unhide; "~" alone
+            # when it has neither, as every version before writes it.
+            cell = (SEPARATOR_HIDDEN + cell if column.get("width") or align
+                    else SEPARATOR_HIDDEN)
+        cells.append(cell)
     return cells
 
 
