@@ -21149,6 +21149,11 @@ class NoteOrganizer(AttachmentsMixin, CalculatorPanelMixin, CalendarViewMixin,
                 moved_templates = True
         if moved_templates:
             save_templates(self.templates)
+        # A template open in its editor holds the name in a box of its own,
+        # and its Save wrote the old one back (settings_page._edit_template).
+        follow = getattr(getattr(self, "_mini_popup", None), "category_refiled", None)
+        if follow is not None:
+            follow(old_name, new_name)
         if old_name in self.collapsed_groups:
             self.collapsed_groups.discard(old_name)
             if renamed:

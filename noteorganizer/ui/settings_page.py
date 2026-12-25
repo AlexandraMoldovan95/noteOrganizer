@@ -1318,6 +1318,17 @@ class SettingsPageMixin:
         # normalization details (a trailing newline, filled defaults).
         opened_snapshot = collect()
 
+        # A category renamed or deleted while open: the box follows, as the saved
+        # templates do, and so does "unchanged" -- Save wrote the old name back
+        # (_refile_category_everywhere).
+        def category_refiled(old_name, new_name):
+            nonlocal opened_snapshot
+            if cat_var.get() == old_name:
+                cat_var.set(new_name)
+            if opened_snapshot.get("category") == old_name:
+                opened_snapshot = dict(opened_snapshot, category=new_name)
+        pop.category_refiled = category_refiled
+
         def confirm_dismiss():
             if confirm_state["asking"]:
                 return False              # the ask itself is on screen
