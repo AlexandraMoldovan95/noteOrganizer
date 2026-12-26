@@ -59,6 +59,14 @@ rest on every run. To move to a new version:
    (`py tools/run_tests.py`, then `py tools/linux_ci.py` -- one at a time),
    then build.
 
+**A dismissed alert, on a condition.** Dependabot's alert #1, Pillow's
+`ImageMath` (its integer division and modulo can trigger a hardware
+exception; no fixed release on 2026-12-25), was dismissed that day as code
+the app never uses: nothing in it imports `ImageMath`. The owner's
+condition is that it is reopened the day the app does, and Pillow updated
+once a release fixes it. `tools/check_shipped.py` holds that: it fails on
+`ImageMath` anywhere in the app's code, and says so.
+
 ## Microsoft Store (MSIX)
 
 The Microsoft Store expects the app packaged as MSIX. MSIX packages use a 4-part version number, `Major.Minor.Build.Revision` (e.g. `1.5.6.0`), with three hard requirements:
