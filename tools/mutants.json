@@ -22723,5 +22723,41 @@
       "test_tables"
     ],
     "expect": "killed"
+  },
+  {
+    "id": "TE01",
+    "about": "A template open in its editor keeps a renamed category's old name, and its Save writes it back",
+    "edits": [
+      {
+        "file": "note_organizer.py",
+        "find": "        if follow is not None:\n            follow(old_name, new_name)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "a template open while its category is renamed is saved under the new name"
+    ],
+    "suites": [
+      "qa6"
+    ],
+    "expect": "killed"
+  },
+  {
+    "id": "TE02",
+    "about": "The template editor's box follows a renamed category, but what it measures 'unchanged' against does not: a close asks to save",
+    "edits": [
+      {
+        "file": "noteorganizer/ui/settings_page.py",
+        "find": "            if opened_snapshot.get(\"category\") == old_name:\n                opened_snapshot = dict(opened_snapshot, category=new_name)\n",
+        "replace": ""
+      }
+    ],
+    "must_fail": [
+      "...and closed with nothing typed, it asks nothing"
+    ],
+    "suites": [
+      "qa6"
+    ],
+    "expect": "killed"
   }
 ]

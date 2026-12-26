@@ -782,6 +782,42 @@ app.update()
 _tf_newer = [(t.get('reminder_time'), t.get('body')) for t in NO.load_templates() if t.get('name') == 'Minutes']
 check(f"...and a field a newer version wrote on it, through the edit's save ({_tf_newer})",
       _tf_newer == [('09:00', 'More b')])
+# A category renamed while a template is open in its editor: the editor's box
+# follows the name, as the stored template does, so its Save keeps the new
+# one -- it wrote the old one back, a category no longer there -- and a close
+# with nothing typed asks nothing.
+NO.CATEGORY_COLORS['Team6t'] = '#3366cc'
+for _tc_way in ('save', 'close'):
+    NO.CATEGORY_COLORS.setdefault('Team6t', '#3366cc')
+    NO.CATEGORY_COLORS.pop('Crew6t', None)
+    app.templates = [NO.normalize_template({'name': 'Standup6t', 'body': 'agenda',
+                                            'category': 'Team6t'})]
+    NO.save_templates(app.templates)
+    app._refresh_templates_panel(); app.update()
+    app._edit_template(app.templates[0], app._refresh_templates_panel); app.update()
+    _tc_pop = app._mini_popup
+    # The Settings rename's own steps (do_rename).
+    NO.CATEGORY_COLORS['Crew6t'] = NO.CATEGORY_COLORS.pop('Team6t')
+    app.rename_category_everywhere('Team6t', 'Crew6t'); app.update()
+    if _tc_way == 'save':
+        next(b for b in find_all2(_tc_pop, tk.Button)
+             if str(b.cget('text')) == 'Save').invoke()
+        app.update()
+        _tc_kept = [t.get('category') for t in NO.load_templates() if t.get('name') == 'Standup6t']
+        check(f"a template open while its category is renamed is saved under the new name "
+              f"({_tc_kept})", _tc_kept == ['Crew6t'])
+    else:
+        _tc_asked = []
+        _tc_ync = app.ask_yes_no_cancel
+        app.ask_yes_no_cancel = lambda *a, **k: (_tc_asked.append(a[:1]), None)[1]
+        try:
+            _tc_closed = app._dismiss_mini_popup_asking(); app.update()
+        finally:
+            app.ask_yes_no_cancel = _tc_ync
+        check(f"...and closed with nothing typed, it asks nothing ({_tc_asked})",
+              _tc_closed and not _tc_asked and app._mini_popup is not _tc_pop)
+    app._dismiss_mini_popup(); app.update()
+NO.CATEGORY_COLORS.pop('Crew6t', None)
 app.templates = []
 NO.save_templates(app.templates)
 app._refresh_templates_panel(); app.update()
