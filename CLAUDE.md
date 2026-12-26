@@ -26,15 +26,15 @@
 Note Organizer is a fully offline desktop notes app: Python + Tkinter, one
 runtime dependency (Pillow, for image/GIF preview rendering). No network
 calls, no accounts, no database. (Settings → About opens the privacy
-policy, and — once the app is in the Store — its review page, in the
-browser; feedback is a Store review, and the app itself connects to
-nothing — `core/diagnostics.py`.)
+policy, and its review page in the Store, in the browser; feedback is a
+Store review, and the app itself connects to nothing —
+`core/diagnostics.py`.)
 
 - **Organised as a package (split complete, stopped deliberately):** the
   app was a single file by design for most of its life; it now lives as a
   `core/` layer (data and rules; **must never import tkinter**) and a `ui/`
   layer of mixin classes — eighteen `core/` modules and seven `ui/` mixins —
-  with `note_organizer.py` (about 22,000 lines) remaining the entry point and
+  with `note_organizer.py` (about 23,000 lines) remaining the entry point and
   the genuinely shared UI hub, by measurement rather than by neglect (see
   `docs/ARCHITECTURE.md`'s call-graph case study for why the split stopped
   where it did, and why the note list moved later, once re-measured). The

@@ -1,8 +1,8 @@
 # Windows Release Reference
 
-Reference material for publishing the built `.exe` on Windows. The
-Microsoft Store is the planned route; the decisions taken for it so far
-are dated below, and the alternatives are kept for reference. This file
+Reference material for publishing the built `.exe` on Windows. The app
+is in the Microsoft Store (1.0.0 public on 2026-11-27); the decisions
+taken for it are dated below, and the alternatives are kept for reference. This file
 is specifically about building and distributing;
 the app's own version-numbering policy lives in
 [`docs/ROADMAP.md`](ROADMAP.md), "Versioning".
@@ -63,7 +63,7 @@ rest on every run. To move to a new version:
 
 The Microsoft Store expects the app packaged as MSIX. MSIX packages use a 4-part version number, `Major.Minor.Build.Revision` (e.g. `1.5.6.0`), with three hard requirements:
 
-- The first part (Major) **cannot be `0`** — which our own rule of staying at `0.x.x` until real launch already satisfies by the time this matters, since we'd be at `1.0.0` or higher.
+- The first part (Major) **cannot be `0`** — which the app satisfies: it has been at `1.0.0` or higher since its first package for the Store.
 - The last part (Revision) **must be left as `0`** when building the package — it's reserved for the Store's own use.
 - The middle two parts (Minor, Build) must each be an integer between 0 and 65535.
 
@@ -197,7 +197,7 @@ Changing the number again is a new package and a new proof, never only an edit.
 Every value and text typed into Partner Center, ready to paste, is in
 [STORE_LISTING.md](STORE_LISTING.md); this section says why some of them are as they are.
 
-Four things wait for the listing, when there is one:
+Four things in the listing, and why each is as it is:
 
 - **The privacy policy's address**, which Partner Center asks for: Microsoft requires a policy for
   every Win32 product (Store Policy 10.5.1). It is `PRIVACY_URL` in
@@ -216,7 +216,8 @@ Four things wait for the listing, when there is one:
   Answers to reviews stay public: a private reply by email would make the policy's "I answer in
   the store, publicly" untrue.
 
-Two things to prove on the package itself, before the listing goes live:
+Two things proved on the package itself before the listing went live, and true of every release
+since:
 
 - **Uninstalling leaves the notes.** The privacy policy says so. The built app keeps its notebook
   in the profile's `Note Organizer` folder, outside AppData, whose writes an MSIX package has
@@ -282,7 +283,8 @@ scramble (2026-11-12).
 
 ## Alternatives to the Microsoft Store
 
-None of these are decided on — just what exists, for when the choice comes up:
+The Microsoft Store was chosen; none of these others are decided on. They are kept for when the
+choice comes up again:
 
 - **Winget** (Windows Package Manager) — command-line install (`winget install ...`) from a manifest submitted to a public repository. No Store review process in the same sense; still expects a MSIX/MSI/EXE installer to point at.
 - **Chocolatey** — a long-standing community package manager, similar spirit to Winget.

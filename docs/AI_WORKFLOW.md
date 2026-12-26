@@ -321,7 +321,7 @@ what protanopia, deuteranopia and tritanopia take away (the Machado 2009 model),
 reviewers that saw only those pictures tried to use the app. That is an approximation: a model
 reading a simulation is not a person who sees that way. The test plan's case 625 records this
 simulated check. No colour-blind reader has looked at the app yet: that is the check still owed,
-planned for the feedback after the public launch (see the [Roadmap](ROADMAP.md#under-consideration)).
+to come from the feedback now that the apps are public (see the [Roadmap](ROADMAP.md#under-consideration)).
 
 ## Cost
 
@@ -355,9 +355,9 @@ commit, not the model of the agents a round sent out: that is in
 ## How to read the other documents
 
 - The [Issues Log](ISSUES_LOG.md) is the project's internal engineering journal, written by the
-  agent and not published on this site - the day-to-day story of what went wrong and what
-  changed, so its first person ("one of my own renames") is the agent. Once the repository is
-  public, anyone curious can read it on GitHub.
+  agent and not published on the project's site - the day-to-day story of what went wrong and
+  what changed, so its first person ("one of my own renames") is the agent. The repository is
+  public, so anyone curious can read it on GitHub.
 - The **test plan** ([`qa/NoteOrganizer_TestPlan.xlsx`](../qa/NoteOrganizer_TestPlan.xlsx), with
   an [excerpt in Markdown](TEST_PLAN_EXCERPT.md)) is mine: I walk it, and its status column is
   mine to set.

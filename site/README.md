@@ -199,7 +199,9 @@ not published on the site becomes a link to it on GitHub. For the Android
 app's, `"android_repo_url"`: the Android page names it as a link, and its
 mentions of the phone's documents become links too. Until then the pages say
 that each app has a repository of its own, and link neither: a link to a
-private repository shows a visitor GitHub's "not found" page.
+private repository shows a visitor GitHub's "not found" page. Both
+repositories are public now, and both addresses are in `site.json`; this is
+how it was done.
 
 ## Linking to it from somewhere else
 

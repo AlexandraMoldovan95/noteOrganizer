@@ -791,7 +791,7 @@ Then the app was checked for colour-blind readers, as far as a model can check i
 of the running app simulated for protanopia, deuteranopia and tritanopia, each read by an AI
 reviewer (a Claude subagent) that saw only those pictures, and a fourth with the originals as
 the control. A model reading a simulation is an approximation, not a colour-blind person — no
-real one has looked yet, and that waits for the feedback after the public launch. None was
+real one has looked yet, and that is owed to the feedback now that the apps are public. None was
 blocked; what they hesitated over was wherever colour carried a meaning alone. The find bar's current match is now **boxed** as well
 as filled (Tk draws a `solid` relief dark on any fill), as a table cell's match already was.
 The open Notes/Calendar tab is now the **taller** one: clam maps its own padding for a selected
@@ -1614,7 +1614,7 @@ its IP address, a spam check by a third company, transfers to the United States,
 by hand. On 2026-10-21 the owner chose the stores' reviews instead, so the developer keeps next
 to nothing. What that gives up, knowingly: a problem reaches a public review rather than a
 private message, the app's details no longer come with it (Google Play shows the device and the
-app's version with each review), and there is no way in at all until the app is published.
+app's version with each review), and there was no way in at all until the app was published.
 
 The privacy policy itself is published on Google Sites, not on the project's site: the page both
 apps open (`PRIVACY_URL`) and both stores are given. `docs/PRIVACY.md` is its text, copied there
