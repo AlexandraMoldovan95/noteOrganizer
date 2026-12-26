@@ -99,7 +99,8 @@ Compose. Both keep notes in the same plain files. The code is public:
 
 AI reviewers helped me find problems, but they aren't real users. Nobody who is colour-blind has
 tried the app yet, and I only checked the colours with simulations. Now that both apps are out, I
-want feedback from real people.
+follow the reviews they get in the Microsoft Store and on Google Play, and what people point out
+there guides what I change next.
 
 My own account of the project is [My story](my-story.html). The full rules, and how the final
 audit went, are in [How Note Organizer is built with an AI agent](AI_WORKFLOW.md) on GitHub.
