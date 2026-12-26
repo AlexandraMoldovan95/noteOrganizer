@@ -393,11 +393,17 @@ group's link, before a new submission made it public on 2026-11-27:
 - **Uninstall and reinstall** keep the notes, a backup made first (case 704); its update step
   walked on 2026-11-27, the Store's update to 1.0.1 keeping every note.
 
-Still to check, now that it is public:
+Checked on 2026-12-26, once it was public:
 
-- **Who answers a review.** The privacy policy says replies come "as Note Organizer". If the
-  Store shows them under the publisher's name instead, the policy's sentence changes first, by
-  the [privacy page's steps](RELEASE_WINDOWS.md#the-privacy-page-at-every-release).
-- **Markets**: the page opened from a market other than the owner's, to see it offered there.
-  Why the review link and the uninstall are checked at all is in
-  [what the listing needs](RELEASE_WINDOWS.md#what-the-listing-needs).
+- **Who answers a review.** Both stores show the developer as Alexandra Moldovan, not as Note
+  Organizer. So the privacy policy now says replies come from "the app's developer, Alexandra
+  Moldovan" (its What changed, 2026-12-26), changed by the
+  [privacy page's steps](RELEASE_WINDOWS.md#the-privacy-page-at-every-release).
+- **Markets**: offered in each of the 22 markets asked of the Store's catalog, among them the
+  United States, Germany, Japan, India, Brazil and Romania. Partner Center shows 240 markets
+  selected, with China (listed as "China (ISBN Required)") unticked, as decided above. The
+  catalog shows the app as available in China all the same, so for China Partner Center is the
+  proof, not the catalog.
+
+Why the review link and the uninstall are checked at all is in
+[what the listing needs](RELEASE_WINDOWS.md#what-the-listing-needs).

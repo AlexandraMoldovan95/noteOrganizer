@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Note Organizer for Windows and for Android, made by Alexandra Moldovan. Last updated: 8 November
+*Note Organizer for Windows and for Android, made by Alexandra Moldovan. Last updated: 26 December
 2026.*
 
 Your notes stay on your device. Note Organizer has no accounts, no advertising, no analytics and
@@ -73,9 +73,9 @@ Only when you do it, or when your phone's own backup is on:
   that copy with one small file that only says the backup is off - so the choice stays off when
   the app is restored - and holds none of your notes. As that page also says, nothing more is
   copied once the app's data passes 25 MB.
-- **A page you open from the app.** Settings → About opens this policy, and, once the app is in
-  a store, its page there for a review. Your browser or the store's app opens it as it would any
-  other page; the app sends nothing with it.
+- **A page you open from the app.** Settings → About opens this policy, and the app's page in its
+  store, for a review. Your browser or the store's app opens it as it would any other page; the
+  app sends nothing with it.
 
 ## What the Android app may ask for
 
@@ -94,17 +94,16 @@ code adds it, and it only lets the app's parts reach each other.
 ## Feedback and reviews
 
 To tell me that something is not working, or to share an idea, write a review on the app's page
-in the Microsoft Store or on Google Play: Settings → About → Feedback takes you there, once the
-app is published.
+in the Microsoft Store or on Google Play: Settings → About → Feedback takes you there.
 
 The store keeps your review under its own privacy policy, and shows it publicly with the name
 you post under. I read reviews in the store's own pages for developers. Besides what the store
 shows everyone, those pages show me a few details with each review: your country or region, the
 app's version and, depending on the store, your device's make and model, its Windows or Android
 version and its language. I use them only to find and fix the problem, because I have a
-legitimate interest in doing so (GDPR Article 6(1)(f)). I answer in the store, publicly, as Note
-Organizer. I keep nothing of a review outside the store, and you can change or delete your
-review there at any time.
+legitimate interest in doing so (GDPR Article 6(1)(f)). I answer in the store, publicly, as the
+app's developer, Alexandra Moldovan. I keep nothing of a review outside the store, and you can
+change or delete your review there at any time.
 
 ## What the stores tell me
 
@@ -206,4 +205,8 @@ Organizer alone.
 
 ## What changed
 
+- 26 December 2026: three sentences written before the apps were published now say what is true
+  since then. Settings → About opens the app's page in its store, and I answer reviews as the
+  app's developer, Alexandra Moldovan, the name both stores show, no longer "as Note Organizer".
+  What the apps keep, send or open has not changed.
 - 8 November 2026: the first version, the one the apps are published with.
