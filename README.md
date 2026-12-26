@@ -101,9 +101,9 @@ Alexandra Moldovan built Note Organizer with Claude Code, Anthropic's AI
 coding agent. She decided what the app should do and how it should behave,
 chose between the options the agent put forward, went through the
 [test cases](qa/NoteOrganizer_TestPlan.xlsx) by hand on the packaged app,
-and approved every push and every merge; the final audit reaches `main` as
-one pull request per app. The latest weeks of the history are that audit,
-before the Microsoft Store: rounds of reviewers that read the app, its
+and approved every push and every merge; the final audit reached `main` as
+one pull request per app. Much of the history before the Microsoft Store
+is that audit: rounds of reviewers that read the app, its
 documents and its test plan against the code, each finding fixed and its
 fix read again ([the audit's record](docs/audit/README.md)). The agent wrote most of the code and the
 documentation, working under the rules in

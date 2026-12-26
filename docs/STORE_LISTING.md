@@ -11,7 +11,7 @@ Store the same day, certified in under an hour. 1.1.0 was submitted and publishe
 2026-12-18, to everyone at once: the owner's call for that release, not the gradual rollout
 [RELEASE_WINDOWS](RELEASE_WINDOWS.md#rolling-out-and-stopping-a-release) describes, the update
 having been proved in Sandbox and the Store's audience still small. 1.2.0 was submitted and
-published on 2026-12-25, the same day as the phone's 1.3.2 reached Google Play, to everyone at
+published on 2026-12-25, the day the phone's 1.3.2 was sent to Google Play, to everyone at
 once for the same reasons, not a mandatory update, its pictures unchanged from 1.1.0's but for a
 date. Every claim was checked
 against the [user guide](USER_GUIDE.md), the [README](../README.md) and the
@@ -41,7 +41,7 @@ How a release reaches the Store, and what is proved before it does, is in the
 - [Submission options](#submission-options)
 - [Notes for certification](#notes-for-certification)
 - [Decided](#decided)
-- [To check once the listing is live](#to-check-once-the-listing-is-live)
+- [Checks on the live listing](#checks-on-the-live-listing)
 
 ## Product identity
 
@@ -49,7 +49,7 @@ What Partner Center assigned when the name was reserved, on 2026-11-25, under an
 account. The package carries the first three (`tools/msix/build_msix.py` has them as its
 default), and **Settings → About → Feedback** opens the review link (`STORE_REVIEW_URL` in
 `noteorganizer/core/diagnostics.py`). A reservation that is not published within three months
-is removed: the app is published before 2027-02-25.
+is removed; the app was published in time, on 2026-11-27.
 
 | Value | |
 |---|---|
@@ -381,10 +381,10 @@ The owner's choices, 2026-11-25:
   tables and hand-built windows would each need describing too: planned for after the stores
   ([roadmap](ROADMAP.md#under-consideration)).
 
-## To check once the listing is live
+## Checks on the live listing
 
-First on the private audience, on the package installed from the Store through the group's
-link, before a new submission makes it public:
+Walked first on the private audience, on the package installed from the Store through the
+group's link, before a new submission made it public on 2026-11-27:
 
 - **The install**: no unknown-publisher warning, Note Organizer in Start, **Settings → About**
   saying 1.0.0, the notes in the profile's `Note Organizer` folder.
@@ -393,7 +393,7 @@ link, before a new submission makes it public:
 - **Uninstall and reinstall** keep the notes, a backup made first (case 704); its update step
   walked on 2026-11-27, the Store's update to 1.0.1 keeping every note.
 
-Then, once public:
+Still to check, now that it is public:
 
 - **Who answers a review.** The privacy policy says replies come "as Note Organizer". If the
   Store shows them under the publisher's name instead, the policy's sentence changes first, by

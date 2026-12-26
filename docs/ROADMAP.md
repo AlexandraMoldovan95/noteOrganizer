@@ -27,8 +27,9 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
   buttons, and the calculator under a note and moving one day of a series remain the desktop
   app's alone), and one site presents both apps (done on 2026-10-24: an Android page and an
   Android demo beside the desktop's, each app's code in its own repository, which the build reads;
-  each repository named as a link since both went public, `site/site.json`). Still planned:
-  - **At the public launch, links to the stores** — the Microsoft Store for the desktop app,
+  each repository named as a link since both went public, `site/site.json`). Done since the
+  public launch:
+  - **Links to the stores** — the Microsoft Store for the desktop app,
     Google Play for Android — rather than the built `dist/` folder to download. A store signs the
     app (an unsigned `.exe` from a website meets Windows' unknown-publisher warning), keeps it up
     to date, and is where people look for it. The Windows options are in
@@ -99,7 +100,7 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
   dialogs among them, needs a name and a role of its own, and the whole window is tried with
   NVDA and with Narrator before the box is ticked.
 
-- **Feedback from real readers at the public launch, colour-blind readers among them.** The
+- **Feedback from real readers, now that both apps are public, colour-blind readers among them.** The
   colour-blind check so far is an AI simulation: photographs of the app simulated for
   protanopia, deuteranopia and tritanopia, read by AI reviewers (the test plan's case 625). A
   person with red-green colour blindness telling Save from Delete is the check still owed (the
@@ -177,11 +178,10 @@ Genuinely open ideas, roughly ordered by how soon they're likely to happen.
   2026-10-23, the owner's call: not now** — the app does the job as it is. Worth reopening
   together with the toolkit question further down this list, if the desktop ever moves off
   Tkinter.
-- **An Android version.** It is built in a repository of its own (`noteOrganizerForAndroid`,
-  private), begun on 2026-09-13: a native Android app in Kotlin that reads and writes the same
+- **An Android version: done.** It is built in a repository of its own (`noteOrganizerForAndroid`,
+  public), begun on 2026-09-13: a native Android app in Kotlin that reads and writes the same
   notes file as this one. It began as an exploration of whether the data format survives the trip
-  and what a touch-sized version costs, and is now on its way to Google Play, after this app's
-  Store release. Of the two
+  and what a touch-sized version costs, and has been on Google Play since 2026-12-17. Of the two
   routes once weighed here, it took the first — a full rewrite with a mobile-first toolkit — rather
   than a port of this code onto Kivy or BeeWare, and nothing in this repository is shaped for it
   (CLAUDE.md's project focus).
@@ -428,7 +428,7 @@ fifteen modules under `noteorganizer/core/` (eighteen now), none importing tkint
 into `noteorganizer/ui/` as mixins: the calculator panel, the Settings page, the dialogs and popups,
 the calendar, attachments, and — re-measured once it became one drawing — the note list. Spelling
 (2026-10-14) was written into both layers from the start: two `core/` modules and a seventh mixin. All the
-pure logic went down into `core/` first. `note_organizer.py` is about 22,000 lines — it dipped
+pure logic went down into `core/` first. `note_organizer.py` is about 23,000 lines — it dipped
 when the extractions landed and grew again through the rich-text, tables and field-testing work,
 but the pure logic behind all of that went into `core/` rather than into it, which is the point:
 the entry file is a UI hub, not a junk drawer.

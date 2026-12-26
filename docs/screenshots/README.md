@@ -86,8 +86,11 @@ and Size, and a series' line says "the whole series". `search-and-sort.png`
 again on 2026-11-08, a preview now cut at its last whole word; on
 2026-11-11 eight of the set (`attachments`, `categories-panel`, `demo.gif`,
 `duplicates-panel`, `import-backup`, `templates-panel`, `theme-picker`,
-`trash-panel`) after the cards' second line and Settings' ring. Update this
-line whenever the set is recaptured.
+`trash-panel`) after the cards' second line and Settings' ring. On
+2026-12-18 the pictures showing the format bar or a note's files were
+retaken, for 📎 on the toolbar and the files above the text, and
+`theme-picker.png` for the Spelling row's new words. Update this line
+whenever the set is recaptured.
 
 | Filename | What to capture |
 |---|---|
