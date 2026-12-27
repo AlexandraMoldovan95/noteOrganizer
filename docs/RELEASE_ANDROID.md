@@ -50,9 +50,10 @@ scramble (2026-11-12).
 4. **The fix is a release like any other**, in the app's own repository: its branch, the
    version a patch higher, the unit tests, the gates and the walk, the release build and the two
    checks only it can answer (`check_release_lookups.py`, `make_licenses.py --check`), then the
-   upload. A crash's trace in the console is read through the R8 mapping the bundle carries.
-   R8 writes `mapping.txt` into the build folder, where the next build writes over it, so each
-   release's copy is kept beside the bundle uploaded, named for its version, by the phone's
-   `tools/keep_release.py` (since 2026-11-27).
+   upload. `keep_release.py` keeps no bundle that asks for a permission beyond the app's two
+   (`check_release_permissions.py`, since 2026-12-27). A crash's trace in the console is read
+   through the R8 mapping the bundle carries. R8 writes `mapping.txt` into the build folder,
+   where the next build writes over it, so each release's copy is kept beside the bundle
+   uploaded, named for its version, by the phone's `tools/keep_release.py` (since 2026-11-27).
 5. **What a person sees is read before anything is guessed**: the reviews, and the console's
    crashes and "isn't responding" reports (the app sends nothing itself).
