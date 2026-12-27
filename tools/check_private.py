@@ -2,32 +2,39 @@
 
 WHY THIS GATE EXISTS
 --------------------
-The repository is public: anyone can read its files, and the name and
-address on every commit. Three things had crossed that line, each found
-by hand: commits under an address that was not meant to be public (the
-phone's repository, before 2026-10-28), a check here that spelled out
-the home folder's name it guarded against (tools/audit_numbers.py, until
-2026-12-27), and the site's build, which once listed its private words
-as words. A rule that is only remembered is the kind that fails, so this
-gate looks every time.
+The repository is public: anyone can read its files, its history, and
+the name, address and message of every commit. Three things had crossed
+that line, each found by hand: commits under an address that was not
+meant to be public (the phone's repository, before 2026-10-28), a check
+here that spelled out the home folder's name it guarded against
+(tools/audit_numbers.py, until 2026-12-27), and the site's build, which
+once listed its private words as words. A rule that is only remembered
+is the kind that fails, so this gate looks every time.
 
 WHAT IT CHECKS
 --------------
-1. Every tracked text file, and the text inside the workbook, for the
-   private words: an account, a home folder's name, two private
+1. Every tracked file's name and text, the workbook's text included,
+   for the private words: an account, a home folder's name, two private
    folders. They are kept as SHA-256 digests by length, as the site's
-   build keeps them (site/build.py, PRIVATE_WORDS), because listed as
-   words the guard would publish what it guards.
+   build keeps them (site/build.py, PRIVATE_WORDS), so the gate does not
+   spell out what it guards. A file it cannot read as text (NUL bytes
+   and no byte-order mark) fails rather than passing unread.
 2. No tracked file that must stay on this computer: a notebook or its
    settings, the file naming where the notebook lives, a crash log, a
    signing key or its passwords, the agent's live permission lists.
 3. No secret written into a file: a signing password, a private key, a
    GitHub token.
-4. Every commit's author and committer address, for the same words.
+4. Every commit's names, addresses and message, for the same words.
+5. Every line the commits not yet on origin/main add, file by file: a
+   word added in one commit and taken out in the next is published all
+   the same once pushed.
 
-It names the file or commit and the kind of thing found, never the word.
-Before it reads anything, it proves its matcher on a stand-in word, so a
-pass cannot come from a matcher that finds nothing.
+It names the file or commit and the kind of thing found, never the word,
+and never a file name that holds one when it runs in CI, whose logs are
+public. It refuses a cut history (a shallow clone), whose commits it
+could not all read, and before it reads anything it proves its matcher
+on a stand-in word, so a pass cannot come from a matcher that finds
+nothing.
 
     py tools/check_private.py
 """
@@ -48,7 +55,7 @@ PRIVATE_WORDS = {
     11: {"a8885707c07fe4e003bb49e0f1519239d48ca8454fd82e70d4d07ca1e997aa0e"},
     23: {"808a8aa57b09e9f4d849741fe212622e62e20c99f22cd7f3c1e534275cf2f769"},
 }
-# Commits made before this moment may carry a private address: none here.
+# Commits made before this moment are not read: none here.
 GRANDFATHERED_BEFORE = None
 
 NEVER_TRACKED = re.compile(
@@ -67,6 +74,11 @@ SECRETS = [
 ]
 BINARY = {".png", ".ico", ".gif", ".webp", ".jpg", ".jpeg", ".jar", ".zip", ".pdf", ".ttf", ".woff",
           ".woff2", ".exe", ".dll", ".msix"}
+# Longest first: the UTF-32 mark begins with the UTF-16 one.
+BOMS = [(b"\xff\xfe\x00\x00", "utf-32-le"), (b"\x00\x00\xfe\xff", "utf-32-be"),
+        (b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be"), (b"\xef\xbb\xbf", "utf-8")]
+UNREADABLE = object()
+IN_CI = bool(os.environ.get("CI"))
 
 
 def private_tokens(tokens, words=PRIVATE_WORDS):
@@ -84,11 +96,24 @@ def tokens_of(text):
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 
 
+def holds_private(text):
+    return bool(private_tokens(tokens_of(text)))
+
+
 def prove_the_matcher():
     stand_in = "standinword"
     words = {len(stand_in): {hashlib.sha256(stand_in.encode()).hexdigest()}}
     if private_tokens(tokens_of("a xstandinwordx b"), words) != {"xstandinwordx"}:
         sys.exit("check_private: the matcher missed its stand-in word, so a pass would mean nothing")
+
+
+def decode(data):
+    for bom, encoding in BOMS:
+        if data.startswith(bom):
+            return data[len(bom):].decode(encoding, "replace")
+    if b"\0" in data:
+        return UNREADABLE
+    return data.decode("utf-8", "replace")
 
 
 def text_of(path):
@@ -101,7 +126,7 @@ def text_of(path):
             return "\n".join(z.read(n).decode("utf-8", "replace")
                              for n in z.namelist() if n.endswith(".xml"))
     with open(full, "rb") as f:
-        return f.read().decode("utf-8", "replace")
+        return decode(f.read())
 
 
 def git(*args):
@@ -109,48 +134,102 @@ def git(*args):
                           timeout=120).stdout
 
 
-def main():
-    import guest  # the memory ceiling, before git starts (tools/guest.py)
-    guest.settle(heavy=False)
-    prove_the_matcher()
-    problems = []
+def shown(path):
+    """A file's name for the report: not in CI's public log if it holds a word."""
+    return "a tracked file (its name holds the word; run this here to see it)" \
+        if IN_CI and holds_private(path) else path
+
+
+def check_tree(problems):
     files = [p for p in git("ls-files", "-z").decode("utf-8").split("\0") if p]
     texts = {}
     for path in files:
+        if holds_private(path):
+            problems.append("%s: its name holds a private word" % shown(path))
         if NEVER_TRACKED.search(path):
-            problems.append("%s: a file that must stay on this computer is tracked" % path)
+            problems.append("%s: a file that must stay on this computer is tracked" % shown(path))
         if not os.path.isfile(os.path.join(ROOT, path)):
             continue
         text = text_of(path)
+        if text is UNREADABLE:
+            problems.append("%s: not text the gate can read (NUL bytes, no byte-order mark); "
+                            "if it is not text, its kind belongs in BINARY" % shown(path))
+            continue
         if text is None:
             continue
         texts[path] = text
         for kind, pattern, only in SECRETS:
             if (only is None or path.lower().endswith(only)) and pattern.search(text):
-                problems.append("%s: holds %s" % (path, kind))
+                problems.append("%s: holds %s" % (shown(path), kind))
     by_token = {}
     for path, text in texts.items():
         for token in tokens_of(text):
             by_token.setdefault(token, []).append(path)
     for token in private_tokens(by_token):
         for path in by_token[token]:
-            problems.append("%s: holds a private word" % path)
+            problems.append("%s: holds a private word" % shown(path))
+    return len(texts)
 
-    log = git("log", "--format=%H%x00%ae%x00%ce%x00%ct%x01").decode("utf-8", "replace")
-    commits = [c.strip().split("\0") for c in log.split("\x01") if c.strip()]
-    for sha, author, committer, when in commits:
+
+def check_commits(problems):
+    log = git("log", "--format=%H%x00%ae%x00%ce%x00%an%x00%cn%x00%ct%x00%B%x01").decode("utf-8", "replace")
+    commits = [c.strip().split("\0", 6) for c in log.split("\x01") if c.strip()]
+    for sha, ae, ce, an, cn, when, message in commits:
         if GRANDFATHERED_BEFORE is not None and int(when) < GRANDFATHERED_BEFORE:
             continue
-        if private_tokens(tokens_of(author + " " + committer)):
-            problems.append("commit %s: its author or committer address holds a private word" % sha[:9])
+        if holds_private(ae + " " + ce):
+            problems.append("commit %s: its author's or committer's address holds a private word" % sha[:9])
+        if holds_private(an + " " + cn):
+            problems.append("commit %s: its author's or committer's name holds a private word" % sha[:9])
+        if holds_private(message):
+            problems.append("commit %s: its message holds a private word" % sha[:9])
+    return len(commits)
 
+
+def check_unpublished(problems):
+    """The lines the commits not yet on origin/main add; None with no origin/main."""
+    try:
+        git("rev-parse", "--verify", "-q", "origin/main")
+    except subprocess.CalledProcessError:
+        return None
+    patch = git("log", "-p", "--no-color", "--no-ext-diff", "-U0", "--format=%x01%H",
+                "origin/main..HEAD").decode("utf-8", "replace")
+    commits = 0
+    for chunk in patch.split("\x01")[1:]:
+        commits += 1
+        lines = chunk.split("\n")
+        sha, path, added = lines[0].strip(), None, {}
+        for line in lines[1:]:
+            if line.startswith("+++ "):
+                path = line[6:] if line.startswith("+++ b/") else line[4:]
+            elif line.startswith("+") and path is not None:
+                added.setdefault(path, []).append(line[1:])
+        for path, new in added.items():
+            if holds_private("\n".join(new)):
+                problems.append("commit %s: adds a private word to %s" % (sha[:9], shown(path)))
+    return commits
+
+
+def main():
+    import guest  # the memory ceiling, before git starts (tools/guest.py)
+    guest.settle(heavy=False)
+    prove_the_matcher()
+    if git("rev-parse", "--is-shallow-repository").strip() == b"true":
+        sys.exit("check_private: the history is cut (a shallow clone), so not every commit can be "
+                 "read; fetch it whole (fetch-depth: 0)")
+    problems = []
+    files = check_tree(problems)
+    commits = check_commits(problems)
+    unpublished = check_unpublished(problems)
     if problems:
         print("Something private would be published:")
         for p in sorted(set(problems)):
             print("  " + p)
         sys.exit(1)
-    print("Nothing private: %d tracked file(s) read, %d commit(s)' addresses, no file that must "
-          "stay here, no secret." % (len(texts), len(commits)))
+    lines = ("no origin/main, so no commit's added lines" if unpublished is None
+             else "%d commit(s) not yet on origin/main, line by line" % unpublished)
+    print("Nothing private: %d tracked file(s) and their names, %d commit(s)' names, addresses and "
+          "messages, %s; no file that must stay here, no secret." % (files, commits, lines))
 
 
 if __name__ == "__main__":

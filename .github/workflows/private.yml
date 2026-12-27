@@ -1,0 +1,44 @@
+name: Private
+
+# One gate, on every push and pull request, whatever it changes: nothing
+# private is published (tools/check_private.py). It once ran inside the
+# documents' and the tests' workflows, whose path filters left some
+# changes unread (a picture's folder, the site's sources), and on a cut
+# history, where it saw one commit of many. So it has its own job, with
+# no filter and the whole history; the gate refuses a cut one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: private-${{ github.ref }}
+  cancel-in-progress: true
+
+# The token GitHub gives each run may read the code and nothing more.
+permissions:
+  contents: read
+
+jobs:
+  private:
+    name: Nothing private is published
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every commit: the gate reads their names, addresses, messages
+          # and the lines they add, and refuses a cut history.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Nothing private is published
+        run: python tools/check_private.py
