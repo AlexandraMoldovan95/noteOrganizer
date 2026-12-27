@@ -666,6 +666,34 @@ by the agent's hand. Pulling runs nothing; running does.
   here. CI runs it on GitHub's machines, with a token that can only read
   (`tools/check_workflows.py`).
 
+### What reaches the public (the owner's rule, 2026-12-27)
+
+Both repositories, their issues and pull requests, the site and the
+stores' pages are public. The privacy policy promises that nothing a
+person sends is published with their name, address or words. This is how
+that promise is kept, beside what `tools/check_private.py` holds by
+itself (a private word, a secret or a file that must stay on this
+computer, in a tracked file or on a commit):
+
+- **A person's report becomes our own words.** An email, a review or a
+  tester's answer reaches an issue, a pull request, a commit or a
+  document as a description of the problem. Never their name, address, a
+  quote of their message, or the country, device or version the store's
+  console shows beside a review.
+- **A reply to a review** says only what the review itself says, and the
+  fix. Nothing the console shows only to the developer.
+- **A crash log or a screenshot someone sends** is read here and never
+  attached. A crash log can name a folder with the user's name in it,
+  and a screenshot can show their notes. What it shows is described, or
+  retaken on a test notebook.
+- **The owner's own screenshots**, sent while working, stay in the
+  conversation. A picture for the repository is taken by the tools, on a
+  test notebook.
+- **A private word is never written into a tracked file**, not even in a
+  check that guards against it: such a check holds it as a digest, as
+  `site/build.py` and `tools/check_private.py` do. One check here once
+  spelled out the home folder's name it guarded against.
+
 ### Working tree
 
 - Inspect `git status` at the start of a task.

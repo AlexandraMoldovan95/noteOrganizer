@@ -85,7 +85,10 @@ def export(folder):
                                  "verdict": str(verdict.get("verdict", "")),
                                  "verdict_severity": str(verdict.get("severity", "")).lower()})
     text = "\n".join(",".join(r.values()) for r in rows)
-    if re.search(r"adas9|@gmail|Users\\", text, re.I):
+    # The private words by their digests (check_private): spelled out here, they were published.
+    import check_private
+    if (re.search(r"@gmail|Users[\\/]", text, re.I)
+            or check_private.private_tokens(check_private.tokens_of(text))):
         sys.exit("audit_numbers: a private word would be written; nothing was")
     with open(CSV, "w", encoding="utf-8", newline="\n") as f:
         out = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")

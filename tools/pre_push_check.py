@@ -52,7 +52,9 @@ WHAT IT RUNS
    names its mutant, or why it has none.
 13. ``check_store_pictures`` -- build_msix.py packs nothing for the Store
    with the Store's pictures of another version.
-14. ``compile()`` over every tracked ``.py`` in the repo -- tests and qa
+14. ``check_private`` -- no private word, secret or file that must stay
+   on this computer in what the repository publishes, nor on a commit.
+15. ``compile()`` over every tracked ``.py`` in the repo -- tests and qa
    scripts included, because a syntax error in a TEST file is exactly
    what the remote runner would otherwise find first (a locally-valid
    PEP 701 f-string once died only on CI's older Python; the interpreter
@@ -160,6 +162,9 @@ def main():
     # No package for the Store with its pictures of another version.
     _run_gate("the Store's pictures are this version's",
               [os.path.join("tools", "check_store_pictures.py")])
+    # Nothing private in a tracked file or on a commit.
+    _run_gate("nothing private is published",
+              [os.path.join("tools", "check_private.py")])
 
     print("== every tracked .py compiles", flush=True)
     listed = subprocess.run(["git", "ls-files", "*.py"], cwd=ROOT,
