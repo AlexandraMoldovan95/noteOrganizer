@@ -157,6 +157,11 @@ STATIC = [
     # guarded against).
     ("nothing private is published",
      [sys.executable, os.path.join("tools", "check_private.py")]),
+    # The seventeenth, added 2026-12-27: the app's code reaches no network
+    # and opens nothing outside the app from a new place, as the privacy
+    # policy says (only reading the code held it before).
+    ("the app connects to nothing",
+     [sys.executable, os.path.join("tools", "check_no_network.py")]),
 ]
 
 

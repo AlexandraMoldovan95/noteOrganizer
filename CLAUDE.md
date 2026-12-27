@@ -28,7 +28,7 @@ runtime dependency (Pillow, for image/GIF preview rendering). No network
 calls, no accounts, no database. (Settings → About opens the privacy
 policy, and its review page in the Store, in the browser; feedback is a
 Store review, and the app itself connects to nothing —
-`core/diagnostics.py`.)
+`core/diagnostics.py`; `tools/check_no_network.py` holds it.)
 
 - **Organised as a package (split complete, stopped deliberately):** the
   app was a single file by design for most of its life; it now lives as a

@@ -54,7 +54,10 @@ WHAT IT RUNS
    with the Store's pictures of another version.
 14. ``check_private`` -- no private word, secret or file that must stay
    on this computer in what the repository publishes, nor on a commit.
-15. ``compile()`` over every tracked ``.py`` in the repo -- tests and qa
+15. ``check_no_network`` -- the app's code imports no network module,
+   starts no other program, and opens the browser or a file only from
+   the places that have been looked at.
+16. ``compile()`` over every tracked ``.py`` in the repo -- tests and qa
    scripts included, because a syntax error in a TEST file is exactly
    what the remote runner would otherwise find first (a locally-valid
    PEP 701 f-string once died only on CI's older Python; the interpreter
@@ -165,6 +168,9 @@ def main():
     # Nothing private in a tracked file or on a commit.
     _run_gate("nothing private is published",
               [os.path.join("tools", "check_private.py")])
+    # The privacy policy's "connects to nothing", held.
+    _run_gate("the app connects to nothing",
+              [os.path.join("tools", "check_no_network.py")])
 
     print("== every tracked .py compiles", flush=True)
     listed = subprocess.run(["git", "ls-files", "*.py"], cwd=ROOT,
