@@ -21,6 +21,7 @@ on:
       - "tools/check_test_plan.py"
       - "tools/check_doc_links.py"
       - "tools/check_english.py"
+      - "tools/check_private.py"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
@@ -29,6 +30,7 @@ on:
       - "tools/check_test_plan.py"
       - "tools/check_doc_links.py"
       - "tools/check_english.py"
+      - "tools/check_private.py"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -67,3 +69,6 @@ jobs:
 
       - name: English throughout
         run: python tools/check_english.py
+
+      - name: Nothing private is published
+        run: python tools/check_private.py

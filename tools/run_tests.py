@@ -152,6 +152,11 @@ STATIC = [
     # 0.15.2's).
     ("the Store's pictures are this version's",
      [sys.executable, os.path.join("tools", "check_store_pictures.py")]),
+    # The sixteenth, added 2026-12-27: nothing private in a tracked file or
+    # on a commit (a check had spelled out the home folder's name it
+    # guarded against).
+    ("nothing private is published",
+     [sys.executable, os.path.join("tools", "check_private.py")]),
 ]
 
 
