@@ -25,9 +25,11 @@ WHAT IT CHECKS
 3. No secret written into a file: a signing password, a private key, a
    GitHub token.
 4. Every commit's names, addresses and message, for the same words.
-5. Every line the commits not yet on origin/main add, file by file: a
-   word added in one commit and taken out in the next is published all
-   the same once pushed.
+5. Every file the commits not yet on origin/main change, as each commit
+   left it, read from git's objects and put through the same checks as
+   the tree (its name, a file that must stay here, a secret, a private
+   word): a word added in one commit and taken out in the next is
+   published all the same once pushed.
 
 It names the file or commit and the kind of thing found, never the word,
 and never a file name that holds one when it runs in CI, whose logs are
@@ -40,6 +42,7 @@ nothing.
 """
 
 import hashlib
+import io
 import os
 import re
 import subprocess
@@ -116,22 +119,24 @@ def decode(data):
     return data.decode("utf-8", "replace")
 
 
-def text_of(path):
-    full = os.path.join(ROOT, path)
+def text_from(path, data):
+    """A file's text, None for a picture or the like, UNREADABLE if neither."""
     ext = os.path.splitext(path)[1].lower()
     if ext in BINARY:
         return None
     if ext in (".xlsx", ".docx"):
-        with zipfile.ZipFile(full) as z:
-            return "\n".join(z.read(n).decode("utf-8", "replace")
-                             for n in z.namelist() if n.endswith(".xml"))
-    with open(full, "rb") as f:
-        return decode(f.read())
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                return "\n".join(z.read(n).decode("utf-8", "replace")
+                                 for n in z.namelist() if n.endswith(".xml"))
+        except zipfile.BadZipFile:
+            return UNREADABLE
+    return decode(data)
 
 
-def git(*args):
+def git(*args, data=None):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, check=True,
-                          timeout=120).stdout
+                          input=data, timeout=120).stdout
 
 
 def shown(path):
@@ -140,27 +145,41 @@ def shown(path):
         if IN_CI and holds_private(path) else path
 
 
+def check_file(path, data, problems, where=""):
+    """One file's name, and its text unless data is None: the same for the
+    tree and for each commit not yet published. Returns the text it read."""
+    name = where + shown(path)
+    if holds_private(path):
+        problems.append("%s: its name holds a private word" % name)
+    if NEVER_TRACKED.search(path):
+        problems.append("%s: a file that must stay on this computer is tracked" % name)
+    if data is None:
+        return None
+    text = text_from(path, data)
+    if text is UNREADABLE:
+        problems.append("%s: not text the gate can read (NUL bytes, no byte-order mark); "
+                        "if it is not text, its kind belongs in BINARY" % name)
+        return None
+    if text is None:
+        return None
+    for kind, pattern, only in SECRETS:
+        if (only is None or path.lower().endswith(only)) and pattern.search(text):
+            problems.append("%s: holds %s" % (name, kind))
+    return text
+
+
 def check_tree(problems):
     files = [p for p in git("ls-files", "-z").decode("utf-8").split("\0") if p]
     texts = {}
     for path in files:
-        if holds_private(path):
-            problems.append("%s: its name holds a private word" % shown(path))
-        if NEVER_TRACKED.search(path):
-            problems.append("%s: a file that must stay on this computer is tracked" % shown(path))
-        if not os.path.isfile(os.path.join(ROOT, path)):
-            continue
-        text = text_of(path)
-        if text is UNREADABLE:
-            problems.append("%s: not text the gate can read (NUL bytes, no byte-order mark); "
-                            "if it is not text, its kind belongs in BINARY" % shown(path))
-            continue
-        if text is None:
-            continue
-        texts[path] = text
-        for kind, pattern, only in SECRETS:
-            if (only is None or path.lower().endswith(only)) and pattern.search(text):
-                problems.append("%s: holds %s" % (shown(path), kind))
+        full = os.path.join(ROOT, path)
+        data = None
+        if os.path.isfile(full):
+            with open(full, "rb") as f:
+                data = f.read()
+        text = check_file(path, data, problems)
+        if text is not None:
+            texts[path] = text
     by_token = {}
     for path, text in texts.items():
         for token in tokens_of(text):
@@ -186,28 +205,45 @@ def check_commits(problems):
     return len(commits)
 
 
+def blobs(shas):
+    """Each blob's bytes, read from git's objects, never from a patch."""
+    out = git("cat-file", "--batch", data="\n".join(shas).encode() + b"\n")
+    found, at = {}, 0
+    while at < len(out):
+        end = out.index(b"\n", at)
+        head = out[at:end].split()
+        if len(head) < 3:       # "<sha> missing"
+            at = end + 1
+            continue
+        size = int(head[2])
+        found[head[0].decode()] = out[end + 1:end + 1 + size]
+        at = end + 1 + size + 1
+    return found
+
+
 def check_unpublished(problems):
-    """The lines the commits not yet on origin/main add; None with no origin/main."""
+    """Every file the commits not yet on origin/main change, as each left it,
+    through check_file; None with no origin/main to measure from."""
     try:
         git("rev-parse", "--verify", "-q", "origin/main")
     except subprocess.CalledProcessError:
         return None
-    patch = git("log", "-p", "--no-color", "--no-ext-diff", "-U0", "--format=%x01%H",
-                "origin/main..HEAD").decode("utf-8", "replace")
-    commits = 0
-    for chunk in patch.split("\x01")[1:]:
-        commits += 1
-        lines = chunk.split("\n")
-        sha, path, added = lines[0].strip(), None, {}
-        for line in lines[1:]:
-            if line.startswith("+++ "):
-                path = line[6:] if line.startswith("+++ b/") else line[4:]
-            elif line.startswith("+") and path is not None:
-                added.setdefault(path, []).append(line[1:])
-        for path, new in added.items():
-            if holds_private("\n".join(new)):
-                problems.append("commit %s: adds a private word to %s" % (sha[:9], shown(path)))
-    return commits
+    revs = git("rev-list", "origin/main..HEAD").decode().split()
+    for sha in revs:
+        # -z: names come as they are, NUL-ended, with no quoting or patch to misread.
+        fields = git("diff-tree", "-r", "-m", "--root", "--no-renames", "--no-commit-id", "-z",
+                     "--diff-filter=AMT", sha).split(b"\0")
+        changed = []
+        for meta, path in zip(fields[0::2], fields[1::2]):
+            parts = meta.decode().split()
+            if len(parts) >= 4 and parts[1] not in ("160000", "000000"):
+                changed.append((parts[3], path.decode("utf-8", "replace")))
+        contents = blobs(sorted({blob for blob, _ in changed}))
+        for blob, path in changed:
+            text = check_file(path, contents.get(blob, b""), problems, "commit %s: " % sha[:9])
+            if text is not None and holds_private(text):
+                problems.append("commit %s: %s: holds a private word" % (sha[:9], shown(path)))
+    return len(revs)
 
 
 def main():
@@ -226,8 +262,8 @@ def main():
         for p in sorted(set(problems)):
             print("  " + p)
         sys.exit(1)
-    lines = ("no origin/main, so no commit's added lines" if unpublished is None
-             else "%d commit(s) not yet on origin/main, line by line" % unpublished)
+    lines = ("no origin/main, so no commit's files" if unpublished is None
+             else "the files of %d commit(s) not yet on origin/main" % unpublished)
     print("Nothing private: %d tracked file(s) and their names, %d commit(s)' names, addresses and "
           "messages, %s; no file that must stay here, no secret." % (files, commits, lines))
 
